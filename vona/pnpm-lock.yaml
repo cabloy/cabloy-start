@@ -773,8 +773,8 @@ importers:
         specifier: npm:@cabloy/zod@4.3.8
         version: '@cabloy/zod@4.3.8'
       zova:
-        specifier: ^5.1.199
-        version: 5.1.199(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)(vue@3.5.42(typescript@5.9.3))
+        specifier: ^5.1.200
+        version: 5.1.200(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)(vue@3.5.42(typescript@5.9.3))
       zova-jsx:
         specifier: ^1.1.107
         version: 1.1.107(typescript@5.9.3)
@@ -830,14 +830,14 @@ importers:
         specifier: ^5.0.4
         version: 5.0.4
       zova-module-a-router:
-        specifier: ^5.1.47
-        version: 5.1.47
+        specifier: ^5.1.48
+        version: 5.1.48
       zova-module-a-routerstack:
         specifier: ^5.1.32
         version: 5.1.32
       zova-module-a-routertabs:
-        specifier: ^5.1.38
-        version: 5.1.38
+        specifier: ^5.1.39
+        version: 5.1.39
       zova-module-a-ssr:
         specifier: ^5.1.48
         version: 5.1.48
@@ -917,8 +917,8 @@ importers:
         specifier: npm:@cabloy/zod@4.3.8
         version: '@cabloy/zod@4.3.8'
       zova:
-        specifier: ^5.1.199
-        version: 5.1.199(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)(vue@3.5.42(typescript@5.9.3))
+        specifier: ^5.1.200
+        version: 5.1.200(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)(vue@3.5.42(typescript@5.9.3))
       zova-jsx:
         specifier: ^1.1.107
         version: 1.1.107(typescript@5.9.3)
@@ -974,14 +974,14 @@ importers:
         specifier: ^5.0.4
         version: 5.0.4
       zova-module-a-router:
-        specifier: ^5.1.47
-        version: 5.1.47
+        specifier: ^5.1.48
+        version: 5.1.48
       zova-module-a-routerstack:
         specifier: ^5.1.32
         version: 5.1.32
       zova-module-a-routertabs:
-        specifier: ^5.1.38
-        version: 5.1.38
+        specifier: ^5.1.39
+        version: 5.1.39
       zova-module-a-ssr:
         specifier: ^5.1.48
         version: 5.1.48
@@ -1960,7 +1960,7 @@ importers:
         specifier: ^5.0.2
         version: link:modules/a-layoutprofile
       vona-module-a-markdown:
-        specifier: ^5.0.5
+        specifier: ^5.0.6
         version: link:modules/a-markdown
       vona-module-a-rbac:
         specifier: ^5.0.38
@@ -2103,9 +2103,18 @@ importers:
 
   src/suite-vendor/a-cabloy/modules/a-ssr:
     dependencies:
+      ajv:
+        specifier: 8.18.0
+        version: 8.18.0
+      ajv-formats:
+        specifier: 3.0.1
+        version: 3.0.1(ajv@8.18.0)
       http-proxy:
         specifier: ^1.18.1
         version: 1.18.1(debug@4.4.3(supports-color@7.2.0))
+      vona-module-a-ratelimit:
+        specifier: workspace:^
+        version: link:../../../a-vona/modules/a-ratelimit
       vona-module-a-socket:
         specifier: workspace:^
         version: link:../a-socket
@@ -3360,7 +3369,7 @@ importers:
   src/suite-vendor/cabloy-ai:
     dependencies:
       vona-module-cabloy-ai:
-        specifier: ^5.0.4
+        specifier: ^5.0.5
         version: link:modules/cabloy-ai
 
   src/suite-vendor/cabloy-ai/modules/cabloy-ai:
@@ -3377,6 +3386,21 @@ importers:
       ai:
         specifier: 7.0.173
         version: 7.0.173(@cabloy/zod@4.3.8)
+      sharp:
+        specifier: ^0.35.2
+        version: 0.35.3(@types/node@22.19.19)
+      vona-module-a-image:
+        specifier: workspace:*
+        version: link:../../../a-image/modules/a-image
+      vona-module-a-ssr:
+        specifier: workspace:*
+        version: link:../../../a-cabloy/modules/a-ssr
+      vona-module-a-upload:
+        specifier: workspace:*
+        version: link:../../../a-vona/modules/a-upload
+      yaml:
+        specifier: ^2.9.1
+        version: 2.9.1
     devDependencies:
       clean-package:
         specifier: ^2.2.0
@@ -3405,6 +3429,9 @@ importers:
       vona-module-a-ratelimit:
         specifier: workspace:*
         version: link:../../../a-vona/modules/a-ratelimit
+      vona-module-a-ssr:
+        specifier: workspace:*
+        version: link:../../../a-cabloy/modules/a-ssr
       vona-module-mcp-auth:
         specifier: workspace:*
         version: link:../mcp-auth
@@ -5868,8 +5895,19 @@ packages:
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
 
+  ajv-formats@3.0.1:
+    resolution: {integrity: sha512-8iUql50EUR+uUcdRQ3HDqa6EVyo3docL8g5WJ3FNcWmu62IbkGUue/pEyLBW8VGKKucTPgqeks4fIU1DA4yowQ==}
+    peerDependencies:
+      ajv: ^8.0.0
+    peerDependenciesMeta:
+      ajv:
+        optional: true
+
   ajv@6.15.0:
     resolution: {integrity: sha512-fgFx7Hfoq60ytK2c7DhnF8jIvzYgOMxfugjLOSMHjLIPgenqa7S7oaagATUq99mV6IYvN2tRmC0wnTYX6iPbMw==}
+
+  ajv@8.18.0:
+    resolution: {integrity: sha512-PlXPeEWMXMZ7sPYOHqmDyCJzcfNrUr3fGNKtezX14ykXOEIvyK81d+qydx89KY5O71FKMPaQ2vBfBFI5NHR63A==}
 
   ansi-align@3.0.1:
     resolution: {integrity: sha512-IOfwwBF5iczOjp/WeY4YxyjqAFMQoZufdQWDd19SEExbVLNXqvpzSJ/M7Za4/sCPmQ0+GRquoA7bGcINcxew6w==}
@@ -6730,6 +6768,9 @@ packages:
   fast-querystring@1.1.2:
     resolution: {integrity: sha512-g6KuKWmFXc0fID8WWH0jit4g0AGBoJhCkJMb1RmbsSEUNvQ+ZC8D6CUZ+GtF8nMzSPXnhiePyyqqipzNNEnHjg==}
 
+  fast-uri@3.1.9:
+    resolution: {integrity: sha512-hS/0Wt3Ya043oKXs0sIxrMpKQITXhMLIrVAKKXi4gozGC9v7YRWVnXIZzjNPTO02M9BdxLCWqK1yRXgNziVyJQ==}
+
   fastq@1.20.1:
     resolution: {integrity: sha512-GGToxJ/w1x32s/D2EKND7kTil4n8OVk/9mycTc4VDza13lOvpUZTGX3mFSCtV9ksdGBVzvsyAVLM6mHFThxXxw==}
 
@@ -7292,6 +7333,9 @@ packages:
 
   json-schema-traverse@0.4.1:
     resolution: {integrity: sha512-xbbCH5dCYU5T8LcEhhuh7HJ88HXuW3qsI3Y0zOZFKfZEHcpWiHU/Jxzk629Brsab/mMiHQti9wMP+845RPe3Vg==}
+
+  json-schema-traverse@1.0.0:
+    resolution: {integrity: sha512-NM8/P9n3XjXhIZn1lLhkFaACTOURQXjWhV4BA/RnOv8xvgqtqpAX9IO4mRQxSx1Rlo4tqzeqb0sOlruaOy3dug==}
 
   json-schema@0.4.0:
     resolution: {integrity: sha512-es94M3nTIfsEPisRafak+HDLfHXnKBhV3vU5eqPcS3flIWqcxJWgXHXiey3YrpaNsanY5ei1VoYEbOzijuq9BA==}
@@ -8321,6 +8365,10 @@ packages:
     resolution: {integrity: sha512-fGxEI7+wsG9xrvdjsrlmL22OMTTiHRwAMroiEeMgq8gzoLC/PQr7RsRDSTLUg/bZAZtF+TVIkHc6/4RIKrui+Q==}
     engines: {node: '>=0.10.0'}
 
+  require-from-string@2.0.2:
+    resolution: {integrity: sha512-Xf0nWe6RseziFMu+Ap9biiUbmplq6S9/p+7w7YXP/JBHhrUDDUhwa+vANyubuqfZWTveU//DYVGsDG7RKL/vEw==}
+    engines: {node: '>=0.10.0'}
+
   require-main-filename@2.0.0:
     resolution: {integrity: sha512-NKN5kMDylKuldxYLSUfrbo5Tuzh4hd+2E8NPPX02mZtn1VuREQToYe/ZdlJy+J3uCpfaiGF05e7B8W0iXbQHmg==}
 
@@ -9045,6 +9093,11 @@ packages:
     engines: {node: '>= 14.6'}
     hasBin: true
 
+  yaml@2.9.1:
+    resolution: {integrity: sha512-3NxN8+78OdzbT7C/WjGsyfPAtJaN3FNDsWxv7Y7mcDsT/oOmgW8BpyQQFFBnvZE3j9Y2Sdz1ULFLezL7Eb2yFw==}
+    engines: {node: '>= 14.6'}
+    hasBin: true
+
   yargs-parser@13.1.2:
     resolution: {integrity: sha512-3lbsNRf/j+A4QuSZfDRA7HRSfWrzO0YjqTJd5kjAq37Zep1CEgaYmrH9Q3GwPiB9cHyd1Y1UwggGhJGoxipbzg==}
 
@@ -9198,8 +9251,8 @@ packages:
   zova-module-a-router@5.1.41:
     resolution: {integrity: sha512-oSv4S+9bAx79X8oUBARFKs4n56FNG/bbqdyxP10CXxlVue8WU7CmNKN4ckzLJ2mleVIezijZk/1aHS1Fl5rk+g==}
 
-  zova-module-a-router@5.1.47:
-    resolution: {integrity: sha512-56AR7uI5vOvUfxBIfuKHUcUp6Rpx5Q+Qid1MchXK5OHQY/U+ntuypPB6NWETs8S+uI+o+aXQb6Ogifp4rqiSAg==}
+  zova-module-a-router@5.1.48:
+    resolution: {integrity: sha512-EjiUvw0h29c7u46KZ97DkvdHBvSXOOI+dspRf+wUjtE7VtP14z3jMF4O2hJ6iuNrFaisCLPeWeBIporRRnM1NA==}
 
   zova-module-a-routerstack@5.1.29:
     resolution: {integrity: sha512-5gvGVPGETeTGhX+Hpj7GPV/HSqeL0EAKalXVdwvZu1fMUX/dBT0UI51QYIKcnmlvPwPX3PgiiDE0bJnVJhBo0A==}
@@ -9210,8 +9263,8 @@ packages:
   zova-module-a-routertabs@5.1.34:
     resolution: {integrity: sha512-j8QS0bxpfQJidh/wUsA1N2FXhckoi5qq01nm2uKCY1CHLEFA19sccP41v6JjrN5N3sw90a3YTaMjbezO5bS9Lg==}
 
-  zova-module-a-routertabs@5.1.38:
-    resolution: {integrity: sha512-IeQupL8TdLtusojIoJ1Vudnt3l7rrLvKmMjzTPSwc91npHP8Gy1UNIE5O68pfWl3/6jGqtOoeq3x/oKbxbInDQ==}
+  zova-module-a-routertabs@5.1.39:
+    resolution: {integrity: sha512-HVlc7/nscFcKnvtZsmpCxqzRVPo/0tS47ZxS24A+CzCogO+qlh86n+ODarDe5heS56TyrnaNwAXLbR4tTXyCiA==}
 
   zova-module-a-ssr@5.1.38:
     resolution: {integrity: sha512-mkp5T1fwDIyhwCFdzyCD7WtOhuT4dbS1MmDggtDhvI9bA07pVq/Z0SZIHaCZn4yb7W0ZJBj+aSy5g+cP8MngcA==}
@@ -9279,14 +9332,14 @@ packages:
   zova-suite-a-zova@5.1.154:
     resolution: {integrity: sha512-ii1qFxaBNc4PpNSj+sKgiH0Ryefr4KE0Gb5M8o2Df0hoe8//3uM7QK02GyQDKAK+bu6Q+7mwBZFW8hcD8TrEYw==}
 
-  zova-suite-a-zova@5.1.198:
-    resolution: {integrity: sha512-1TmRB5l2Z1gyM6yvDK8F3ukKbf0AbEWwz9SbwX6AohplLzwarMcfKP0scz9EWmn+Cjq2Cc1sPlwdQMQ4d/bKfA==}
+  zova-suite-a-zova@5.1.199:
+    resolution: {integrity: sha512-vQYUgpIA5j2ESkk7S+9XyLP0hlVv5dU9NogTWm8A2TbHuSZL9wBteXgduIxV+f4XXaB+lcukTX/VIHm9YkcnAQ==}
 
   zova@5.1.155:
     resolution: {integrity: sha512-TbaG8D/s/ML5gGBoaLeW92bjYyDd+8AU+Vw3y3cQopOtnthGLMiLnssKmzUOavyOiVGb25tyNAqgAWrGz4z/vQ==}
 
-  zova@5.1.199:
-    resolution: {integrity: sha512-i7zkWl1499sVr1m/VsrQtpQ5aHHotj7GzN9fTC4wZ0eRmBaiKYLC+rFWTUBUBNdDylaDwEWrgfMnQ3qf/IcfGQ==}
+  zova@5.1.200:
+    resolution: {integrity: sha512-P9gVgRELf5kH1K28KHgyxVctBrilakxBIZfSWTk+Ve8xDJtNBp3Xu1OgBpNkGZwzMVWYd5yc0o84RcIjWEhc5w==}
 
   zwitch@2.0.4:
     resolution: {integrity: sha512-bXE4cR/kVZhKZX/RjPEflHaKVhUVl85noU3v6b8apfQEc1x4A+zBxjZ4lN8LqGd6WZ3dl98pY4o717VFmoPp+A==}
@@ -11655,12 +11708,23 @@ snapshots:
       '@ai-sdk/provider-utils': 5.0.81(@cabloy/zod@4.3.8)
       zod: '@cabloy/zod@4.3.8'
 
+  ajv-formats@3.0.1(ajv@8.18.0):
+    optionalDependencies:
+      ajv: 8.18.0
+
   ajv@6.15.0:
     dependencies:
       fast-deep-equal: 3.1.3
       fast-json-stable-stringify: 2.1.0
       json-schema-traverse: 0.4.1
       uri-js: 4.4.1
+
+  ajv@8.18.0:
+    dependencies:
+      fast-deep-equal: 3.1.3
+      fast-uri: 3.1.9
+      json-schema-traverse: 1.0.0
+      require-from-string: 2.0.2
 
   ansi-align@3.0.1:
     dependencies:
@@ -12564,6 +12628,8 @@ snapshots:
     dependencies:
       fast-decode-uri-component: 1.0.1
 
+  fast-uri@3.1.9: {}
+
   fastq@1.20.1:
     dependencies:
       reusify: 1.1.0
@@ -13131,6 +13197,8 @@ snapshots:
   json-parse-even-better-errors@5.0.0: {}
 
   json-schema-traverse@0.4.1: {}
+
+  json-schema-traverse@1.0.0: {}
 
   json-schema@0.4.0: {}
 
@@ -13888,7 +13956,7 @@ snapshots:
 
   openapi3-ts@4.6.1:
     dependencies:
-      yaml: 2.9.0
+      yaml: 2.9.1
 
   opentype.js@2.0.0: {}
 
@@ -14417,6 +14485,8 @@ snapshots:
   remove-accents@0.5.0: {}
 
   require-directory@2.1.1: {}
+
+  require-from-string@2.0.2: {}
 
   require-main-filename@2.0.0: {}
 
@@ -15175,6 +15245,8 @@ snapshots:
 
   yaml@2.9.0: {}
 
+  yaml@2.9.1: {}
+
   yargs-parser@13.1.2:
     dependencies:
       camelcase: 5.3.1
@@ -15485,7 +15557,7 @@ snapshots:
 
   zova-module-a-router@5.1.41: {}
 
-  zova-module-a-router@5.1.47: {}
+  zova-module-a-router@5.1.48: {}
 
   zova-module-a-routerstack@5.1.29: {}
 
@@ -15493,7 +15565,7 @@ snapshots:
 
   zova-module-a-routertabs@5.1.34: {}
 
-  zova-module-a-routertabs@5.1.38: {}
+  zova-module-a-routertabs@5.1.39: {}
 
   zova-module-a-ssr@5.1.38:
     dependencies:
@@ -15649,7 +15721,7 @@ snapshots:
       - typescript
       - vue
 
-  zova-suite-a-zova@5.1.198(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)(vue@3.5.42(typescript@5.9.3)):
+  zova-suite-a-zova@5.1.199(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)(vue@3.5.42(typescript@5.9.3)):
     dependencies:
       zova-module-a-api: 5.1.25
       zova-module-a-app: 5.1.29
@@ -15665,9 +15737,9 @@ snapshots:
       zova-module-a-meta: 5.1.25
       zova-module-a-model: 5.1.41(vue@3.5.42(typescript@5.9.3))
       zova-module-a-openapi: 5.1.68
-      zova-module-a-router: 5.1.47
+      zova-module-a-router: 5.1.48
       zova-module-a-routerstack: 5.1.32
-      zova-module-a-routertabs: 5.1.38
+      zova-module-a-routertabs: 5.1.39
       zova-module-a-ssr: 5.1.48
       zova-module-a-ssrhmr: 5.1.26
       zova-module-a-ssrserver: 5.1.31
@@ -15693,10 +15765,10 @@ snapshots:
       - typescript
       - vue
 
-  zova@5.1.199(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)(vue@3.5.42(typescript@5.9.3)):
+  zova@5.1.200(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)(vue@3.5.42(typescript@5.9.3)):
     dependencies:
       zova-core: 5.1.107(patch_hash=256e3069bc32012cf53281f4eb1d51fd2e37b5e766df8c1b3d92f80e547b2449)(typescript@5.9.3)
-      zova-suite-a-zova: 5.1.198(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)(vue@3.5.42(typescript@5.9.3))
+      zova-suite-a-zova: 5.1.199(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)(vue@3.5.42(typescript@5.9.3))
     transitivePeerDependencies:
       - '@vue/composition-api'
       - debug
