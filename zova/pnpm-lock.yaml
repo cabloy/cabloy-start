@@ -503,6 +503,9 @@ importers:
       zova-module-start-text:
         specifier: workspace:^
         version: link:src/suite/cabloy-start/modules/start-text
+      zova-module-start-username:
+        specifier: workspace:^
+        version: link:src/suite/cabloy-start/modules/start-username
       zova-module-training-student:
         specifier: workspace:^
         version: link:src/suite/a-training/modules/training-student
@@ -2038,6 +2041,9 @@ importers:
       zova-module-start-text:
         specifier: ^5.0.0
         version: link:modules/start-text
+      zova-module-start-username:
+        specifier: ^5.0.0
+        version: link:modules/start-username
 
   src/suite/cabloy-start/modules/start-adapter:
     devDependencies:
@@ -2305,6 +2311,22 @@ importers:
         version: 2.2.0
       rimraf:
         specifier: ^6.0.1
+        version: 6.1.3
+
+  src/suite/cabloy-start/modules/start-username:
+    dependencies:
+      zova-module-home-base:
+        specifier: workspace:^
+        version: link:../../../a-home/modules/home-base
+      zova-module-start-image:
+        specifier: workspace:^
+        version: link:../start-image
+    devDependencies:
+      clean-package:
+        specifier: ^2.2.0
+        version: 2.2.0
+      rimraf:
+        specifier: ^6.1.3
         version: 6.1.3
 
 packages:
