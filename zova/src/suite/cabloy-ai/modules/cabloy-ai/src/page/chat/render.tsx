@@ -71,7 +71,7 @@ export class RenderPageChat extends BeanRenderBase {
               data-conversation-id={item.id}
             >
               <ZButton
-                class="flex-grow-1 justify-start text-left text-truncate"
+                class="flex-grow-1 flex-shrink-1 justify-start text-left text-truncate"
                 variant={item.id === model.selectedId ? 'tonal' : 'text'}
                 color={item.id === model.selectedId ? 'primary' : undefined}
                 disabled={model.mutating || model.deciding}
@@ -109,13 +109,13 @@ export class RenderPageChat extends BeanRenderBase {
                       disabled={itemBusy}
                       onError={suppressLateError}
                       onPerform={() => model.setPinned(item.id, !item.pinned)}
+                      v-slots={{
+                        prepend: () => <span aria-hidden="true">{item.pinned ? '📌' : '☆'}</span>,
+                      }}
                     >
-                      {item.pinned ? '📌' : '☆'}
-                      <span class="d-none d-sm-inline">
-                        {item.pinned
-                          ? this.scope.locale.UnpinConversation()
-                          : this.scope.locale.PinConversation()}
-                      </span>
+                      {item.pinned
+                        ? this.scope.locale.UnpinConversation()
+                        : this.scope.locale.PinConversation()}
                     </ZButton>
                     <ZButton
                       variant="text"
@@ -127,11 +127,9 @@ export class RenderPageChat extends BeanRenderBase {
                       disabled={itemBusy}
                       onError={suppressLateError}
                       onPerform={() => this._rename(item)}
+                      v-slots={{ prepend: () => <span aria-hidden="true">✎</span> }}
                     >
-                      ✎
-                      <span class="d-none d-sm-inline">
-                        {this.scope.locale.RenameConversation()}
-                      </span>
+                      {this.scope.locale.RenameConversation()}
                     </ZButton>
                     <ZButton
                       variant="text"
@@ -144,11 +142,9 @@ export class RenderPageChat extends BeanRenderBase {
                       disabled={itemBusy}
                       onError={suppressLateError}
                       onPerform={() => this._delete(item)}
+                      v-slots={{ prepend: () => <span aria-hidden="true">×</span> }}
                     >
-                      ×
-                      <span class="d-none d-sm-inline">
-                        {this.scope.locale.DeleteConversation()}
-                      </span>
+                      {this.scope.locale.DeleteConversation()}
                     </ZButton>
                   </>
                 )}
@@ -205,9 +201,9 @@ export class RenderPageChat extends BeanRenderBase {
                   >
                     {pinnedConversations.length > 0 && (
                       <section>
-                        <div class="text-caption text-medium-emphasis px-3 py-2">
+                        <h3 class="text-caption text-medium-emphasis px-3 py-2">
                           {this.scope.locale.PinnedConversations()}
-                        </div>
+                        </h3>
                         <VList density="compact" class="pa-0">
                           {renderConversations(pinnedConversations)}
                         </VList>
@@ -215,9 +211,9 @@ export class RenderPageChat extends BeanRenderBase {
                     )}
                     {otherConversations.length > 0 && (
                       <section class={pinnedConversations.length > 0 ? 'mt-3' : undefined}>
-                        <div class="text-caption text-medium-emphasis px-3 py-2">
+                        <h3 class="text-caption text-medium-emphasis px-3 py-2">
                           {this.scope.locale.Recent()}
-                        </div>
+                        </h3>
                         <VList density="compact" class="pa-0">
                           {renderConversations(otherConversations)}
                         </VList>
@@ -235,11 +231,11 @@ export class RenderPageChat extends BeanRenderBase {
             <VCol cols="12" md="8" lg="9">
               <VCard class="d-flex flex-column">
                 <VCardTitle class="d-flex align-center justify-space-between ga-2 text-wrap">
-                  <span class="text-truncate">
+                  <h2 class="text-truncate" style={{ font: 'inherit' }}>
                     {conversation
                       ? conversation.title || this.scope.locale.NewConversation()
                       : this.scope.locale.StartConversation()}
-                  </span>
+                  </h2>
                   {conversation?.pinned && <VChip size="small">📌</VChip>}
                 </VCardTitle>
                 <VCardText class="d-flex flex-column">

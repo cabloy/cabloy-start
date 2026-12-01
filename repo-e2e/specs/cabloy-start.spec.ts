@@ -1194,9 +1194,40 @@ test(
       const returnToTab = page.getByTestId('recent-tab-link');
       await expect(returnToTab).toHaveAttribute('href', /^\/admin\/(?!cabloy\/ai\/chat)/);
       const previousTab = (await returnToTab.getAttribute('href'))!;
+      const chat = page.getByTestId('ai-chat');
+      const conversations = chat.getByRole('navigation', { name: 'Conversations', exact: true });
+      const conversationRow = (group: string) =>
+        conversations
+          .locator('section')
+          .filter({ has: page.getByRole('heading', { name: group, level: 3, exact: true }) })
+          .locator(
+            `[data-testid="ai-chat-conversation"][data-conversation-id="${conversationId}"]`,
+          );
+      const recent = conversationRow('Recent');
+      const pinned = conversationRow('Pinned');
+      const openActions = async (row: Locator) => {
+        const trigger = row.getByRole('button', { name: 'More actions', exact: true });
+        await trigger.click();
+        const id = await trigger.getAttribute('aria-controls');
+        const popup = page.locator(`[id="${id}"]`);
+        await expect(popup).toBeVisible();
+        return popup;
+      };
       const selectConversation = () =>
-        page.getByTestId('ai-chat-conversation').getByText(title, { exact: true }).click();
+        recent.getByRole('button', { name: title, exact: true }).click();
+      await page.setViewportSize({ width: 390, height: 844 });
+      await chat.getByTestId('ai-chat-conversations-toggle').click();
+      const recentActions = await openActions(recent);
+      for (const label of ['Pin', 'Rename', 'Delete']) {
+        await expect(recentActions.getByText(label, { exact: true })).toBeVisible();
+      }
+      await recentActions.getByRole('button', { name: 'Pin', exact: true }).click();
+      const pinnedActions = await openActions(pinned);
+      await expect(pinnedActions.getByText('Unpin', { exact: true })).toBeVisible();
+      await pinnedActions.getByRole('button', { name: 'Unpin', exact: true }).click();
       await selectConversation();
+      await expect(chat.getByRole('heading', { name: title, level: 2, exact: true })).toBeVisible();
+      await page.setViewportSize({ width: 1440, height: 900 });
       const text = 'Save this message in my conversation.';
       const answer = `AI test response: ${text}`;
       const input = page.getByTestId('ai-chat-input').locator('textarea');
