@@ -1,6 +1,8 @@
-import type { Locator, Page, Request, Route } from '@playwright/test';
+import type { Locator, Page, Request, Response, Route } from '@playwright/test';
 
-import type { RegisteredAccount } from './helpers/cabloy-admin-api.ts';
+import { createHash } from 'node:crypto';
+
+import type { ApiEnvelope, RegisteredAccount, TableIdentity } from './helpers/cabloy-admin-api.ts';
 
 import { expect, test } from '../scripts/managedTest.ts';
 import {
@@ -1240,7 +1242,7 @@ test(
   },
 );
 
-// Start does not ship the scripted tool fixture. Only the browser/API contract is simulated here.
+// These cases simulate the browser/API contract. CHAT-04 exercises real tool writes.
 for (const image of [false, true]) {
   test(
     image
@@ -1455,6 +1457,367 @@ for (const image of [false, true]) {
     },
   );
 }
+
+interface ChatReplacementProposal {
+  id: TableIdentity;
+  runId: TableIdentity;
+  toolName: string;
+  image?: {
+    draftId: string;
+    policy: { imageScene: string };
+    review?: { token: string; digest: string };
+  };
+}
+
+interface ChatReplacementHistory {
+  conversation: { activeRunId: TableIdentity | null };
+  pendingProposal: ChatReplacementProposal | null;
+  messages: { runId: TableIdentity; role: string; text: string }[];
+}
+
+interface ChatReplacementRun {
+  status: string;
+  pendingProposal: ChatReplacementProposal | null;
+}
+
+test(
+  'ATP-START-CHAT-04: Admin replaces a Student photo only after two separate confirmations',
+  { tag: ['@admin', '@chat'] },
+  async ({ page, request }) => {
+    test.skip(!aiChatEnabled, 'AI Chat is disabled in this build');
+    test.skip(!process.env.VONA_TEST_RUN_ID, 'Requires the managed E2E runner');
+    const pageErrors = collectPageErrors(page);
+    const { accessToken } = await loginAsAdminApi(request);
+    const studentApi = '/api/training/student';
+    const imageScene = 'training-student:studentImage';
+    const updateTool = 'training-student_student_update';
+    const suffix = crypto.randomUUID();
+    const title = `Chat image replacement ${suffix}`;
+    const name = `Synthetic Student Image-${suffix}`;
+    const descriptionMarkdown = `# Kept Student notes\n\n${suffix}`;
+    const subject = { name: `Image replacement subject ${suffix}`, score: 91 };
+    const record = {
+      name: `Image replacement record ${suffix}`,
+      trainingRecordSubjects: [subject],
+    };
+    let studentId: TableIdentity | undefined;
+    let target: { ssrSiteId: string; conversationId: TableIdentity } | undefined;
+    let chatAccessToken = accessToken;
+    const chat = <T>(action: string, data = target) =>
+      requestApiOk<T>(request, 'POST', `${adminChatApi}/${action}`, {
+        accessToken: chatAccessToken,
+        data,
+      });
+    const history = () => chat<ChatReplacementHistory>('history');
+    const receipt = async (runId: TableIdentity) => {
+      const messages = (await history()).messages.filter(
+        message => String(message.runId) === String(runId) && message.role === 'assistant',
+      );
+      expect(messages).toHaveLength(1);
+      const text = messages[0]!.text;
+      expect(text).toContain('\n\n');
+      return JSON.parse(text.slice(text.indexOf('\n\n') + 2));
+    };
+    const readStudent = async () => {
+      const response = await request.get(`${studentApi}/${studentId}`, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      expect(response.ok(), `Read Student ${studentId}: ${response.status()}`).toBe(true);
+      return (await response.json()) as {
+        id: TableIdentity;
+        imageId: TableIdentity;
+        image: { id: TableIdentity };
+        updatedAt: string;
+        name: string;
+        mobile: string;
+        level: number;
+        content: { descriptionMarkdown: string };
+        trainingRecords: unknown[];
+      };
+    };
+    const readPhoto = async (imageId: TableIdentity) => {
+      const response = await request.get('/api/image/delivery', {
+        params: { imageId: String(imageId), variantName: 'original' },
+      });
+      expect(response.ok(), 'Student photo is deliverable').toBe(true);
+      expect(response.headers()['content-type']).toMatch(/^image\/jpeg\b/);
+      return createHash('sha256')
+        .update(await response.body())
+        .digest('hex');
+    };
+    const responseFor = (action: string) =>
+      page.waitForResponse(
+        response =>
+          response.request().method() === 'POST' &&
+          new URL(response.url()).pathname === `${adminChatApi}/${action}` &&
+          !response.request().headers()['x-vona-openapi-schema'],
+        { timeout: 10_000 },
+      );
+    const responseData = async <T>(response: Response): Promise<T> => {
+      expect(
+        response.ok(),
+        `${new URL(response.url()).pathname} returned ${response.status()}`,
+      ).toBe(true);
+      const { code, data } = (await response.json()) as ApiEnvelope<T> & { code: number };
+      expect(code).toBe(0);
+      return data;
+    };
+    const writes: string[] = [];
+    page.on('request', incoming => {
+      if (incoming.method() === 'GET' || incoming.headers()['x-vona-openapi-schema']) return;
+      const { pathname } = new URL(incoming.url());
+      if (
+        pathname === `${adminChatApi}/confirm-image` ||
+        pathname === `${adminChatApi}/decision` ||
+        pathname.startsWith('/api/image/upload') ||
+        pathname === studentApi ||
+        pathname.startsWith(`${studentApi}/`)
+      ) {
+        writes.push(pathname);
+      }
+    });
+
+    try {
+      await openAdminChat(page);
+      const browserToken = (await page.context().cookies()).find(cookie => cookie.name === 'token');
+      expect(browserToken).toBeDefined();
+      chatAccessToken = browserToken!.value;
+      const photos = await page.evaluate(() => {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 512;
+        const context = canvas.getContext('2d')!;
+        return [
+          { color: '#2860a0', mime: 'image/jpeg' },
+          { color: '#0a885b', mime: 'image/png' },
+        ].map(({ color, mime }) => {
+          context.fillStyle = color;
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          return canvas.toDataURL(mime).split(',')[1]!;
+        });
+      });
+      // The managed run owns the native image files and their database rows.
+      const original = Buffer.from(photos[0]!, 'base64');
+      const originalUpload = await request.post('/api/image/upload', {
+        headers: { Authorization: `Bearer ${accessToken}` },
+        multipart: {
+          imageScene,
+          image: { name: `student-${suffix}.jpg`, mimeType: 'image/jpeg', buffer: original },
+        },
+      });
+      expect(originalUpload.ok(), 'Upload the original Student photo').toBe(true);
+      const {
+        data: { id: oldImageId },
+      } = (await originalUpload.json()) as ApiEnvelope<{
+        id: TableIdentity;
+      }>;
+      expect(String(oldImageId)).toMatch(/^[1-9]\d*$/);
+      studentId = await requestApiOk<TableIdentity>(request, 'POST', studentApi, {
+        accessToken,
+        data: {
+          name,
+          mobile: '00000001234',
+          level: 2,
+          content: { descriptionMarkdown },
+          trainingRecords: [record],
+          imageId: oldImageId,
+        },
+      });
+      expect(String(studentId)).toMatch(/^[1-9]\d*$/);
+      const { imageId, image, updatedAt, ...preserved } = await readStudent();
+      expect(String(imageId)).toBe(String(oldImageId));
+      expect(String(image.id)).toBe(String(oldImageId));
+      expect(preserved).toMatchObject({
+        name,
+        level: 2,
+        content: { descriptionMarkdown },
+        trainingRecords: [record],
+      });
+      const oldDigest = await readPhoto(oldImageId);
+      expect(oldDigest).toBe(createHash('sha256').update(original).digest('hex'));
+      const ssrSiteId = 'admin';
+      const { id: conversationId } = await requestApiOk<{ id: TableIdentity }>(
+        request,
+        'POST',
+        `${adminChatApi}/create`,
+        { accessToken: chatAccessToken, data: { ssrSiteId, title } },
+      );
+      target = { ssrSiteId, conversationId };
+      // The API created it after Chat loaded its conversation list.
+      await page.reload();
+      const conversation = page
+        .getByTestId('ai-chat-conversation')
+        .getByText(title, { exact: true });
+      await expect(conversation).toBeVisible();
+      await conversation.click();
+      await page.getByTestId('ai-chat-image-input').setInputFiles({
+        name: 'replacement.png',
+        mimeType: 'image/png',
+        buffer: Buffer.from(photos[1]!, 'base64'),
+      });
+      const text = `[chat-image-replace] Replace the Student photo for id ${studentId}.`;
+      await page.getByTestId('ai-chat-input').locator('textarea').fill(text);
+      const [sent] = await Promise.all([
+        responseFor('send'),
+        page.getByTestId('ai-chat-send').click(),
+      ]);
+      expect(sent.ok()).toBe(true);
+      expect(sent.headers()['x-vercel-ai-ui-message-stream']).toBe('v1');
+      const sendBody = sent.request().postDataJSON();
+      expect(sendBody).toEqual({
+        ...target,
+        text,
+        requestKey: expect.any(String),
+        imageDraftId: expect.stringMatching(/^[0-9a-f-]{36}$/),
+      });
+
+      const card = page.getByTestId('ai-chat-pending-proposal');
+      await expect(card.getByRole('heading', { name: 'Review image upload' })).toBeVisible();
+      await expect(card.getByTestId('ai-chat-image-scene')).toHaveText(imageScene);
+      await expect(card.getByTestId('ai-chat-image-create')).toHaveCount(0);
+      const replacement = card.getByTestId('ai-chat-image-replace');
+      await expect(replacement.locator('dt')).toHaveText([
+        'tool',
+        'id',
+        'imageField',
+        'previousImageId',
+      ]);
+      await expect(replacement.locator('dd')).toHaveText([
+        updateTool,
+        String(studentId),
+        'imageId',
+        String(oldImageId),
+      ]);
+      const uploadProposal = (await history()).pendingProposal!;
+      expect(uploadProposal.image).toMatchObject({
+        draftId: sendBody.imageDraftId,
+        policy: { imageScene },
+      });
+      const confirmUpload = card.getByTestId('ai-chat-confirm-image');
+      await expect(card.getByTestId('ai-chat-confirm')).toHaveCount(0);
+      await expect(confirmUpload).toBeDisabled();
+      await card.getByTestId('ai-chat-prepare-image').click();
+      const crop = page.getByRole('dialog').filter({ hasText: 'Crop image' });
+      await expect(crop).toBeVisible();
+      await expect(confirmUpload).toBeDisabled();
+      const [sealed] = await Promise.all([
+        responseFor('seal-image'),
+        crop.getByRole('button', { name: 'Apply crop', exact: true }).click(),
+      ]);
+      const reviewed = await responseData<ChatReplacementProposal>(sealed);
+      expect(String(reviewed.id)).toBe(String(uploadProposal.id));
+      expect(reviewed.image?.review).toMatchObject({
+        token: expect.any(String),
+        digest: expect.stringMatching(/^[0-9a-f]{64}$/),
+        width: 512,
+        height: 512,
+        mimeType: 'image/jpeg',
+      });
+      await expect(card.getByTestId('ai-chat-image-review').getByRole('img')).toBeVisible();
+      await expect(confirmUpload).toBeEnabled();
+      expect(writes).toEqual([]);
+      expect(String((await readStudent()).imageId)).toBe(String(oldImageId));
+
+      const [uploaded] = await Promise.all([responseFor('confirm-image'), confirmUpload.click()]);
+      expect(uploaded.request().headers()['content-type']).toMatch(
+        /^multipart\/form-data; boundary=/,
+      );
+      // Chromium does not expose the file-backed multipart body to Playwright here.
+      // The real endpoint validates the proposal and review token before uploading the sealed bytes.
+      const uploadRun = await responseData<ChatReplacementRun>(uploaded);
+      expect(uploadRun.status).toBe('awaiting_confirmation');
+      const updateProposal = uploadRun.pendingProposal!;
+      expect(updateProposal.toolName).toBe(updateTool);
+      expect(String(updateProposal.id)).not.toBe(String(uploadProposal.id));
+      const replacementId: TableIdentity = (await receipt(uploadProposal.runId)).result.id;
+      expect(String(replacementId)).toMatch(/^[1-9]\d*$/);
+      expect(String(replacementId)).not.toBe(String(oldImageId));
+      const afterUpload = await readStudent();
+      expect(String(afterUpload.imageId)).toBe(String(oldImageId));
+      expect(String(afterUpload.image.id)).toBe(String(oldImageId));
+      expect(afterUpload.updatedAt).toBe(updatedAt);
+      const replacementDigest = await readPhoto(replacementId);
+      expect(replacementDigest).toBe(reviewed.image!.review!.digest);
+      expect(replacementDigest).not.toBe(oldDigest);
+      expect(writes).toEqual([`${adminChatApi}/confirm-image`]);
+
+      await expect(card.getByRole('heading', { name: 'Confirm action' })).toBeVisible();
+      await expect(card.getByTestId('ai-chat-image-proposal')).toHaveCount(0);
+      const confirmUpdate = card.getByTestId('ai-chat-confirm');
+      await expect(confirmUpdate).toBeEnabled();
+      await expect(card.locator('dt')).toHaveText(['Tool', 'params', 'body']);
+      const [, paramsText, bodyText] = await card.locator('dd').allTextContents();
+      expect(String(JSON.parse(paramsText!).id)).toBe(String(studentId));
+      const reviewedBody = JSON.parse(bodyText!);
+      expect(String(reviewedBody.imageId)).toBe(String(replacementId));
+      expect(reviewedBody).toMatchObject({
+        name,
+        mobile: preserved.mobile,
+        level: 2,
+        content: { descriptionMarkdown },
+        trainingRecords: [record],
+      });
+
+      const [confirmed] = await Promise.all([responseFor('decision'), confirmUpdate.click()]);
+      expect(confirmed.request().headers()['content-type']).toMatch(/^application\/json\b/);
+      expect(confirmed.request().postDataJSON()).toEqual({
+        ...target,
+        proposalId: updateProposal.id,
+        decision: 'confirm',
+      });
+      expect(await responseData<ChatReplacementRun>(confirmed)).toMatchObject({
+        status: 'completed',
+        errorCode: null,
+        pendingProposal: null,
+      });
+      await expect(page.getByTestId('ai-chat-status')).toHaveText('Ready');
+      await expect(card).toHaveCount(0);
+      await expect(page.getByTestId('ai-chat-error')).toHaveCount(0);
+      expect(await receipt(updateProposal.runId)).toEqual({
+        result: null,
+        imageReplacement: { verified: true },
+      });
+      const updated = await readStudent();
+      expect(String(updated.imageId)).toBe(String(replacementId));
+      expect(String(updated.image.id)).toBe(String(replacementId));
+      expect(updated).toMatchObject(preserved);
+      expect(Date.parse(updated.updatedAt)).toBeGreaterThan(Date.parse(updatedAt));
+      expect(await readPhoto(updated.image.id)).toBe(replacementDigest);
+      expect(await readPhoto(oldImageId)).toBe(oldDigest);
+      expect(writes).toEqual([`${adminChatApi}/confirm-image`, `${adminChatApi}/decision`]);
+      expect(pageErrors).toEqual([]);
+    } finally {
+      await runCleanup([
+        async () => {
+          if (!target) return;
+          await expect
+            .poll(
+              async () => {
+                const { conversation, pendingProposal } = await history();
+                if (pendingProposal) {
+                  await requestApiOk(request, 'POST', `${adminChatApi}/decision`, {
+                    accessToken: chatAccessToken,
+                    data: { ...target, proposalId: pendingProposal.id, decision: 'reject' },
+                  });
+                  return null;
+                }
+                return conversation.activeRunId;
+              },
+              { timeout: 4000 },
+            )
+            .toBeNull();
+          await chat('remove');
+        },
+        async () => {
+          if (studentId !== undefined) {
+            await requestApiOk(request, 'DELETE', `${studentApi}/deleteForce/${studentId}`, {
+              accessToken,
+            });
+          }
+        },
+      ]);
+    }
+  },
+);
 
 test(
   'ATP-START-LAYOUT-01: Admin drawer follows viewport breakpoint changes',
