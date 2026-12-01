@@ -68,7 +68,7 @@ export async function openImageCropDialog(
       let settled = false;
       let cropperResult: CropperResult | undefined;
       let cropperRef: { getResult?: () => CropperResult } | undefined;
-      const dialogState = reactive({ applying: false });
+      const dialogState = reactive({ ready: false, applying: false });
       options.appModal.dialog(
         {
           title: options.labels.title,
@@ -90,6 +90,11 @@ export async function openImageCropDialog(
                     imageRestriction="stencil"
                     onReady={() => {
                       cropperResult = cropperRef?.getResult?.();
+                      dialogState.ready = true;
+                    }}
+                    onError={() => {
+                      cropperResult = undefined;
+                      dialogState.ready = false;
                     }}
                     onChange={(result: CropperResult) => {
                       cropperResult = result;
@@ -115,9 +120,9 @@ export async function openImageCropDialog(
               </VBtn>
               <ZButton
                 color="primary"
-                disabled={dialogState.applying}
+                disabled={!dialogState.ready || dialogState.applying}
                 onPerform={async () => {
-                  if (settled || dialogState.applying) return;
+                  if (settled || !dialogState.ready || dialogState.applying) return;
                   dialogState.applying = true;
                   try {
                     await nextTick();
@@ -125,7 +130,7 @@ export async function openImageCropDialog(
                     const canvas = await waitForCropCanvas(
                       () => cropperResult?.canvas ?? cropperRef?.getResult?.()?.canvas,
                     );
-                    if (!canvas || settled) return;
+                    if (!canvas || settled || !dialogState.ready) return;
                     settled = true;
                     modal.close();
                     resolve(canvas);

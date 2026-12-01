@@ -1932,6 +1932,9 @@ importers:
       zova-module-start-commands:
         specifier: ^5.0.0
         version: link:../../../cabloy-start/modules/start-commands
+      zova-module-start-image:
+        specifier: ^5.0.0
+        version: link:../../../cabloy-start/modules/start-image
       zova-module-start-table:
         specifier: ^5.0.0
         version: link:../../../cabloy-start/modules/start-table

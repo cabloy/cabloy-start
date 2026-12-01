@@ -1043,6 +1043,54 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/cabloy/ai/chat/decision': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['CabloyAiChat_decision'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/cabloy/ai/chat/seal-image': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['CabloyAiChat_sealImage'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/cabloy/ai/chat/confirm-image': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['CabloyAiChat_confirmImage'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/cabloy/ai/chat/remove': {
     parameters: {
       query?: never;
@@ -1677,6 +1725,11 @@ export interface components {
        * @default false
        */
       mcpAccess?: boolean;
+      /**
+       * @description AI Chat Access
+       * @default false
+       */
+      aiChatAccess?: boolean;
       /** @default false */
       builtin?: boolean;
     };
@@ -2920,6 +2973,7 @@ export interface components {
     'cabloy-ai.dto.chatHistory': {
       conversation: components['schemas']['cabloy-ai.dto.chatConversation_626802c24df1498cec99aab0854fedf90c9b6dd3'];
       messages: components['schemas']['cabloy-ai.dto.chatMessage'][];
+      pendingProposal: components['schemas']['cabloy-ai.dto.chatProposal_626802c24df1498cec99aab0854fedf90c9b6dd3'];
     };
     'cabloy-ai.dto.chatConversation_626802c24df1498cec99aab0854fedf90c9b6dd3': {
       id: number | string;
@@ -2934,6 +2988,78 @@ export interface components {
       role: 'user' | 'assistant';
       text: string;
     };
+    'cabloy-ai.dto.chatProposal_626802c24df1498cec99aab0854fedf90c9b6dd3': {
+      id: number | string;
+      runId: number | string;
+      toolName: string;
+      displayLabel?: string | undefined;
+      preview: {
+        field: string;
+        value: string;
+      }[];
+      expiresAt: number;
+      image?:
+        | {
+            /** Format: uuid */
+            draftId: string;
+            policy: {
+              imageScene: string;
+              public: boolean;
+              maxSize: number;
+              mimeTypes: ('image/png' | 'image/jpeg' | 'image/webp')[];
+              extensions: string[];
+              processing?:
+                | {
+                    enableCrop?: boolean | undefined;
+                    cropAspectRatio?: number | undefined;
+                    /** @enum {string|null} */
+                    cropShape?: 'rect' | 'round' | null | undefined;
+                    resize?:
+                      | {
+                          width?: number | undefined;
+                          height?: number | undefined;
+                          /** @enum {string|null} */
+                          fit?:
+                            | 'scale-down'
+                            | 'contain'
+                            | 'cover'
+                            | 'crop'
+                            | 'pad'
+                            | null
+                            | undefined;
+                          background?: string | undefined;
+                          /** @enum {string|null} */
+                          format?: 'auto' | 'webp' | 'jpeg' | 'png' | null | undefined;
+                          quality?: number | undefined;
+                        }
+                      | undefined;
+                  }
+                | undefined;
+              /** @enum {number} */
+              maxPixels: 16000000;
+            };
+            policyKey: string;
+            create?:
+              | {
+                  tool: string;
+                  field: string;
+                }
+              | undefined;
+            review?:
+              | {
+                  digest: string;
+                  size: number;
+                  /** @enum {string} */
+                  mimeType: 'image/png' | 'image/jpeg' | 'image/webp';
+                  width: number;
+                  height: number;
+                  /** Format: uuid */
+                  token: string;
+                }
+              | undefined;
+          }
+        | undefined;
+    };
     'cabloy-ai.dto.chatHistoryRequest': {
       ssrSiteId: string;
       conversationId: number | string;
@@ -2943,15 +3069,116 @@ export interface components {
       conversationId: number | string;
       requestKey: string;
       /** @enum {string} */
-      status: 'running' | 'completed' | 'failed' | 'aborted' | 'interrupted';
+      status:
+        | 'running'
+        | 'awaiting_confirmation'
+        | 'confirming'
+        | 'completed'
+        | 'failed'
+        | 'aborted'
+        | 'interrupted';
       deadlineAt: number;
       finishedAt: number | undefined;
       errorCode: string | undefined;
+      pendingProposal: components['schemas']['cabloy-ai.dto.chatProposal_626802c24df1498cec99aab0854fedf90c9b6dd3'];
     };
     'cabloy-ai.dto.chatStatusRequest': {
       ssrSiteId: string;
       conversationId: number | string;
       requestKey: string;
+    };
+    'cabloy-ai.dto.chatDecision': {
+      ssrSiteId: string;
+      conversationId: number | string;
+      proposalId: number | string;
+      /** @enum {string} */
+      decision: 'confirm' | 'reject';
+    };
+    'cabloy-ai.dto.chatProposal': {
+      id: number | string;
+      runId: number | string;
+      toolName: string;
+      displayLabel?: string | undefined;
+      preview: {
+        field: string;
+        value: string;
+      }[];
+      expiresAt: number;
+      image?:
+        | {
+            /** Format: uuid */
+            draftId: string;
+            policy: {
+              imageScene: string;
+              public: boolean;
+              maxSize: number;
+              mimeTypes: ('image/png' | 'image/jpeg' | 'image/webp')[];
+              extensions: string[];
+              processing?:
+                | {
+                    enableCrop?: boolean | undefined;
+                    cropAspectRatio?: number | undefined;
+                    /** @enum {string|null} */
+                    cropShape?: 'rect' | 'round' | null | undefined;
+                    resize?:
+                      | {
+                          width?: number | undefined;
+                          height?: number | undefined;
+                          /** @enum {string|null} */
+                          fit?:
+                            | 'scale-down'
+                            | 'contain'
+                            | 'cover'
+                            | 'crop'
+                            | 'pad'
+                            | null
+                            | undefined;
+                          background?: string | undefined;
+                          /** @enum {string|null} */
+                          format?: 'auto' | 'webp' | 'jpeg' | 'png' | null | undefined;
+                          quality?: number | undefined;
+                        }
+                      | undefined;
+                  }
+                | undefined;
+              /** @enum {number} */
+              maxPixels: 16000000;
+            };
+            policyKey: string;
+            create?:
+              | {
+                  tool: string;
+                  field: string;
+                }
+              | undefined;
+            review?:
+              | {
+                  digest: string;
+                  size: number;
+                  /** @enum {string} */
+                  mimeType: 'image/png' | 'image/jpeg' | 'image/webp';
+                  width: number;
+                  height: number;
+                  /** Format: uuid */
+                  token: string;
+                }
+              | undefined;
+          }
+        | undefined;
+    };
+    'cabloy-ai.dto.chatSealImage': {
+      ssrSiteId: string;
+      conversationId: number | string;
+      proposalId: number | string;
+      policyKey: string;
+      review: {
+        digest: string;
+        size: number;
+        /** @enum {string} */
+        mimeType: 'image/png' | 'image/jpeg' | 'image/webp';
+        width: number;
+        height: number;
+      };
     };
     'cabloy-ai.dto.chatRename': {
       ssrSiteId: string;
@@ -2968,6 +3195,8 @@ export interface components {
       conversationId: number | string;
       requestKey: string;
       text: string;
+      /** Format: uuid */
+      imageDraftId?: string | undefined;
     };
     'mcp-auth.dto.accessTokenMineRes': {
       list: components['schemas']['mcp-auth.dto.accessToken'][];
@@ -5083,6 +5312,98 @@ export interface operations {
     requestBody: {
       content: {
         'application/json': components['schemas']['cabloy-ai.dto.chatStatusRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            code: string;
+            message: string;
+            data: components['schemas']['cabloy-ai.dto.chatRun'];
+          };
+        };
+      };
+    };
+    authToken: true;
+  };
+  CabloyAiChat_decision: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['cabloy-ai.dto.chatDecision'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            code: string;
+            message: string;
+            data: components['schemas']['cabloy-ai.dto.chatRun'];
+          };
+        };
+      };
+    };
+    authToken: true;
+  };
+  CabloyAiChat_sealImage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['cabloy-ai.dto.chatSealImage'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            code: string;
+            message: string;
+            data: components['schemas']['cabloy-ai.dto.chatProposal'];
+          };
+        };
+      };
+    };
+    authToken: true;
+  };
+  CabloyAiChat_confirmImage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'multipart/form-data': {
+          ssrSiteId: string;
+          conversationId: number | string;
+          proposalId: number | string;
+          /** Format: uuid */
+          reviewToken: string;
+          /** Format: binary */
+          image: Blob;
+        };
       };
     };
     responses: {

@@ -14,13 +14,17 @@ export class StyleLayoutAdmin extends BeanStyleBase {
         '& .v-toolbar-title': { minWidth: 0, flexShrink: 1 },
         '& .header-navigation': { minWidth: 0, flex: '1 1 0' },
         '& .header-navigation .v-tabs': { minWidth: 0, maxWidth: '100%' },
-        '&:has(.tab-items) .v-toolbar-title': { flex: '0 1 auto', maxWidth: '10rem' },
-        '&:has(.tab-items) .v-toolbar__content > .v-spacer': { flexGrow: 0 },
+        '&:has(.tab-items, .recent-tab-link) .v-toolbar-title': {
+          flex: '0 1 auto',
+          maxWidth: '10rem',
+        },
+        '&:has(.tab-items, .recent-tab-link) .v-toolbar__content > .v-spacer': { flexGrow: 0 },
         '@media (width < 600px)': {
           $nest: {
-            '&:has(.tab-items) .v-toolbar-title': { display: 'none' },
+            '&:has(.tab-items, .recent-tab-link) .v-toolbar-title': { display: 'none' },
           },
         },
+        '& .recent-tab-link': { minWidth: 0, maxWidth: '100%', minHeight: '40px' },
         '& .tab-items': { display: 'flex', alignItems: 'center', minWidth: 0, height: '48px' },
         '& .tab-items-scroll': { position: 'relative', minWidth: 0, flex: '1 1 0' },
         '& .tab-items-scroll::before, & .tab-items-scroll::after': {

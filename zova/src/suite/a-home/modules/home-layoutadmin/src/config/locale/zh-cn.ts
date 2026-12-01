@@ -26,4 +26,6 @@ export default {
   'Account': '账户',
   'AllTabs': '全部页签',
   'CloseTab': '关闭页签：%s',
+  'ReturnToTab': '返回 · %s',
+  'RecentPage': '最近页面',
 };

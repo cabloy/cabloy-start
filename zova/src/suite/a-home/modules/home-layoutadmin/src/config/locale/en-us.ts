@@ -26,4 +26,6 @@ export default {
   'Account': 'Account',
   'AllTabs': 'All tabs',
   'CloseTab': 'Close tab: %s',
+  'ReturnToTab': 'Return to %s',
+  'RecentPage': 'recent page',
 };

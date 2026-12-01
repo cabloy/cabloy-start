@@ -1162,6 +1162,300 @@ test(
   },
 );
 
+const adminChatApi = '/api/cabloy/ai/chat';
+
+async function openAdminChat(page: Page) {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await loginAsAdmin(page);
+  await headerActions(page, 'admin').action('ai-chat').click();
+  await expect(page).toHaveURL(/\/admin\/cabloy\/ai\/chat$/);
+}
+
+test(
+  'ATP-START-CHAT-01: Admin Chat saves a real mock-model reply and returns to the previous tab',
+  { tag: ['@admin', '@chat'] },
+  async ({ page, request }) => {
+    test.skip(!aiChatEnabled, 'AI Chat is disabled in this build');
+    const pageErrors = collectPageErrors(page);
+    const { accessToken } = await loginAsAdminApi(request);
+    const ssrSiteId = 'admin';
+    const title = `Chat history ${crypto.randomUUID()}`;
+    const { id: conversationId } = await requestApiOk<{ id: string | number }>(
+      request,
+      'POST',
+      `${adminChatApi}/create`,
+      { accessToken, data: { ssrSiteId, title } },
+    );
+    const target = { ssrSiteId, conversationId };
+    try {
+      await openAdminChat(page);
+      const returnToTab = page.getByTestId('recent-tab-link');
+      await expect(returnToTab).toHaveAttribute('href', /^\/admin\/(?!cabloy\/ai\/chat)/);
+      const previousTab = (await returnToTab.getAttribute('href'))!;
+      const selectConversation = () =>
+        page.getByTestId('ai-chat-conversation').getByText(title, { exact: true }).click();
+      await selectConversation();
+      const text = 'Save this message in my conversation.';
+      const answer = `AI test response: ${text}`;
+      const input = page.getByTestId('ai-chat-input').locator('textarea');
+      const messages = page.getByTestId('ai-chat-messages');
+      const sent = page.waitForResponse(
+        response =>
+          response.request().method() === 'POST' &&
+          new URL(response.url()).pathname === `${adminChatApi}/send`,
+      );
+      await input.fill(text);
+      await input.press('Enter');
+      const response = await sent;
+      expect(response.ok()).toBe(true);
+      expect(response.headers()['x-vercel-ai-ui-message-stream']).toBe('v1');
+      expect(response.request().postDataJSON()).toEqual({
+        ...target,
+        text,
+        requestKey: expect.any(String),
+      });
+      await expect(messages.getByText(answer, { exact: true })).toBeVisible();
+      await expect(page.getByTestId('ai-chat-status')).toHaveText('Ready');
+      const history = await requestApiOk<{ messages: { role: string; text: string }[] }>(
+        request,
+        'POST',
+        `${adminChatApi}/history`,
+        { accessToken, data: target },
+      );
+      expect(history.messages).toEqual([
+        expect.objectContaining({ role: 'user', text }),
+        expect.objectContaining({ role: 'assistant', text: answer }),
+      ]);
+      await returnToTab.click();
+      await expect(page).toHaveURL(new URL(previousTab, page.url()).href);
+      await headerActions(page, 'admin').action('ai-chat').click();
+      await expect(messages.getByText(answer, { exact: true })).toBeVisible();
+      await page.reload();
+      await selectConversation();
+      await expect(messages.getByText(answer, { exact: true })).toBeVisible();
+      expect(pageErrors).toEqual([]);
+    } finally {
+      await requestApiOk(request, 'POST', `${adminChatApi}/remove`, { accessToken, data: target });
+    }
+  },
+);
+
+// Start does not ship the scripted tool fixture. Only the browser/API contract is simulated here.
+for (const image of [false, true]) {
+  test(
+    image
+      ? 'ATP-START-CHAT-03: Admin reviews the sealed image before issuing a multipart confirmation'
+      : 'ATP-START-CHAT-02: Admin sees projected progress and confirms reviewed values explicitly',
+    { tag: ['@admin', '@chat'] },
+    async ({ page, request }) => {
+      test.skip(!aiChatEnabled, 'AI Chat is disabled in this build');
+      const pageErrors = collectPageErrors(page);
+      const { accessToken } = await loginAsAdminApi(request);
+      const ssrSiteId = 'admin';
+      const title = `Chat proposal ${crypto.randomUUID()}`;
+      const { id: conversationId } = await requestApiOk<{ id: string | number }>(
+        request,
+        'POST',
+        `${adminChatApi}/create`,
+        { accessToken, data: { ssrSiteId, title } },
+      );
+      const target = { ssrSiteId, conversationId };
+      const runId = '1';
+      const proposalId = '2';
+      const token = crypto.randomUUID();
+      const policyKey = 'test-policy';
+      const previewValue = 'Example record';
+      const proposal = {
+        id: proposalId,
+        runId,
+        toolName: 'fixture_record_update',
+        displayLabel: 'Update record',
+        preview: [{ field: 'Record name', value: previewValue }],
+        expiresAt: Date.now() + 120_000,
+      };
+      const text = image ? 'Prepare this photo for upload.' : 'Prepare a record update.';
+      const writes: string[] = [];
+      let requestKey = '';
+      let draftId: string | undefined;
+      let review: Record<string, unknown> | undefined;
+      let pending = false;
+      const pendingProposal = () => ({
+        ...proposal,
+        ...(image && {
+          image: {
+            draftId,
+            policyKey,
+            policy: {
+              imageScene: 'training-student:photo',
+              public: false,
+              maxSize: 128_000,
+              mimeTypes: ['image/png'],
+              extensions: ['png'],
+              maxPixels: 16_000_000,
+              processing: {
+                enableCrop: true,
+                cropAspectRatio: 1,
+                resize: { width: 32, height: 32, format: 'png' },
+              },
+            },
+            review,
+          },
+        }),
+      });
+      try {
+        await page.route(`**${adminChatApi}/*`, async route => {
+          const incoming = route.request();
+          if (incoming.method() !== 'POST' || incoming.headers()['x-vona-openapi-schema']) {
+            return route.fallback();
+          }
+          const action = new URL(incoming.url()).pathname.split('/').at(-1);
+          const json = (data: unknown) => route.fulfill({ json: { code: 0, data } });
+          if (action === 'confirm-image') {
+            writes.push(action);
+            expect(incoming.headers()['content-type']).toMatch(/^multipart\/form-data; boundary=/);
+            const multipart = incoming.postData()!;
+            expect(multipart).toContain(`name="reviewToken"\r\n\r\n${token}\r\n`);
+            expect(multipart).toContain(`name="proposalId"\r\n\r\n${proposalId}\r\n`);
+            expect(multipart).toContain('name="image"; filename="chat-image.png"');
+            pending = false;
+            return json({ id: runId, status: 'completed' });
+          }
+          const body = incoming.postDataJSON();
+          if (String(body?.conversationId) !== String(conversationId)) return route.fallback();
+          switch (action) {
+            case 'send': {
+              ({ requestKey, imageDraftId: draftId } = body);
+              expect(body).toEqual({
+                ...target,
+                text,
+                requestKey: expect.any(String),
+                ...(image && { imageDraftId: expect.stringMatching(/^[0-9a-f-]{36}$/) }),
+              });
+              pending = true;
+              const metadata = {
+                runId,
+                conversationId: String(conversationId),
+                requestKey,
+                status: 'awaiting_confirmation',
+                errorCode: null,
+              };
+              const events = [
+                { type: 'start', messageId: runId, messageMetadata: metadata },
+                {
+                  type: 'data-agent-progress',
+                  id: 'tool-1',
+                  data: {
+                    tool: proposal.toolName,
+                    label: proposal.displayLabel,
+                    status: 'waiting',
+                  },
+                },
+                { type: 'finish', messageMetadata: metadata },
+              ];
+              return route.fulfill({
+                headers: {
+                  'content-type': 'text/event-stream',
+                  'x-vercel-ai-ui-message-stream': 'v1',
+                },
+                body: `${events.map(event => `data: ${JSON.stringify(event)}\n\n`).join('')}data: [DONE]\n\n`,
+              });
+            }
+            case 'status':
+              return json({
+                id: runId,
+                requestKey,
+                conversationId,
+                status: 'awaiting_confirmation',
+              });
+            case 'history':
+              if (!requestKey) return route.fallback();
+              return json({
+                conversation: {
+                  id: conversationId,
+                  title,
+                  activeRunId: pending ? runId : null,
+                  pinned: false,
+                },
+                messages: [{ id: 1, runId, role: 'user', text }],
+                pendingProposal: pending ? pendingProposal() : null,
+              });
+            case 'seal-image':
+              writes.push(action);
+              expect(body).toEqual({
+                ...target,
+                proposalId,
+                policyKey,
+                review: {
+                  digest: expect.stringMatching(/^[0-9a-f]{64}$/),
+                  width: 32,
+                  height: 32,
+                  mimeType: 'image/png',
+                  size: expect.any(Number),
+                },
+              });
+              review = { ...body.review, token };
+              return json(pendingProposal());
+            case 'decision':
+              writes.push(action);
+              expect(body).toEqual({ ...target, proposalId, decision: 'confirm' });
+              pending = false;
+              return json({ id: runId, status: 'completed' });
+            default:
+              return route.fallback();
+          }
+        });
+        await openAdminChat(page);
+        await page.getByTestId('ai-chat-conversation').getByText(title, { exact: true }).click();
+        if (image) {
+          const png = await page.evaluate(() => {
+            const canvas = document.createElement('canvas');
+            canvas.width = canvas.height = 64;
+            canvas.getContext('2d')!.fillRect(0, 0, 64, 64);
+            return canvas.toDataURL('image/png').split(',')[1]!;
+          });
+          await page.getByTestId('ai-chat-image-input').setInputFiles({
+            name: 'fixture.png',
+            mimeType: 'image/png',
+            buffer: Buffer.from(png, 'base64'),
+          });
+          await expect(page.getByTestId('ai-chat-image-attachment')).toBeVisible();
+        }
+        await page.getByTestId('ai-chat-input').locator('textarea').fill(text);
+        await page.getByTestId('ai-chat-send').click();
+        const card = page.getByTestId('ai-chat-pending-proposal');
+        await expect(page.getByTestId('ai-chat-agent-progress-item')).toContainText(
+          'Waiting for confirmation',
+        );
+        await expect(card.getByText(previewValue, { exact: true })).toBeVisible();
+        await expect(card.getByText('Confirmation deadline', { exact: true })).toBeVisible();
+        expect(writes).toEqual([]);
+        if (image) {
+          const confirm = card.getByTestId('ai-chat-confirm-image');
+          await expect(confirm).toBeDisabled();
+          await card.getByTestId('ai-chat-prepare-image').click();
+          const crop = page.getByRole('dialog').filter({ hasText: 'Crop image' });
+          await crop.getByRole('button', { name: 'Apply crop' }).click();
+          await expect(card.getByTestId('ai-chat-image-review').getByRole('img')).toBeVisible();
+          expect(writes).toEqual(['seal-image']);
+          await confirm.click();
+          await expect(card).toHaveCount(0);
+          expect(writes).toEqual(['seal-image', 'confirm-image']);
+        } else {
+          await card.getByTestId('ai-chat-confirm').click();
+          await expect(card).toHaveCount(0);
+          expect(writes).toEqual(['decision']);
+        }
+        expect(pageErrors).toEqual([]);
+      } finally {
+        await requestApiOk(request, 'POST', `${adminChatApi}/remove`, {
+          accessToken,
+          data: target,
+        });
+      }
+    },
+  );
+}
+
 test(
   'ATP-START-LAYOUT-01: Admin drawer follows viewport breakpoint changes',
   { tag: ['@admin', '@layout'] },
