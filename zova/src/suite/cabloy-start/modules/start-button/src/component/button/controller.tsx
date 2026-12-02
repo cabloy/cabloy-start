@@ -21,22 +21,8 @@ export class ControllerButton extends BeanControllerBase {
   protected async __init__() {
     this._cLoadingLabel = this.$style({
       $nest: {
-        '&.v-btn--loading:where(:not(.v-btn--icon):not(.v-btn--stacked))': {
-          columnGap: '0.5em',
-          $nest: {
-            '& > .v-btn__content': { opacity: 1 },
-            '& > .v-btn__prepend, & > .v-btn__append': { display: 'none' },
-            '& > .v-btn__loader': {
-              position: 'static',
-              width: 'auto',
-              height: 'auto',
-              flexShrink: 0,
-              order: -1,
-              // In compact row actions, the loader takes the prepend icon's grid cell.
-              gridColumn: 1,
-              gridRow: 1,
-            },
-          },
+        '&.v-btn--loading:where(:not(.v-btn--icon):not(.v-btn--stacked)) > .v-btn__content': {
+          opacity: 1,
         },
       },
     });

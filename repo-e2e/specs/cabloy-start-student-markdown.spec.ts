@@ -270,6 +270,7 @@ test(
       await page.route(summaryRouteUrl, summaryRoute);
       try {
         const summaryResponsePromise = waitForApiResponse(page, 'GET', summaryPath);
+        const idleBounds = (await summaryButton.boundingBox())!;
         await summaryButton.click();
         await expect.poll(() => summaryRequestCount).toBe(1);
         await expect(summaryButton).toBeDisabled();
@@ -281,11 +282,17 @@ test(
         await expect(summaryLabel).toHaveText('Summary');
         await expect(summaryLabel).toHaveCSS('opacity', '1');
         await expect(summaryLoader).toBeVisible();
-        const labelBounds = (await summaryLabel.boundingBox())!;
+        const busyBounds = (await summaryButton.boundingBox())!;
         const loaderBounds = (await summaryLoader.boundingBox())!;
-        expect(loaderBounds.x + loaderBounds.width).toBeLessThan(labelBounds.x);
-        expect(loaderBounds.y).toBeLessThan(labelBounds.y + labelBounds.height);
-        expect(labelBounds.y).toBeLessThan(loaderBounds.y + loaderBounds.height);
+        expect(busyBounds.width).toBe(idleBounds.width);
+        expect(loaderBounds.x + loaderBounds.width / 2).toBeCloseTo(
+          busyBounds.x + busyBounds.width / 2,
+          0,
+        );
+        expect(loaderBounds.y + loaderBounds.height / 2).toBeCloseTo(
+          busyBounds.y + busyBounds.height / 2,
+          0,
+        );
         await summaryButton.evaluate(element => element.click());
         await expect.poll(() => summaryRequestCount).toBe(1);
 
