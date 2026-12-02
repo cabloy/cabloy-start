@@ -1304,7 +1304,10 @@ test(
           await route.fallback();
           return;
         }
-        historyReads++;
+        if (++historyReads === 1) {
+          // Let Start enter the route before freezing time, but freeze it before the run is observed.
+          await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+        }
         await route.fulfill({
           json: {
             code: 0,
@@ -1317,18 +1320,20 @@ test(
         });
       });
       await page.route(`**${adminChatApi}/send`, async route => {
-        if (route.request().method() === 'POST' && !route.request().headers()['x-vona-openapi-schema']) {
+        if (
+          route.request().method() === 'POST' &&
+          !route.request().headers()['x-vona-openapi-schema']
+        ) {
           sends++;
         }
         await route.fallback();
       });
-      await openAdminChat(page);
       await page.clock.install();
-      await page.clock.pauseAt(await page.evaluate(() => Date.now() + 60_000));
-      const row = page.locator(
-        `[data-testid="ai-chat-conversation"][data-conversation-id="${conversationId}"]`,
-      );
-      if ((await row.getAttribute('aria-pressed')) !== 'true') await row.click();
+      await openAdminChat(page);
+      const selectConversation = page.getByRole('button', { name: title, exact: true });
+      if ((await selectConversation.getAttribute('aria-pressed')) !== 'true') {
+        await selectConversation.click();
+      }
       const status = page.getByTestId('ai-chat-status');
       const input = page.getByTestId('ai-chat-input').locator('textarea');
       await expect(status).toHaveText('Waiting for saved request state.');
@@ -1338,15 +1343,18 @@ test(
       await page.clock.runFor(1500);
       await expect.poll(() => historyReads).toBe(before + 1);
       await page.getByTestId('recent-tab-link').click();
+      // Advance Start's navigation and transition timers without reaching the next poll.
+      await page.clock.runFor(500);
       await expect(page).not.toHaveURL(/\/admin\/cabloy\/ai\/chat$/);
-      await page.clock.runFor(100);
       await expect(page.getByTestId('ai-chat')).toBeHidden();
       before = historyReads;
-      await page.clock.runFor(4400);
+      await page.clock.runFor(4000);
       expect(historyReads).toBe(before);
 
       await headerActions(page, 'admin').action('ai-chat').click();
+      await page.clock.runFor(500);
       await expect(page).toHaveURL(/\/admin\/cabloy\/ai\/chat$/);
+      await expect(status).toHaveText('Waiting for saved request state.');
       before = historyReads;
       await page.clock.runFor(10_000);
       expect(historyReads).toBe(before);
