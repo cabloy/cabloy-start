@@ -274,7 +274,18 @@ test(
         await expect.poll(() => summaryRequestCount).toBe(1);
         await expect(summaryButton).toBeDisabled();
         await expect(summaryButton).toHaveAttribute('aria-busy', 'true');
-        await expect(summaryButton.locator('.v-btn__loader')).toHaveCount(1);
+        // Row actions dismiss on click; reopen the menu while the request is held to check layout.
+        await moreActions.click();
+        const summaryLabel = summaryButton.locator(':scope > .v-btn__content');
+        const summaryLoader = summaryButton.locator(':scope > .v-btn__loader > .v-progress-circular');
+        await expect(summaryLabel).toHaveText('Summary');
+        await expect(summaryLabel).toHaveCSS('opacity', '1');
+        await expect(summaryLoader).toBeVisible();
+        const labelBounds = (await summaryLabel.boundingBox())!;
+        const loaderBounds = (await summaryLoader.boundingBox())!;
+        expect(loaderBounds.x + loaderBounds.width).toBeLessThan(labelBounds.x);
+        expect(loaderBounds.y).toBeLessThan(labelBounds.y + labelBounds.height);
+        expect(labelBounds.y).toBeLessThan(loaderBounds.y + loaderBounds.height);
         await summaryButton.evaluate(element => element.click());
         await expect.poll(() => summaryRequestCount).toBe(1);
 
