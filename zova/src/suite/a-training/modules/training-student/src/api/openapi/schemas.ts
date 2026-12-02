@@ -169,6 +169,10 @@ export type ApiSchemaTrainingRecordSelectQueryPredicate =
   components['schemas']['TrainingRecordSelectQueryPredicate'];
 export type ApiSchemaTrainingRecordSelectQueryPredicatePartial =
   Partial<ApiSchemaTrainingRecordSelectQueryPredicate>;
+export type ApiSchemaTrainingRecordDtoHighestScoresBySubjectResItem =
+  components['schemas']['training-record.dto.highestScoresBySubjectResItem'];
+export type ApiSchemaTrainingRecordDtoHighestScoresBySubjectResItemPartial =
+  Partial<ApiSchemaTrainingRecordDtoHighestScoresBySubjectResItem>;
 export type ApiSchemaTrainingRecordDtoRecordView_2d063d28bc7243bed02ebd8bddf1212a93c6305b_79ca06e0fa89c8f250537d4a0b8a8cc1e39df05a =
   components['schemas']['training-record.dto.recordView_2d063d28bc7243bed02ebd8bddf1212a93c6305b_79ca06e0fa89c8f250537d4a0b8a8cc1e39df05a'];
 export type ApiSchemaTrainingRecordDtoRecordView_2d063d28bc7243bed02ebd8bddf1212a93c6305b_79ca06e0fa89c8f250537d4a0b8a8cc1e39df05aPartial =
@@ -312,6 +316,49 @@ export type ApiSchemaPayMockDtoMockRefundComplete =
   components['schemas']['pay-mock.dto.mockRefundComplete'];
 export type ApiSchemaPayMockDtoMockRefundCompletePartial =
   Partial<ApiSchemaPayMockDtoMockRefundComplete>;
+export type ApiSchemaCabloyAiDtoChatConversation =
+  components['schemas']['cabloy-ai.dto.chatConversation'];
+export type ApiSchemaCabloyAiDtoChatConversationPartial =
+  Partial<ApiSchemaCabloyAiDtoChatConversation>;
+export type ApiSchemaCabloyAiDtoChatCreate = components['schemas']['cabloy-ai.dto.chatCreate'];
+export type ApiSchemaCabloyAiDtoChatCreatePartial = Partial<ApiSchemaCabloyAiDtoChatCreate>;
+export type ApiSchemaCabloyAiDtoChatList = components['schemas']['cabloy-ai.dto.chatList'];
+export type ApiSchemaCabloyAiDtoChatListPartial = Partial<ApiSchemaCabloyAiDtoChatList>;
+export type ApiSchemaCabloyAiDtoChatHistory = components['schemas']['cabloy-ai.dto.chatHistory'];
+export type ApiSchemaCabloyAiDtoChatHistoryPartial = Partial<ApiSchemaCabloyAiDtoChatHistory>;
+export type ApiSchemaCabloyAiDtoChatConversation_626802c24df1498cec99aab0854fedf90c9b6dd3 =
+  components['schemas']['cabloy-ai.dto.chatConversation_626802c24df1498cec99aab0854fedf90c9b6dd3'];
+export type ApiSchemaCabloyAiDtoChatConversation_626802c24df1498cec99aab0854fedf90c9b6dd3Partial =
+  Partial<ApiSchemaCabloyAiDtoChatConversation_626802c24df1498cec99aab0854fedf90c9b6dd3>;
+export type ApiSchemaCabloyAiDtoChatMessage = components['schemas']['cabloy-ai.dto.chatMessage'];
+export type ApiSchemaCabloyAiDtoChatMessagePartial = Partial<ApiSchemaCabloyAiDtoChatMessage>;
+export type ApiSchemaCabloyAiDtoChatProposal_626802c24df1498cec99aab0854fedf90c9b6dd3 =
+  components['schemas']['cabloy-ai.dto.chatProposal_626802c24df1498cec99aab0854fedf90c9b6dd3'];
+export type ApiSchemaCabloyAiDtoChatProposal_626802c24df1498cec99aab0854fedf90c9b6dd3Partial =
+  Partial<ApiSchemaCabloyAiDtoChatProposal_626802c24df1498cec99aab0854fedf90c9b6dd3>;
+export type ApiSchemaCabloyAiDtoChatHistoryRequest =
+  components['schemas']['cabloy-ai.dto.chatHistoryRequest'];
+export type ApiSchemaCabloyAiDtoChatHistoryRequestPartial =
+  Partial<ApiSchemaCabloyAiDtoChatHistoryRequest>;
+export type ApiSchemaCabloyAiDtoChatRun = components['schemas']['cabloy-ai.dto.chatRun'];
+export type ApiSchemaCabloyAiDtoChatRunPartial = Partial<ApiSchemaCabloyAiDtoChatRun>;
+export type ApiSchemaCabloyAiDtoChatStatusRequest =
+  components['schemas']['cabloy-ai.dto.chatStatusRequest'];
+export type ApiSchemaCabloyAiDtoChatStatusRequestPartial =
+  Partial<ApiSchemaCabloyAiDtoChatStatusRequest>;
+export type ApiSchemaCabloyAiDtoChatDecision = components['schemas']['cabloy-ai.dto.chatDecision'];
+export type ApiSchemaCabloyAiDtoChatDecisionPartial = Partial<ApiSchemaCabloyAiDtoChatDecision>;
+export type ApiSchemaCabloyAiDtoChatProposal = components['schemas']['cabloy-ai.dto.chatProposal'];
+export type ApiSchemaCabloyAiDtoChatProposalPartial = Partial<ApiSchemaCabloyAiDtoChatProposal>;
+export type ApiSchemaCabloyAiDtoChatSealImage =
+  components['schemas']['cabloy-ai.dto.chatSealImage'];
+export type ApiSchemaCabloyAiDtoChatSealImagePartial = Partial<ApiSchemaCabloyAiDtoChatSealImage>;
+export type ApiSchemaCabloyAiDtoChatRename = components['schemas']['cabloy-ai.dto.chatRename'];
+export type ApiSchemaCabloyAiDtoChatRenamePartial = Partial<ApiSchemaCabloyAiDtoChatRename>;
+export type ApiSchemaCabloyAiDtoChatPin = components['schemas']['cabloy-ai.dto.chatPin'];
+export type ApiSchemaCabloyAiDtoChatPinPartial = Partial<ApiSchemaCabloyAiDtoChatPin>;
+export type ApiSchemaCabloyAiDtoChatSend = components['schemas']['cabloy-ai.dto.chatSend'];
+export type ApiSchemaCabloyAiDtoChatSendPartial = Partial<ApiSchemaCabloyAiDtoChatSend>;
 export type ApiSchemaMcpAuthDtoAccessTokenMineRes =
   components['schemas']['mcp-auth.dto.accessTokenMineRes'];
 export type ApiSchemaMcpAuthDtoAccessTokenMineResPartial =

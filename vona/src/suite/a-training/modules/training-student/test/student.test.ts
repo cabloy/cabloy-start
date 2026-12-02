@@ -3,6 +3,7 @@ import type { DtoStudentSelectRes, EntityStudent } from 'vona-module-training-st
 import assert from 'node:assert';
 import { describe, it } from 'node:test';
 import { app } from 'vona-mock';
+import { createControllerToolCatalog } from 'vona-module-a-ssr';
 import {
   DtoStudentCreate,
   DtoStudentDeleteBulk,
@@ -15,6 +16,29 @@ import { DtoDetailRecordResItem } from '../src/dto/detailRecordResItem.tsx';
 import { DtoStudentSummary } from '../src/dto/studentSummary.tsx';
 
 describe('student.test.ts', { concurrency: false }, () => {
+  it('publishes localized training stage labels in the create tool contract', async () => {
+    for (const [locale, description] of [
+      ['en-us', '1=Foundation Track; 2=Progress Track; 3=Advanced Workshop'],
+      ['zh-cn', '1=基础班; 2=提升班; 3=高级研修班'],
+    ] as const) {
+      await app.bean.executor.mockCtx(
+        async () => {
+          const catalog = await createControllerToolCatalog(app, {
+            ssrSiteId: 'admin',
+            usage: 'agentFunction',
+            includeTool: ({ controller, action }) =>
+              controller === 'training-student.controller.student' && action === 'create',
+          });
+          const entry = catalog.tools.get('training-student_student_create');
+          assert.ok(entry);
+          assert.equal(entry.inputContract.properties?.level?.description, description);
+          assert.equal(entry.declaration.inputSchema.properties?.level?.description, description);
+        },
+        { locale },
+      );
+    }
+  });
+
   it('action:student:formLayoutMetadata', async () => {
     await app.bean.executor.mockCtx(async () => {
       for (const DtoClass of [DtoStudentCreate, DtoStudentUpdate, DtoStudentView]) {

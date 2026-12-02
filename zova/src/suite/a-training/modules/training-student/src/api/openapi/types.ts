@@ -532,6 +532,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/training/record/highestScoresBySubject': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Find Highest Scores by Subject */
+    get: operations['TrainingRecord_highestScoresBySubject'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/training/record/{id}': {
     parameters: {
       query?: never;
@@ -956,6 +973,182 @@ export interface paths {
     get?: never;
     put?: never;
     post: operations['PayMockMockPayment_completeRefund'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/cabloy/ai/chat/create': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['CabloyAiChat_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/cabloy/ai/chat/list': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['CabloyAiChat_list'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/cabloy/ai/chat/history': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['CabloyAiChat_history'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/cabloy/ai/chat/status': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['CabloyAiChat_status'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/cabloy/ai/chat/decision': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['CabloyAiChat_decision'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/cabloy/ai/chat/seal-image': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['CabloyAiChat_sealImage'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/cabloy/ai/chat/confirm-image': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['CabloyAiChat_confirmImage'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/cabloy/ai/chat/remove': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['CabloyAiChat_remove'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/cabloy/ai/chat/rename': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['CabloyAiChat_rename'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/cabloy/ai/chat/pin': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['CabloyAiChat_pin'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/cabloy/ai/chat/send': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['CabloyAiChat_send'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1532,6 +1725,11 @@ export interface components {
        * @default false
        */
       mcpAccess?: boolean;
+      /**
+       * @description AI Chat Access
+       * @default false
+       */
+      aiChatAccess?: boolean;
       /** @default false */
       builtin?: boolean;
     };
@@ -1802,6 +2000,27 @@ export interface components {
       | {
           not: components['schemas']['TrainingRecordSelectQueryPredicate'];
         };
+    'training-record.dto.highestScoresBySubjectResItem': {
+      /** @description Subject Record ID */
+      subjectRecordId: number | string;
+      /** @description Subject Name */
+      subjectName: string;
+      /** @description Subject Score */
+      score: number;
+      /** @description Training Record ID */
+      trainingRecordId: number | string;
+      /** @description Training Record Name */
+      trainingRecordName: string;
+      /**
+       * Format: date-time
+       * @description Training Time
+       */
+      trainingTime?: Date;
+      /** @description Student ID */
+      studentId: number | string;
+      /** @description Student Name */
+      studentName: string;
+    };
     /** @description View Student Training Record */
     'training-record.dto.recordView_2d063d28bc7243bed02ebd8bddf1212a93c6305b_79ca06e0fa89c8f250537d4a0b8a8cc1e39df05a':
       | {
@@ -1936,7 +2155,10 @@ export interface components {
       mobile: string;
       /** @description Student Image */
       imageId?: number | string | undefined;
-      /** @description Training Stage */
+      /**
+       * Training Stage
+       * @description 1=Foundation Track; 2=Progress Track; 3=Advanced Workshop
+       */
       level: 1 | 2 | 3;
       content?: {
         /** @description Description */
@@ -2110,7 +2332,10 @@ export interface components {
       imageId?: number | string | undefined;
       departmentId: number | string | undefined;
       userIdOwner: number | string;
-      /** @description Training Stage */
+      /**
+       * Training Stage
+       * @description 1=Foundation Track; 2=Progress Track; 3=Advanced Workshop
+       */
       level: 1 | 2 | 3;
       image?: components['schemas']['a-image.dto.imageView_a83c3e638bca4b30ec8675860cdc52d66f6a16d1_2d063d28bc7243bed02ebd8bddf1212a93c6305b_efb37794d7c03c65122279f90d79919f009c34e5_1816ff740d81c738ec055c7038bbd93beb9405a7_537cd6552a384183a9457fb6a920bbae337277f6'];
       /** @description Operations */
@@ -2290,7 +2515,10 @@ export interface components {
           not: components['schemas']['TrainingStudentSelectQueryPredicate'];
         };
     'training-student.dto.studentGroupResItem': {
-      /** @description Training Stage */
+      /**
+       * Training Stage
+       * @description 1=Foundation Track; 2=Progress Track; 3=Advanced Workshop
+       */
       level?: 1 | 2 | 3 | undefined;
       count_all?: string | undefined;
       count_imageId?: string | undefined;
@@ -2332,7 +2560,10 @@ export interface components {
           imageId?: number | string | undefined;
           departmentId: number | string | undefined;
           userIdOwner: number | string;
-          /** @description Training Stage */
+          /**
+           * Training Stage
+           * @description 1=Foundation Track; 2=Progress Track; 3=Advanced Workshop
+           */
           level: 1 | 2 | 3;
           content?: {
             /** @description Description */
@@ -2428,7 +2659,10 @@ export interface components {
       mobile: string;
       /** @description Student Image */
       imageId?: number | string | undefined;
-      /** @description Training Stage */
+      /**
+       * Training Stage
+       * @description 1=Foundation Track; 2=Progress Track; 3=Advanced Workshop
+       */
       level: 1 | 2 | 3;
       content?: {
         /**
@@ -2532,7 +2766,10 @@ export interface components {
           name: string;
           /** @description Mobile */
           mobile: string;
-          /** @description Training Stage */
+          /**
+           * Training Stage
+           * @description 1=Foundation Track; 2=Progress Track; 3=Advanced Workshop
+           */
           level: 1 | 2 | 3;
           /** @description Description */
           descriptionMarkdown: string;
@@ -2737,6 +2974,247 @@ export interface components {
     'pay-mock.dto.mockRefundComplete': {
       /** @enum {string} */
       outcome: 'succeeded' | 'failed' | 'cancelled';
+    };
+    'cabloy-ai.dto.chatConversation': {
+      id: number | string;
+      title: string;
+      activeRunId: number | string;
+      pinned: boolean;
+    };
+    'cabloy-ai.dto.chatCreate': {
+      ssrSiteId: string;
+      title?: string | undefined;
+    };
+    'cabloy-ai.dto.chatList': {
+      ssrSiteId: string;
+    };
+    'cabloy-ai.dto.chatHistory': {
+      conversation: components['schemas']['cabloy-ai.dto.chatConversation_626802c24df1498cec99aab0854fedf90c9b6dd3'];
+      messages: components['schemas']['cabloy-ai.dto.chatMessage'][];
+      pendingProposal: components['schemas']['cabloy-ai.dto.chatProposal_626802c24df1498cec99aab0854fedf90c9b6dd3'];
+    };
+    'cabloy-ai.dto.chatConversation_626802c24df1498cec99aab0854fedf90c9b6dd3': {
+      id: number | string;
+      title: string;
+      activeRunId: number | string;
+      pinned: boolean;
+    };
+    'cabloy-ai.dto.chatMessage': {
+      id: number | string;
+      runId: number | string;
+      /** @enum {string} */
+      role: 'user' | 'assistant';
+      text: string;
+    };
+    'cabloy-ai.dto.chatProposal_626802c24df1498cec99aab0854fedf90c9b6dd3': {
+      id: number | string;
+      runId: number | string;
+      toolName: string;
+      displayLabel?: string | undefined;
+      preview: {
+        field: string;
+        value: string;
+      }[];
+      expiresAt: number;
+      image?:
+        | {
+            /** Format: uuid */
+            draftId: string;
+            policy: {
+              imageScene: string;
+              public: boolean;
+              maxSize: number;
+              mimeTypes: ('image/png' | 'image/jpeg' | 'image/webp')[];
+              extensions: string[];
+              processing?:
+                | {
+                    enableCrop?: boolean | undefined;
+                    cropAspectRatio?: number | undefined;
+                    /** @enum {string|null} */
+                    cropShape?: 'rect' | 'round' | null | undefined;
+                    resize?:
+                      | {
+                          width?: number | undefined;
+                          height?: number | undefined;
+                          /** @enum {string|null} */
+                          fit?:
+                            | 'scale-down'
+                            | 'contain'
+                            | 'cover'
+                            | 'crop'
+                            | 'pad'
+                            | null
+                            | undefined;
+                          background?: string | undefined;
+                          /** @enum {string|null} */
+                          format?: 'auto' | 'webp' | 'jpeg' | 'png' | null | undefined;
+                          quality?: number | undefined;
+                        }
+                      | undefined;
+                  }
+                | undefined;
+              /** @enum {number} */
+              maxPixels: 16000000;
+            };
+            policyKey: string;
+            create?:
+              | {
+                  tool: string;
+                  field: string;
+                }
+              | undefined;
+            review?:
+              | {
+                  digest: string;
+                  size: number;
+                  /** @enum {string} */
+                  mimeType: 'image/png' | 'image/jpeg' | 'image/webp';
+                  width: number;
+                  height: number;
+                  /** Format: uuid */
+                  token: string;
+                }
+              | undefined;
+          }
+        | undefined;
+    };
+    'cabloy-ai.dto.chatHistoryRequest': {
+      ssrSiteId: string;
+      conversationId: number | string;
+    };
+    'cabloy-ai.dto.chatRun': {
+      id: number | string;
+      conversationId: number | string;
+      requestKey: string;
+      /** @enum {string} */
+      status:
+        | 'running'
+        | 'awaiting_confirmation'
+        | 'confirming'
+        | 'completed'
+        | 'failed'
+        | 'aborted'
+        | 'interrupted';
+      deadlineAt: number;
+      finishedAt: number | undefined;
+      errorCode: string | undefined;
+      pendingProposal: components['schemas']['cabloy-ai.dto.chatProposal_626802c24df1498cec99aab0854fedf90c9b6dd3'];
+    };
+    'cabloy-ai.dto.chatStatusRequest': {
+      ssrSiteId: string;
+      conversationId: number | string;
+      requestKey: string;
+    };
+    'cabloy-ai.dto.chatDecision': {
+      ssrSiteId: string;
+      conversationId: number | string;
+      proposalId: number | string;
+      /** @enum {string} */
+      decision: 'confirm' | 'reject';
+    };
+    'cabloy-ai.dto.chatProposal': {
+      id: number | string;
+      runId: number | string;
+      toolName: string;
+      displayLabel?: string | undefined;
+      preview: {
+        field: string;
+        value: string;
+      }[];
+      expiresAt: number;
+      image?:
+        | {
+            /** Format: uuid */
+            draftId: string;
+            policy: {
+              imageScene: string;
+              public: boolean;
+              maxSize: number;
+              mimeTypes: ('image/png' | 'image/jpeg' | 'image/webp')[];
+              extensions: string[];
+              processing?:
+                | {
+                    enableCrop?: boolean | undefined;
+                    cropAspectRatio?: number | undefined;
+                    /** @enum {string|null} */
+                    cropShape?: 'rect' | 'round' | null | undefined;
+                    resize?:
+                      | {
+                          width?: number | undefined;
+                          height?: number | undefined;
+                          /** @enum {string|null} */
+                          fit?:
+                            | 'scale-down'
+                            | 'contain'
+                            | 'cover'
+                            | 'crop'
+                            | 'pad'
+                            | null
+                            | undefined;
+                          background?: string | undefined;
+                          /** @enum {string|null} */
+                          format?: 'auto' | 'webp' | 'jpeg' | 'png' | null | undefined;
+                          quality?: number | undefined;
+                        }
+                      | undefined;
+                  }
+                | undefined;
+              /** @enum {number} */
+              maxPixels: 16000000;
+            };
+            policyKey: string;
+            create?:
+              | {
+                  tool: string;
+                  field: string;
+                }
+              | undefined;
+            review?:
+              | {
+                  digest: string;
+                  size: number;
+                  /** @enum {string} */
+                  mimeType: 'image/png' | 'image/jpeg' | 'image/webp';
+                  width: number;
+                  height: number;
+                  /** Format: uuid */
+                  token: string;
+                }
+              | undefined;
+          }
+        | undefined;
+    };
+    'cabloy-ai.dto.chatSealImage': {
+      ssrSiteId: string;
+      conversationId: number | string;
+      proposalId: number | string;
+      policyKey: string;
+      review: {
+        digest: string;
+        size: number;
+        /** @enum {string} */
+        mimeType: 'image/png' | 'image/jpeg' | 'image/webp';
+        width: number;
+        height: number;
+      };
+    };
+    'cabloy-ai.dto.chatRename': {
+      ssrSiteId: string;
+      conversationId: number | string;
+      title: string;
+    };
+    'cabloy-ai.dto.chatPin': {
+      ssrSiteId: string;
+      conversationId: number | string;
+      pinned: boolean;
+    };
+    'cabloy-ai.dto.chatSend': {
+      ssrSiteId: string;
+      conversationId: number | string;
+      requestKey: string;
+      text: string;
+      /** Format: uuid */
+      imageDraftId?: string | undefined;
     };
     'mcp-auth.dto.accessTokenMineRes': {
       list: components['schemas']['mcp-auth.dto.accessToken'][];
@@ -3865,6 +4343,30 @@ export interface operations {
     };
     authToken: true;
   };
+  TrainingRecord_highestScoresBySubject: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            code: string;
+            message: string;
+            data: components['schemas']['training-record.dto.highestScoresBySubjectResItem'][];
+          };
+        };
+      };
+    };
+    authToken: true;
+  };
   TrainingRecord_view: {
     parameters: {
       query?: never;
@@ -3980,6 +4482,7 @@ export interface operations {
       query?: {
         createdAt?: string | undefined;
         name?: string | undefined;
+        /** @description 1=Foundation Track; 2=Progress Track; 3=Advanced Workshop */
         level?: 1 | 2 | 3 | undefined;
         /** @description Recursive Boolean predicate: use explicit leaves { field, op, value }, nonempty { and: [...] } / { or: [...] } groups, or { not: predicate }. Field-value maps such as { fieldName: value } are not supported inside where. The isNull and isNotNull operators omit value; in and notIn require nonempty value arrays. Use only fields, operators and value types admitted by this schema and respect its query limits. Omit where for no added restriction. Supplied named filters combine with where by AND. */
         where?: components['schemas']['TrainingStudentSelectQueryPredicate_7d2c9ea34af8c25bc11ac8e4bb21c96554fa1a09'];
@@ -4048,6 +4551,7 @@ export interface operations {
       query?: {
         createdAt?: string | undefined;
         name?: string | undefined;
+        /** @description 1=Foundation Track; 2=Progress Track; 3=Advanced Workshop */
         level?: 1 | 2 | 3 | undefined;
         /** @description Recursive Boolean predicate: use explicit leaves { field, op, value }, nonempty { and: [...] } / { or: [...] } groups, or { not: predicate }. Field-value maps such as { fieldName: value } are not supported inside where. The isNull and isNotNull operators omit value; in and notIn require nonempty value arrays. Use only fields, operators and value types admitted by this schema and respect its query limits. Omit where for no added restriction. Supplied named filters combine with where by AND. */
         where?: components['schemas']['TrainingStudentSelectQueryPredicate_7d2c9ea34af8c25bc11ac8e4bb21c96554fa1a09'];
@@ -4082,6 +4586,7 @@ export interface operations {
       query?: {
         createdAt?: string | undefined;
         name?: string | undefined;
+        /** @description 1=Foundation Track; 2=Progress Track; 3=Advanced Workshop */
         level?: 1 | 2 | 3 | undefined;
         /** @description Recursive Boolean predicate: use explicit leaves { field, op, value }, nonempty { and: [...] } / { or: [...] } groups, or { not: predicate }. Field-value maps such as { fieldName: value } are not supported inside where. The isNull and isNotNull operators omit value; in and notIn require nonempty value arrays. Use only fields, operators and value types admitted by this schema and respect its query limits. Omit where for no added restriction. Supplied named filters combine with where by AND. */
         where?: components['schemas']['TrainingStudentSelectQueryPredicate_7d2c9ea34af8c25bc11ac8e4bb21c96554fa1a09'];
@@ -4729,6 +5234,318 @@ export interface operations {
             message: string;
             data: components['schemas']['pay-mock.dto.mockRefundReceipt'];
           };
+        };
+      };
+    };
+    authToken: true;
+  };
+  CabloyAiChat_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['cabloy-ai.dto.chatCreate'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            code: string;
+            message: string;
+            data: components['schemas']['cabloy-ai.dto.chatConversation'];
+          };
+        };
+      };
+    };
+    authToken: true;
+  };
+  CabloyAiChat_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['cabloy-ai.dto.chatList'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            code: string;
+            message: string;
+            data: components['schemas']['cabloy-ai.dto.chatConversation'][];
+          };
+        };
+      };
+    };
+    authToken: true;
+  };
+  CabloyAiChat_history: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['cabloy-ai.dto.chatHistoryRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            code: string;
+            message: string;
+            data: components['schemas']['cabloy-ai.dto.chatHistory'];
+          };
+        };
+      };
+    };
+    authToken: true;
+  };
+  CabloyAiChat_status: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['cabloy-ai.dto.chatStatusRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            code: string;
+            message: string;
+            data: components['schemas']['cabloy-ai.dto.chatRun'];
+          };
+        };
+      };
+    };
+    authToken: true;
+  };
+  CabloyAiChat_decision: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['cabloy-ai.dto.chatDecision'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            code: string;
+            message: string;
+            data: components['schemas']['cabloy-ai.dto.chatRun'];
+          };
+        };
+      };
+    };
+    authToken: true;
+  };
+  CabloyAiChat_sealImage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['cabloy-ai.dto.chatSealImage'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            code: string;
+            message: string;
+            data: components['schemas']['cabloy-ai.dto.chatProposal'];
+          };
+        };
+      };
+    };
+    authToken: true;
+  };
+  CabloyAiChat_confirmImage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'multipart/form-data': {
+          ssrSiteId: string;
+          conversationId: number | string;
+          proposalId: number | string;
+          /** Format: uuid */
+          reviewToken: string;
+          /** Format: binary */
+          image: Blob;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            code: string;
+            message: string;
+            data: components['schemas']['cabloy-ai.dto.chatRun'];
+          };
+        };
+      };
+    };
+    authToken: true;
+  };
+  CabloyAiChat_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['cabloy-ai.dto.chatHistoryRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            code: string;
+            message: string;
+            data: undefined;
+          };
+        };
+      };
+    };
+    authToken: true;
+  };
+  CabloyAiChat_rename: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['cabloy-ai.dto.chatRename'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            code: string;
+            message: string;
+            data: components['schemas']['cabloy-ai.dto.chatConversation'];
+          };
+        };
+      };
+    };
+    authToken: true;
+  };
+  CabloyAiChat_pin: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['cabloy-ai.dto.chatPin'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            code: string;
+            message: string;
+            data: components['schemas']['cabloy-ai.dto.chatConversation'];
+          };
+        };
+      };
+    };
+    authToken: true;
+  };
+  CabloyAiChat_send: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['cabloy-ai.dto.chatSend'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'text/event-stream': string;
         };
       };
     };
