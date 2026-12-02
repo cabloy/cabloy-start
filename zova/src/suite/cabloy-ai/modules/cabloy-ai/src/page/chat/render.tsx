@@ -388,6 +388,19 @@ export class RenderPageChat extends BeanRenderBase {
                         {composerImage ? locale.ChatImageReplace() : locale.ChatImageAttach()}
                       </ZButton>
                     </ClientOnly>
+                    {conversation?.activeRunId != null &&
+                      !proposal &&
+                      !model.streaming &&
+                      !model.unsettled &&
+                      !model.deciding && (
+                        <ZButton
+                          variant="outlined"
+                          onPerform={() => model.refreshSavedHistory()}
+                          onError={suppressLateError}
+                        >
+                          {this.scope.locale.ChatRefreshSavedState()}
+                        </ZButton>
+                      )}
                     {model.unsettled && !model.streaming && !proposal && (
                       <ZButton
                         variant="outlined"
@@ -642,7 +655,7 @@ export class RenderPageChat extends BeanRenderBase {
               onPerform={() => model.refresh()}
               onError={suppressLateError}
             >
-              {locale.ChatImageRefresh()}
+              {locale.ChatRefreshSavedState()}
             </ZButton>
           </VAlert>
         )}

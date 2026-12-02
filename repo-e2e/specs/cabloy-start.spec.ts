@@ -1273,6 +1273,114 @@ test(
   },
 );
 
+test(
+  'ATP-START-CHAT-05: Admin bounds history polling for a recovered run and can refresh saved state',
+  { tag: ['@admin', '@chat'] },
+  async ({ page, request }) => {
+    test.skip(!aiChatEnabled, 'AI Chat is disabled in this build');
+    const pageErrors = collectPageErrors(page);
+    const consoleErrors = collectHeaderConsoleErrors(page);
+    const { accessToken } = await loginAsAdminApi(request);
+    const ssrSiteId = 'admin';
+    const title = `Chat recovery ${crypto.randomUUID()}`;
+    const { id: conversationId } = await requestApiOk<{ id: string | number }>(
+      request,
+      'POST',
+      `${adminChatApi}/create`,
+      { accessToken, data: { ssrSiteId, title } },
+    );
+    const target = { ssrSiteId, conversationId };
+    let activeRunId: TableIdentity | null = '8';
+    let historyReads = 0;
+    let sends = 0;
+    try {
+      await page.route(`**${adminChatApi}/history`, async route => {
+        const incoming = route.request();
+        if (
+          incoming.method() !== 'POST' ||
+          incoming.headers()['x-vona-openapi-schema'] ||
+          String(incoming.postDataJSON().conversationId) !== String(conversationId)
+        ) {
+          await route.fallback();
+          return;
+        }
+        historyReads++;
+        await route.fulfill({
+          json: {
+            code: 0,
+            data: {
+              conversation: { id: conversationId, title, activeRunId, pinned: false },
+              pendingProposal: null,
+              messages: [],
+            },
+          },
+        });
+      });
+      await page.route(`**${adminChatApi}/send`, async route => {
+        if (route.request().method() === 'POST' && !route.request().headers()['x-vona-openapi-schema']) {
+          sends++;
+        }
+        await route.fallback();
+      });
+      await openAdminChat(page);
+      await page.clock.install();
+      await page.clock.pauseAt(await page.evaluate(() => Date.now() + 60_000));
+      const row = page.locator(
+        `[data-testid="ai-chat-conversation"][data-conversation-id="${conversationId}"]`,
+      );
+      if ((await row.getAttribute('aria-pressed')) !== 'true') await row.click();
+      const status = page.getByTestId('ai-chat-status');
+      const input = page.getByTestId('ai-chat-input').locator('textarea');
+      await expect(status).toHaveText('Waiting for saved request state.');
+      await expect(input).toBeDisabled();
+
+      let before = historyReads;
+      await page.clock.runFor(1500);
+      await expect.poll(() => historyReads).toBe(before + 1);
+      await page.getByTestId('recent-tab-link').click();
+      await expect(page).not.toHaveURL(/\/admin\/cabloy\/ai\/chat$/);
+      await page.clock.runFor(100);
+      await expect(page.getByTestId('ai-chat')).toBeHidden();
+      before = historyReads;
+      await page.clock.runFor(4400);
+      expect(historyReads).toBe(before);
+
+      await headerActions(page, 'admin').action('ai-chat').click();
+      await expect(page).toHaveURL(/\/admin\/cabloy\/ai\/chat$/);
+      before = historyReads;
+      await page.clock.runFor(10_000);
+      expect(historyReads).toBe(before);
+      await page.clock.runFor(5000);
+      await expect.poll(() => historyReads).toBe(before + 1);
+      before = historyReads;
+      await page.clock.fastForward(40_000);
+      await expect.poll(() => historyReads).toBe(before + 1);
+      before = historyReads;
+      await page.clock.runFor(20_000);
+      expect(historyReads).toBe(before);
+      await expect(input).toBeDisabled();
+
+      activeRunId = null;
+      const refreshed = page.waitForResponse(
+        response =>
+          response.request().method() === 'POST' &&
+          new URL(response.url()).pathname === `${adminChatApi}/history` &&
+          !response.request().headers()['x-vona-openapi-schema'],
+      );
+      await page.getByRole('button', { name: 'Refresh saved state', exact: true }).click();
+      expect((await refreshed).ok()).toBe(true);
+      await expect(status).toHaveText('Ready');
+      await expect(input).toBeEnabled();
+      expect(historyReads).toBe(before + 1);
+      expect(sends).toBe(0);
+      expect(pageErrors).toEqual([]);
+      expect(consoleErrors).toEqual([]);
+    } finally {
+      await requestApiOk(request, 'POST', `${adminChatApi}/remove`, { accessToken, data: target });
+    }
+  },
+);
+
 // These cases simulate the browser/API contract. CHAT-04 exercises real tool writes.
 for (const image of [false, true]) {
   test(
