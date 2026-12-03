@@ -99,6 +99,7 @@ test('Student MCP tools belong to the Admin catalog, not Web', async ({ request 
     'aggregate',
     'create',
     'delete',
+    'deleteBulk',
     'group',
     'select',
     'summary',

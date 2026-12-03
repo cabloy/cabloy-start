@@ -544,6 +544,7 @@ export class RenderPageChat extends BeanRenderBase {
     const source = model.proposalImage(proposal);
     const reviewed = model.reviewedImage(proposal);
     const uncertain = model.imageConfirmationUncertain(proposal);
+    const needsPreview = !!source && !reviewed && !uncertain;
     const disabled = model.streaming || model.deciding || model.imagePreparing || uncertain;
     return (
       <div
@@ -612,6 +613,11 @@ export class RenderPageChat extends BeanRenderBase {
               </figcaption>
             </figure>
           )}
+          {needsPreview && (
+            <p class="mt-3 text-body-2" id="ai-chat-image-preview-hint">
+              {locale.ChatImagePreviewHint()}
+            </p>
+          )}
           <div class="d-flex flex-wrap ga-2 mt-3">
             <input
               ref={element => {
@@ -625,23 +631,28 @@ export class RenderPageChat extends BeanRenderBase {
               disabled={disabled}
               onChange={event => this._handleImageSelection(event, proposal)}
             />
+            {source && (
+              <ZButton
+                variant={needsPreview ? 'flat' : 'outlined'}
+                color={needsPreview ? 'primary' : undefined}
+                size="small"
+                data-testid="ai-chat-prepare-image"
+                aria-describedby={needsPreview ? 'ai-chat-image-preview-hint' : undefined}
+                disabled={disabled}
+                onPerform={() => model.prepareImage(proposal)}
+                onError={suppressLateError}
+              >
+                {locale.ChatImagePreviewAction()}
+              </ZButton>
+            )}
             <ZButton
-              variant="outlined"
+              variant={source || uncertain ? 'outlined' : 'flat'}
+              color={source || uncertain ? undefined : 'primary'}
               size="small"
               disabled={disabled}
               onPerform={() => this._proposalImageInput?.click()}
             >
               {source ? locale.ChatImageReplace() : locale.ChatImageChoose()}
-            </ZButton>
-            <ZButton
-              variant="outlined"
-              size="small"
-              data-testid="ai-chat-prepare-image"
-              disabled={disabled || !source}
-              onPerform={() => model.prepareImage(proposal)}
-              onError={suppressLateError}
-            >
-              {locale.ChatImagePrepare()}
             </ZButton>
           </div>
         </ClientOnly>

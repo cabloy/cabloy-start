@@ -1580,11 +1580,19 @@ for (const image of [false, true]) {
         expect(writes).toEqual([]);
         if (image) {
           const confirm = card.getByTestId('ai-chat-confirm-image');
+          const preview = card.getByTestId('ai-chat-prepare-image');
+          const hint = card.locator('#ai-chat-image-preview-hint');
           await expect(confirm).toBeDisabled();
-          await card.getByTestId('ai-chat-prepare-image').click();
+          await expect(preview).toHaveAccessibleName('Preview image');
+          await expect(preview).toHaveAccessibleDescription(
+            'Preview the image first. It won’t be uploaded until you confirm.',
+          );
+          await expect(hint).toBeVisible();
+          await preview.click();
           const crop = page.getByRole('dialog').filter({ hasText: 'Crop image' });
           await crop.getByRole('button', { name: 'Apply crop' }).click();
           await expect(card.getByTestId('ai-chat-image-review').getByRole('img')).toBeVisible();
+          await expect(hint).toHaveCount(0);
           expect(writes).toEqual(['seal-image']);
           await confirm.click();
           await expect(card).toHaveCount(0);
@@ -1619,7 +1627,16 @@ interface ChatReplacementProposal {
 interface ChatReplacementHistory {
   conversation: { activeRunId: TableIdentity | null };
   pendingProposal: ChatReplacementProposal | null;
-  messages: { runId: TableIdentity; role: string; text: string }[];
+  messages: {
+    runId: TableIdentity;
+    role: string;
+    text: string;
+    resourceMutation: {
+      resource: string;
+      operation: string;
+      ids?: TableIdentity[];
+    } | null;
+  }[];
 }
 
 interface ChatReplacementRun {
@@ -1789,8 +1806,14 @@ test(
         { accessToken: chatAccessToken, data: { ssrSiteId, title } },
       );
       target = { ssrSiteId, conversationId };
-      // The API created it after Chat loaded its conversation list.
+      // Reload once to see the API-created conversation, then warm a Student tab in the same app.
       await page.reload();
+      await expect(page.getByTestId('ai-chat')).toBeVisible();
+      const initialList = waitForStudentSelect(page);
+      await openStudentListPage(page);
+      await initialList;
+      await expect(studentRow(page, name)).toBeVisible();
+      await headerActions(page, 'admin').action('ai-chat').click();
       const conversation = page
         .getByTestId('ai-chat-conversation')
         .getByText(title, { exact: true });
@@ -1904,6 +1927,7 @@ test(
         trainingRecords: [record],
       });
 
+      const refreshedList = waitForStudentSelect(page);
       const [confirmed] = await Promise.all([responseFor('decision'), confirmUpdate.click()]);
       expect(confirmed.request().headers()['content-type']).toMatch(/^application\/json\b/);
       expect(confirmed.request().postDataJSON()).toEqual({
@@ -1923,6 +1947,18 @@ test(
         result: null,
         imageReplacement: { verified: true },
       });
+      const savedUpdate = (await history()).messages.find(
+        message =>
+          String(message.runId) === String(updateProposal.runId) && message.role === 'assistant',
+      );
+      const mutation = savedUpdate?.resourceMutation;
+      expect(mutation).toMatchObject({ resource: 'training-student:student', operation: 'update' });
+      expect(mutation?.ids?.map(String)).toEqual([String(studentId)]);
+      const { list } = await responseData<{
+        list: { id: TableIdentity; imageId: TableIdentity }[];
+      }>(await refreshedList);
+      const refreshedStudent = list.find(item => String(item.id) === String(studentId));
+      expect(String(refreshedStudent?.imageId)).toBe(String(replacementId));
       const updated = await readStudent();
       expect(String(updated.imageId)).toBe(String(replacementId));
       expect(String(updated.image.id)).toBe(String(replacementId));

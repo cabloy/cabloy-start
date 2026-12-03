@@ -15,6 +15,8 @@ export default {
   StudentDelete: '删除学生',
   StudentDeleteDescription: '按 ID 删除学生。',
   StudentDeleteBulk: '批量删除学生',
+  StudentDeleteBulkDescription:
+    '使用当前学生删除权限，在当前实例和授权的数据范围内按 ID 批量软删除学生。此操作同时删除内容、培训记录及其嵌套明细。可能发生部分删除；遇到错误或响应不确定时不得自动重试。',
   StudentDeleteForce: '永久删除学生',
   StudentName: '学生姓名',
   StudentSelect: '查询学生列表',

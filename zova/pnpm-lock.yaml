@@ -1929,6 +1929,9 @@ importers:
       zova-module-home-passport:
         specifier: ^5.0.0
         version: link:../../../a-home/modules/home-passport
+      zova-module-rest-resource:
+        specifier: ^5.1.64
+        version: link:../../../../suite-vendor/a-cabloy/modules/rest-resource
       zova-module-start-button:
         specifier: ^5.0.0
         version: link:../../../cabloy-start/modules/start-button

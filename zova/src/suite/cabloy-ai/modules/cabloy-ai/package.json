@@ -44,11 +44,12 @@
     "zova-module-a-model": "^5.0.0",
     "zova-module-a-router": "^5.0.0",
     "zova-module-home-base": "^5.0.0",
+    "zova-module-home-passport": "^5.0.0",
+    "zova-module-rest-resource": "^5.1.64",
     "zova-module-start-button": "^5.0.0",
     "zova-module-start-commands": "^5.0.0",
     "zova-module-start-image": "^5.0.0",
-    "zova-module-start-table": "^5.0.0",
-    "zova-module-home-passport": "^5.0.0"
+    "zova-module-start-table": "^5.0.0"
   },
   "devDependencies": {
     "clean-package": "^2.2.0",
@@ -75,7 +76,8 @@
       "start-table": "5.0.0",
       "start-commands": "5.0.0",
       "start-image": "5.0.0",
-      "home-passport": "5.0.0"
+      "home-passport": "5.0.0",
+      "rest-resource": "5.0.0"
     }
   }
 }

@@ -15,6 +15,8 @@ export default {
   StudentDelete: 'Delete Student',
   StudentDeleteDescription: 'Delete a student by ID.',
   StudentDeleteBulk: 'Bulk Delete Students',
+  StudentDeleteBulkDescription:
+    'Soft-delete multiple students by ID within your current student-delete permissions, data scope, and instance. This also deletes content, training records, and nested subjects. Partial deletion is possible; do not automatically retry after errors or uncertain responses.',
   StudentDeleteForce: 'Permanently Delete Student',
   StudentName: 'Student Name',
   StudentSelect: 'List Students',

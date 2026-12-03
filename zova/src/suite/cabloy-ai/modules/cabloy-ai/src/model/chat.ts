@@ -106,6 +106,8 @@ export class ModelChat extends BeanModelBase {
   private _accountGeneration = 0;
   private _disposed = false;
   private _titleRefreshTimers = markRaw(new Map<string, ReturnType<typeof setTimeout>>());
+  private _historyMutationSeen = markRaw(new Map<string, Set<string>>());
+  private _historyMutationQueues = markRaw(new Map<string, Promise<void>>());
   private _pendingLocaleRefresh?: string;
   private _localeRefreshFailed?: string;
 
@@ -184,6 +186,13 @@ export class ModelChat extends BeanModelBase {
       { flush: 'sync' },
     );
     if (process.env.CLIENT) {
+      this.$watch(
+        [() => this.selectedId, () => this.history()?.data],
+        ([id, data]) => {
+          if (id !== undefined && data) this._observeHistoryMutations(String(id), data);
+        },
+        { flush: 'post', immediate: true },
+      );
       this.$watch(
         [
           () => this.accountGeneration,
@@ -267,6 +276,7 @@ export class ModelChat extends BeanModelBase {
     this._abort?.abort();
     this.clearImage();
     this._clearTitleRefreshes();
+    this._clearHistoryMutations();
   }
 
   conversations() {
@@ -357,6 +367,55 @@ export class ModelChat extends BeanModelBase {
   proposalDisplayLabel(proposal: NonNullable<ApiSchemaCabloyAiDtoChatHistory['pendingProposal']>) {
     const data = this.history()?.data;
     return data?.__locale === this.app.meta.locale.current ? proposal.displayLabel : undefined;
+  }
+
+  private _observeHistoryMutations(key: string, data: ChatHistoryData) {
+    const account = this.accountGeneration;
+    const previous = this._historyMutationQueues.get(key) ?? Promise.resolve();
+    const tracked = previous
+      .then(() => this._consumeHistoryMutations(key, data, account))
+      .finally(() => {
+        if (this._historyMutationQueues.get(key) === tracked) {
+          this._historyMutationQueues.delete(key);
+        }
+      });
+    this._historyMutationQueues.set(key, tracked);
+  }
+
+  private async _consumeHistoryMutations(key: string, data: ChatHistoryData, account: number) {
+    if (!this._isCurrentAccount(account)) return;
+    const seen = this._historyMutationSeen.get(key);
+    if (!seen) {
+      // Opening a conversation must not replay receipts already in its history.
+      this._historyMutationSeen.set(key, new Set(data.messages.map(message => String(message.id))));
+      return;
+    }
+    for (const message of data.messages) {
+      if (!this._isCurrentAccount(account)) return;
+      const mutation = message.resourceMutation;
+      const messageKey = String(message.id);
+      if (!mutation || seen.has(messageKey)) continue;
+      try {
+        const modelResource = await this.bean._getBeanSelector(
+          'rest-resource.model.resource',
+          true,
+          mutation.resource,
+        );
+        if (!this._isCurrentAccount(account)) return;
+        await modelResource.invalidateResourceMutation(mutation.operation, mutation.ids);
+        if (!this._isCurrentAccount(account)) return;
+        seen.add(messageKey);
+        this.$logger.debug('ai.chat.resource mutation invalidated');
+      } catch {
+        if (!this._isCurrentAccount(account)) return;
+        this.$logger.debug('ai.chat.resource mutation invalidation failed');
+      }
+    }
+  }
+
+  private _clearHistoryMutations() {
+    this._historyMutationSeen.clear();
+    this._historyMutationQueues.clear();
   }
 
   private _refreshPendingProposalLocale() {
@@ -1155,6 +1214,7 @@ export class ModelChat extends BeanModelBase {
     ++this._revision;
     ++this._accountGeneration;
     this._clearTitleRefreshes();
+    this._clearHistoryMutations();
     this.clearImage();
     this._ambiguousImageProposals.clear();
     this.agentProgress = [];
