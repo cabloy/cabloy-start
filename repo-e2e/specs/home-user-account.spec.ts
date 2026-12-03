@@ -439,6 +439,11 @@ test(
       const consoleErrors = collectConsoleErrors(page);
       await page.goto('/login?returnTo=%2Fhome%2Fuser%2Faccount', { waitUntil: 'load' });
       await loginAccountFromPage(page, account, accountPath);
+      const timezone = 'Asia/Kathmandu';
+      await page
+        .context()
+        .addCookies([{ name: 'tz', value: timezone, url: new URL('/', page.url()).href }]);
+      const httpHeaders = `- Headers: { "x-vona-locale" = "en-us", "x-vona-tz" = "${timezone}" }`;
       await page.evaluate(() => {
         const passport = JSON.parse(localStorage.getItem('passport')!);
         passport.user.displayName = 'stale-local-display-name';
@@ -497,11 +502,12 @@ test(
       ).toHaveAttribute('aria-current', 'page');
       await expect(navigation.locator('[aria-current="page"]')).toHaveCount(1);
       for (const item of minePages.slice(1)) {
+        const isQuickStart = item.path === '/cabloy/mcp/quickStart';
         const link = navigation.getByRole('link', { name: item.title, exact: true });
         await link.click();
         await expect(page).toHaveURL(item.path);
         await expect(page.getByRole('heading', { name: item.title, exact: true })).toBeVisible();
-        if (item.path === '/cabloy/mcp/quickStart') {
+        if (isQuickStart) {
           const quickStart = page.getByTestId('mcp-quick-start');
           await expect(quickStart).toBeVisible();
           await expect(quickStart.locator('[data-testid^="mcp-quick-start-card-"]')).toHaveCount(3);
@@ -510,12 +516,17 @@ test(
             'https://github.com/cabloy/cabloy/tree/main/repo-client-governance/skills/',
           );
           await expect(prompt).toContainText(`${new URL(page.url()).origin}/mcp/web`);
+          await expect(prompt).toContainText(httpHeaders);
           const connectionName = await prompt.getAttribute('data-connection-name');
           expect(connectionName).toMatch(/^[a-z0-9]+(?:_[a-z0-9]+)+$/);
           await expect(page.getByTestId('mcp-quick-start-prompt-3')).toContainText(connectionName!);
           await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], {
             origin: new URL(page.url()).origin,
           });
+          await page.getByTestId('mcp-quick-start-copy-prompt-1').click();
+          await expect
+            .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+            .toContain(httpHeaders);
           await page.getByTestId('mcp-quick-start-copy-prompt-3').click();
           await expect
             .poll(() => page.evaluate(() => navigator.clipboard.readText()))
@@ -532,6 +543,10 @@ test(
         await expect(page).toHaveURL(item.path);
         await expect(page.locator('html')).toHaveAttribute('data-zova-hydrated', 'web');
         await expect(page.getByRole('heading', { name: item.title, exact: true })).toBeVisible();
+        if (isQuickStart) {
+          expect(reloadedHtml).not.toContain('- Headers:');
+          await expect(page.getByTestId('mcp-quick-start-prompt-1')).toContainText(httpHeaders);
+        }
         await expect(link).toHaveAttribute('aria-current', 'page');
         await expect(navigation.locator('[aria-current="page"]')).toHaveCount(1);
       }
