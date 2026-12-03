@@ -1342,6 +1342,8 @@ test(
     );
     const target = { ssrSiteId, conversationId };
     const { promise: sendGate, resolve: releaseSend } = Promise.withResolvers<void>();
+    let cleanupStarted = false;
+    let forwardedSend: Request | undefined;
     const history = () =>
       requestApiOk<ChatHistory>(request, 'POST', `${adminChatApi}/history`, {
         accessToken,
@@ -1358,6 +1360,8 @@ test(
         const incoming = route.request();
         if (incoming.method() === 'POST' && !incoming.headers()['x-vona-openapi-schema']) {
           await sendGate;
+          if (cleanupStarted) return await route.abort();
+          forwardedSend = incoming;
         }
         await route.continue();
       });
@@ -1369,25 +1373,24 @@ test(
       const userCopy = user.getByRole('button', { name: 'Copy message', exact: true });
       const assistantCopy = assistant.getByRole('button', { name: 'Copy message', exact: true });
       const userTime = user.locator('time');
-      const readClipboard = () => page.evaluate(() => navigator.clipboard.readText());
+      // Windows Chromium reads native clipboard line breaks as CRLF.
+      const readClipboard = async () =>
+        (await page.evaluate(() => navigator.clipboard.readText())).replaceAll('\r\n', '\n');
       const input = page.getByTestId('ai-chat-input').locator('textarea');
-      try {
-        await input.fill(text);
-        const beforeSend = Date.now();
-        await input.press('Enter');
-        // The held send cannot have created a saved history entry yet.
-        await expect(userTime).toBeVisible();
-        const sentAt = Date.parse((await userTime.getAttribute('datetime')) ?? '');
-        expect(sentAt).toBeGreaterThanOrEqual(beforeSend);
-        expect(sentAt).toBeLessThanOrEqual(Date.now());
-        await expect(assistant).toHaveCount(0);
-        await userCopy.focus();
-        await userCopy.press('Enter');
-        await expect.poll(readClipboard).toBe(text);
-        await expect(user.locator('footer').getByRole('status')).toHaveText('Copied');
-      } finally {
-        releaseSend();
-      }
+      await input.fill(text);
+      const beforeSend = Date.now();
+      await input.press('Enter');
+      // The held send cannot have created a saved history entry yet.
+      await expect(userTime).toBeVisible();
+      const sentAt = Date.parse((await userTime.getAttribute('datetime')) ?? '');
+      expect(sentAt).toBeGreaterThanOrEqual(beforeSend);
+      expect(sentAt).toBeLessThanOrEqual(Date.now());
+      await expect(assistant).toHaveCount(0);
+      await userCopy.focus();
+      await userCopy.press('Enter');
+      await expect.poll(readClipboard).toBe(text);
+      await expect(user.locator('footer').getByRole('status')).toHaveText('Copied');
+      releaseSend();
       await expect(stream).toBeVisible();
       await expect(stream.locator('time')).toHaveCount(0);
       await expect(stream.getByRole('button', { name: 'Copy message', exact: true })).toHaveCount(
@@ -1427,12 +1430,17 @@ test(
       await expect.poll(readClipboard).toBe(saved[1].text);
       expect(pageErrors).toEqual([]);
     } finally {
+      cleanupStarted = true;
+      releaseSend();
       try {
         await page.evaluate(() => {
           Reflect.deleteProperty(navigator.clipboard, 'writeText');
           return navigator.clipboard?.writeText('').catch(() => {});
         });
       } finally {
+        // A null activeRunId before the send reaches the server is not a terminal state.
+        const response = await forwardedSend?.response();
+        await response?.finished();
         await expect
           .poll(async () => (await history()).conversation.activeRunId, { timeout: 15_000 })
           .toBeNull();
