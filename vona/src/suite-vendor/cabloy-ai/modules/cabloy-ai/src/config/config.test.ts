@@ -6,7 +6,12 @@ import { assertTestAppIdentity } from 'vona';
 
 import type { IAiConfig } from '../types/config.ts';
 
-import { chatFixture, chatImageReplacementFixture } from '../lib/testing/chatFixture.ts';
+import {
+  chatFixture,
+  chatImageReplacementFixture,
+  imageReplacementMobile,
+  imageReplacePromptPattern,
+} from '../lib/testing/chatFixture.ts';
 
 const scriptedModels = new WeakSet<object>();
 export function isScriptedTestModel(model: object): boolean {
@@ -101,11 +106,28 @@ export function testConfig(app: VonaApplication): Partial<IAiConfig> {
             },
             doStream: async ({ prompt, tools }) => {
               const message = prompt.filter(item => item.role === 'user').at(-1);
-              const text =
+              const content =
                 message?.content
                   .filter(item => item.type === 'text')
                   .map(item => item.text)
                   .join('') ?? '';
+              const isContinuation = prompt.some(
+                item =>
+                  item.role === 'system' && item.content.includes('the confirmedAction receipt'),
+              );
+              const continuation = isContinuation
+                ? (JSON.parse(content) as {
+                    request: string;
+                    confirmedAction: { toolName: string; result: unknown };
+                  })
+                : undefined;
+              const text = continuation?.request ?? content;
+              if (
+                imageReplacePromptPattern.test(text) &&
+                JSON.stringify(prompt).includes(imageReplacementMobile)
+              ) {
+                throw new Error('Student photo replacement disclosed the stored mobile');
+              }
               if (text.includes('[error]')) throw new Error('Test provider failure');
               const previous = prompt
                 .filter(message => message.role === 'assistant')
@@ -158,19 +180,6 @@ export function testConfig(app: VonaApplication): Partial<IAiConfig> {
                   ],
                 }),
               });
-              const confirmedCall = prompt
-                .filter(item => item.role === 'assistant')
-                .flatMap(item => item.content)
-                .find(
-                  item => item.type === 'tool-call' && item.toolCallId.startsWith('confirmed-'),
-                );
-              const confirmed =
-                confirmedCall?.type === 'tool-call'
-                  ? {
-                      toolName: confirmedCall.toolName,
-                      result: resultFor(confirmedCall.toolCallId),
-                    }
-                  : undefined;
               const step = app.config.modules['cabloy-ai']?.agentFixture?.script?.({
                 text,
                 previous,
@@ -182,7 +191,7 @@ export function testConfig(app: VonaApplication): Partial<IAiConfig> {
                   ),
                 hasTool: name => tools?.some(item => item.name === name) ?? false,
                 resultFor,
-                confirmed,
+                confirmed: continuation?.confirmedAction,
               });
               if (step && 'calls' in step) {
                 return call(...step.calls.map(({ name, args, id }) => requested(name, args, id)));

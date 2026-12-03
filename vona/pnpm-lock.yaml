@@ -869,8 +869,8 @@ importers:
         specifier: ^5.0.5
         version: 5.0.5
       zova-module-rest-resource:
-        specifier: ^5.1.63
-        version: 5.1.63
+        specifier: ^5.1.64
+        version: 5.1.64
 
   .zova-rest/cabloy-start-web:
     dependencies:
@@ -1013,8 +1013,8 @@ importers:
         specifier: ^5.0.5
         version: 5.0.5
       zova-module-rest-resource:
-        specifier: ^5.1.63
-        version: 5.1.63
+        specifier: ^5.1.64
+        version: 5.1.64
 
   .zova-rest/cabloy-store-admin:
     dependencies:
@@ -3369,7 +3369,7 @@ importers:
   src/suite-vendor/cabloy-ai:
     dependencies:
       vona-module-cabloy-ai:
-        specifier: ^5.0.6
+        specifier: ^5.0.7
         version: link:modules/cabloy-ai
 
   src/suite-vendor/cabloy-ai/modules/cabloy-ai:
@@ -9326,8 +9326,8 @@ packages:
   zova-module-rest-resource@5.1.48:
     resolution: {integrity: sha512-UIM3Ft9iPjOiobnJgo0Pm+LVVaCz466n1l+DL6iOXbE2UoZ0uYfdygqdm31m2sP+XPLFiT4PCY8wPQQ1tzlFIg==}
 
-  zova-module-rest-resource@5.1.63:
-    resolution: {integrity: sha512-GiWRhrNSiZBgTX4IDzoU9SajeMOrdKHABu6aKwPn7D4HVxTI2Wv246TkNdSHdJwKVLolGFxG8/T9nrwNC2O4Dg==}
+  zova-module-rest-resource@5.1.64:
+    resolution: {integrity: sha512-0ofPXx9fhAsEPVw5M9x+QZFFuoPotcuy58D45u5MjPnU2GUu29yQK4NLsWPxOVKMtOYmFycM//guwA672bYD8g==}
 
   zova-suite-a-zova@5.1.154:
     resolution: {integrity: sha512-ii1qFxaBNc4PpNSj+sKgiH0Ryefr4KE0Gb5M8o2Df0hoe8//3uM7QK02GyQDKAK+bu6Q+7mwBZFW8hcD8TrEYw==}
@@ -15685,7 +15685,7 @@ snapshots:
 
   zova-module-rest-resource@5.1.48: {}
 
-  zova-module-rest-resource@5.1.63: {}
+  zova-module-rest-resource@5.1.64: {}
 
   zova-suite-a-zova@5.1.154(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)(vue@3.5.38(typescript@5.9.3)):
     dependencies:
