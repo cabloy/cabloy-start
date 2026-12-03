@@ -40,6 +40,7 @@
     "zova-module-a-api": "^5.0.0",
     "zova-module-a-bean": "^5.0.0",
     "zova-module-a-fetch": "^5.0.0",
+    "zova-module-a-icon": "^5.0.0",
     "zova-module-a-interceptor": "^5.0.0",
     "zova-module-a-model": "^5.0.0",
     "zova-module-a-router": "^5.0.0",
@@ -76,6 +77,7 @@
       "start-table": "5.0.0",
       "start-commands": "5.0.0",
       "start-image": "5.0.0",
+      "home-icon": "5.0.0",
       "home-passport": "5.0.0",
       "rest-resource": "5.0.0"
     }

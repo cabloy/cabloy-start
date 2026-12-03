@@ -3005,6 +3005,8 @@ export interface components {
       /** @enum {string} */
       role: 'user' | 'assistant';
       text: string;
+      /** Format: date-time */
+      createdAt: Date;
       resourceMutation:
         | {
             resource: string;

@@ -1914,6 +1914,9 @@ importers:
       zova-module-a-fetch:
         specifier: ^5.0.0
         version: link:../../../../suite-vendor/a-zova/modules/a-fetch
+      zova-module-a-icon:
+        specifier: ^5.0.0
+        version: link:../../../../suite-vendor/a-zova/modules/a-icon
       zova-module-a-interceptor:
         specifier: ^5.0.0
         version: link:../../../../suite-vendor/a-zova/modules/a-interceptor

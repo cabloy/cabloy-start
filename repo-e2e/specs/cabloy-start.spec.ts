@@ -1166,6 +1166,11 @@ test(
 
 const adminChatApi = '/api/cabloy/ai/chat';
 
+type ChatHistory = {
+  conversation: { activeRunId: TableIdentity | null };
+  messages: { role: 'user' | 'assistant'; text: string; createdAt: string }[];
+};
+
 async function openAdminChat(page: Page) {
   await page.setViewportSize({ width: 1440, height: 900 });
   await loginAsAdmin(page);
@@ -1179,6 +1184,7 @@ test(
   async ({ page, request }) => {
     test.skip(!aiChatEnabled, 'AI Chat is disabled in this build');
     const pageErrors = collectPageErrors(page);
+    const consoleErrors = collectHeaderConsoleErrors(page);
     const { accessToken } = await loginAsAdminApi(request);
     const ssrSiteId = 'admin';
     const title = `Chat history ${crypto.randomUUID()}`;
@@ -1249,12 +1255,10 @@ test(
       });
       await expect(messages.getByText(answer, { exact: true })).toBeVisible();
       await expect(page.getByTestId('ai-chat-status')).toHaveText('Ready');
-      const history = await requestApiOk<{ messages: { role: string; text: string }[] }>(
-        request,
-        'POST',
-        `${adminChatApi}/history`,
-        { accessToken, data: target },
-      );
+      const history = await requestApiOk<ChatHistory>(request, 'POST', `${adminChatApi}/history`, {
+        accessToken,
+        data: target,
+      });
       expect(history.messages).toEqual([
         expect.objectContaining({ role: 'user', text }),
         expect.objectContaining({ role: 'assistant', text: answer }),
@@ -1263,12 +1267,180 @@ test(
       await expect(page).toHaveURL(new URL(previousTab, page.url()).href);
       await headerActions(page, 'admin').action('ai-chat').click();
       await expect(messages.getByText(answer, { exact: true })).toBeVisible();
-      await page.reload();
-      await selectConversation();
+      // SSR selects the first conversation; pin this test's conversation before reloading.
+      await requestApiOk(request, 'POST', `${adminChatApi}/pin`, {
+        accessToken,
+        data: { ...target, pinned: true },
+      });
+      const timeZone = 'Pacific/Honolulu';
+      await page
+        .context()
+        .addCookies([{ name: 'tz', value: timeZone, url: new URL(page.url()).origin }]);
+      const document = await page.reload();
+      expect(document?.headers()['cache-control']).toBe('private, no-store');
+      const serverMessages = await page.evaluate(
+        html => {
+          const transcript = new DOMParser()
+            .parseFromString(html, 'text/html')
+            .querySelector('[data-testid="ai-chat-messages"]');
+          return Array.from(transcript?.querySelectorAll('article') ?? [], article => {
+            const time = article.querySelector('time');
+            return {
+              text: article.textContent,
+              datetime: time?.dateTime,
+              label: time?.textContent,
+            };
+          });
+        },
+        await document!.text(),
+      );
+      const timestamps = history.messages.map(message => new Date(message.createdAt).toISOString());
+      expect(serverMessages.map(message => message.datetime)).toEqual(timestamps);
+      expect(serverMessages[1].text).toContain(answer);
+      expect(serverMessages[1].label).toMatch(/UTC$/);
+      await expect(page.locator('html')).toHaveAttribute('data-zova-hydrated', 'admin');
+      await expect(chat.getByRole('heading', { name: title, level: 2, exact: true })).toBeVisible();
       await expect(messages.getByText(answer, { exact: true })).toBeVisible();
+      await expect(messages.getByRole('button', { name: 'Copy message', exact: true })).toHaveCount(
+        2,
+      );
+      const localClock = await page.evaluate(
+        ({ timeZone, timestamp }) =>
+          new Intl.DateTimeFormat('en-US', { timeZone, hour: '2-digit', minute: '2-digit' })
+            .format(new Date(timestamp))
+            .replace(/\s+/g, ' '),
+        { timeZone, timestamp: timestamps[1] },
+      );
+      for (const [i, timestamp] of timestamps.entries()) {
+        await expect(messages.locator('time').nth(i)).toHaveAttribute('datetime', timestamp);
+      }
+      await expect(messages.locator('time').nth(1)).toHaveText(
+        new RegExp(`^(Today|Yesterday) ${localClock}$`),
+      );
       expect(pageErrors).toEqual([]);
+      expect(consoleErrors).toEqual([]);
     } finally {
       await requestApiOk(request, 'POST', `${adminChatApi}/remove`, { accessToken, data: target });
+    }
+  },
+);
+
+test(
+  'Chat message time and copy: Admin copies exact user text and assistant Markdown',
+  { tag: ['@admin', '@chat'] },
+  async ({ page, request }) => {
+    test.skip(!aiChatEnabled, 'AI Chat is disabled in this build');
+    const pageErrors = collectPageErrors(page);
+    const { accessToken } = await loginAsAdminApi(request);
+    const ssrSiteId = 'admin';
+    const title = `Chat copy ${crypto.randomUUID()}`;
+    const { id: conversationId } = await requestApiOk<{ id: TableIdentity }>(
+      request,
+      'POST',
+      `${adminChatApi}/create`,
+      { accessToken, data: { ssrSiteId, title } },
+    );
+    const target = { ssrSiteId, conversationId };
+    const { promise: sendGate, resolve: releaseSend } = Promise.withResolvers<void>();
+    const history = () =>
+      requestApiOk<ChatHistory>(request, 'POST', `${adminChatApi}/history`, {
+        accessToken,
+        data: target,
+      });
+    try {
+      await openAdminChat(page);
+      await page.getByRole('button', { name: title, exact: true }).click();
+      await expect(page.getByTestId('ai-chat-status')).toHaveText('Ready');
+      await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], {
+        origin: new URL(page.url()).origin,
+      });
+      await page.route(`**${adminChatApi}/send`, async route => {
+        const incoming = route.request();
+        if (incoming.method() === 'POST' && !incoming.headers()['x-vona-openapi-schema']) {
+          await sendGate;
+        }
+        await route.continue();
+      });
+      const text = '[slow] Copy the original Markdown.\n\n```js\nconst value = 1;\n```';
+      const messages = page.getByTestId('ai-chat-messages');
+      const user = messages.locator('article').first();
+      const assistant = messages.locator('article').nth(1);
+      const stream = messages.getByTestId('ai-chat-stream');
+      const userCopy = user.getByRole('button', { name: 'Copy message', exact: true });
+      const assistantCopy = assistant.getByRole('button', { name: 'Copy message', exact: true });
+      const userTime = user.locator('time');
+      const readClipboard = () => page.evaluate(() => navigator.clipboard.readText());
+      const input = page.getByTestId('ai-chat-input').locator('textarea');
+      try {
+        await input.fill(text);
+        const beforeSend = Date.now();
+        await input.press('Enter');
+        // The held send cannot have created a saved history entry yet.
+        await expect(userTime).toBeVisible();
+        const sentAt = Date.parse((await userTime.getAttribute('datetime')) ?? '');
+        expect(sentAt).toBeGreaterThanOrEqual(beforeSend);
+        expect(sentAt).toBeLessThanOrEqual(Date.now());
+        await expect(assistant).toHaveCount(0);
+        await userCopy.focus();
+        await userCopy.press('Enter');
+        await expect.poll(readClipboard).toBe(text);
+        await expect(user.locator('footer').getByRole('status')).toHaveText('Copied');
+      } finally {
+        releaseSend();
+      }
+      await expect(stream).toBeVisible();
+      await expect(stream.locator('time')).toHaveCount(0);
+      await expect(stream.getByRole('button', { name: 'Copy message', exact: true })).toHaveCount(
+        0,
+      );
+      await expect(page.getByTestId('ai-chat-status')).toHaveText('Ready', { timeout: 20_000 });
+      const { messages: saved } = await history();
+      expect(saved).toEqual([
+        expect.objectContaining({ role: 'user', text }),
+        expect.objectContaining({ role: 'assistant', text: `AI test response: ${text}` }),
+      ]);
+      for (const [i, message] of saved.entries()) {
+        await expect(messages.locator('article').nth(i).locator('time')).toHaveAttribute(
+          'datetime',
+          new Date(message.createdAt).toISOString(),
+        );
+      }
+      await expect(assistant.locator('pre')).toContainText('const value = 1;');
+      const footer = assistant.locator('footer');
+      const feedback = footer.getByRole('status');
+      const originalBounds = await footer.boundingBox();
+      await assistantCopy.click();
+      await expect.poll(readClipboard).toBe(saved[1].text);
+      await expect(feedback).toHaveText('Copied');
+      expect(await footer.boundingBox()).toEqual(originalBounds);
+      await expect(feedback).toBeEmpty();
+
+      await page.evaluate(() => {
+        Object.defineProperty(navigator.clipboard, 'writeText', {
+          configurable: true,
+          value: () => Promise.reject(new DOMException('Clipboard denied', 'NotAllowedError')),
+        });
+      });
+      await assistantCopy.click();
+      await expect(page.getByRole('dialog').getByText('Clipboard denied')).toBeVisible();
+      await expect(feedback).toBeEmpty();
+      await expect.poll(readClipboard).toBe(saved[1].text);
+      expect(pageErrors).toEqual([]);
+    } finally {
+      try {
+        await page.evaluate(() => {
+          Reflect.deleteProperty(navigator.clipboard, 'writeText');
+          return navigator.clipboard?.writeText('').catch(() => {});
+        });
+      } finally {
+        await expect
+          .poll(async () => (await history()).conversation.activeRunId, { timeout: 15_000 })
+          .toBeNull();
+        await requestApiOk(request, 'POST', `${adminChatApi}/remove`, {
+          accessToken,
+          data: target,
+        });
+      }
     }
   },
 );
@@ -1525,7 +1697,9 @@ for (const image of [false, true]) {
                   activeRunId: pending ? runId : null,
                   pinned: false,
                 },
-                messages: [{ id: 1, runId, role: 'user', text }],
+                messages: [
+                  { id: 1, runId, role: 'user', text, createdAt: new Date().toISOString() },
+                ],
                 pendingProposal: pending ? pendingProposal() : null,
               });
             case 'seal-image':
