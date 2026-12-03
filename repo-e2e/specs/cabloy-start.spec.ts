@@ -1717,6 +1717,14 @@ test(
           !response.request().headers()['x-vona-openapi-schema'],
         { timeout: 10_000 },
       );
+    const toolProgress = (stream: string) =>
+      stream.split(/\r?\n/).flatMap(line => {
+        if (!line.startsWith('data: ') || line === 'data: [DONE]') return [];
+        const event = JSON.parse(line.slice(6));
+        if (event.type !== 'data-agent-progress' || event.data.status === 'running') return [];
+        const { tool, status } = event.data;
+        return [{ tool, status }];
+      });
     const responseData = async <T>(response: Response): Promise<T> => {
       expect(
         response.ok(),
@@ -1842,6 +1850,28 @@ test(
 
       const card = page.getByTestId('ai-chat-pending-proposal');
       await expect(card.getByRole('heading', { name: 'Review image upload' })).toBeVisible();
+      const progress = toolProgress(await sent.text());
+      expect(progress).toHaveLength(8);
+      expect(
+        progress
+          .slice(0, 5)
+          .map(({ tool }) => tool)
+          .sort(),
+      ).toEqual([
+        'cabloy_load_skill',
+        'cabloy_tool_contract',
+        'cabloy_tool_contract',
+        'cabloy_tool_contract',
+        'cabloy_tool_contract',
+      ]);
+      expect(
+        progress
+          .slice(5, 7)
+          .map(({ tool }) => tool)
+          .sort(),
+      ).toEqual(['a-image_image_getUploadPolicy', 'training-student_student_view']);
+      expect(progress.slice(0, 7).every(({ status }) => status === 'completed')).toBe(true);
+      expect(progress[7]).toEqual({ tool: 'cabloy_prepare_image', status: 'waiting' });
       await expect(card.getByTestId('ai-chat-image-scene')).toHaveText(imageScene);
       await expect(card.getByTestId('ai-chat-image-create')).toHaveCount(0);
       const replacement = card.getByTestId('ai-chat-image-replace');
@@ -1968,6 +1998,29 @@ test(
       expect(await readPhoto(oldImageId)).toBe(oldDigest);
       expect(writes).toEqual([`${adminChatApi}/confirm-image`, `${adminChatApi}/decision`]);
       expect(pageErrors).toEqual([]);
+
+      // Exercise the step guard and repeat lookup without uploading another image.
+      const orderingDraftId = crypto.randomUUID();
+      const ordering = await request.post(`${adminChatApi}/send`, {
+        headers: { Authorization: `Bearer ${chatAccessToken}` },
+        data: {
+          ...target,
+          text: `${text} [prepare-ordering]`,
+          requestKey: crypto.randomUUID(),
+          imageDraftId: orderingDraftId,
+        },
+      });
+      expect(ordering.ok()).toBe(true);
+      const orderingProgress = toolProgress(await ordering.text());
+      expect(orderingProgress.filter(({ tool }) => tool === 'cabloy_prepare_image')).toEqual([
+        { tool: 'cabloy_prepare_image', status: 'failed' },
+        { tool: 'cabloy_prepare_image', status: 'waiting' },
+      ]);
+      expect(
+        orderingProgress.filter(({ tool }) => tool === 'training-student_student_view'),
+      ).toEqual([{ tool: 'training-student_student_view', status: 'completed' }]);
+      expect((await history()).pendingProposal?.image?.draftId).toBe(orderingDraftId);
+      expect((await readStudent()).updatedAt).toBe(updated.updatedAt);
     } finally {
       await runCleanup([
         async () => {
