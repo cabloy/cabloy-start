@@ -2,6 +2,7 @@ import type { TableIdentity as TypeTableIdentity } from 'table-identity';
 import type { IControllerToolEntry } from 'vona-module-a-ssr';
 
 import { TableIdentity } from 'table-identity';
+import { runWithZodQueryCoercion } from 'vona';
 import { z } from 'zod';
 
 export const chatResourceMutationOperationSchema = z.enum(['create', 'update', 'delete']);
@@ -88,5 +89,8 @@ export function deriveChatResourceMutation(
     }
   }
 
-  return chatResourceMutationSchema.parse({ resource, operation, ...(ids && { ids }) });
+  // These IDs are already normalized, not URL query values.
+  return runWithZodQueryCoercion(false, () =>
+    chatResourceMutationSchema.parse({ resource, operation, ...(ids && { ids }) }),
+  );
 }
