@@ -63,6 +63,7 @@ export class RenderHeader extends BeanRenderBase {
                 data-header-action="ai-chat"
                 data-testid="ai-chat-nav"
                 to={this.$router.getPagePath('/cabloy/ai/chat')}
+                onClick={() => this.closeHeaderActions(true)}
                 icon
                 variant="text"
                 activeColor="primary"

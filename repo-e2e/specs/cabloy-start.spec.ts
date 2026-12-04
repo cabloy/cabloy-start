@@ -2605,6 +2605,21 @@ for (const flavor of ['admin', 'web'] as const) {
       await expect(page.locator('html')).toHaveAttribute('data-zova-hydrated', flavor);
       await expect(page.getByRole('heading', { name: destination, exact: true })).toBeVisible();
       await expectNoHeaderOverflow(page);
+      if (flavor === 'admin' && aiChatEnabled) {
+        await page.goto('/admin/', { waitUntil: 'load' });
+        await expect(page.locator('html')).toHaveAttribute('data-zova-hydrated', 'admin');
+        await header.open();
+        const chatLink = header.action('ai-chat');
+        await expect(chatLink).toBeVisible();
+        await chatLink.click();
+        await expect(page).toHaveURL(/\/admin\/cabloy\/ai\/chat$/);
+        await header.expectClosed();
+        // Activating the current link must dismiss the menu even without a route change.
+        await header.open();
+        await chatLink.press('Enter');
+        await header.expectClosed();
+        await expect(header.more).toBeFocused();
+      }
       expect(consoleErrors).toEqual([]);
       expect(pageErrors).toEqual([]);
     },
