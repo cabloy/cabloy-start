@@ -29,7 +29,7 @@ Additional bounded settings are available:
 - `METRICS_EXPORT_TIMEOUT_MS` — one export timeout, default `10000`
 - `METRICS_RUNTIME_INTERVAL_MS` — process/runtime snapshot cadence, default `15000`
 - `METRICS_QUEUE_INTERVAL_MS` — reserved queue collection cadence, default `30000`
-- `METRICS_SNAPSHOT_CACHE_MS` — Admin snapshot cache lifetime, default `5000`
+- `METRICS_SNAPSHOT_CACHE_MS` — runtime snapshot cache lifetime, default `5000`
 - `METRICS_SHUTDOWN_TIMEOUT_MS` — bounded final flush time, default `4000`
 
 Invalid numeric values are clamped to safe ranges. Disabling Metrics creates no exporter or background sampler.
@@ -62,7 +62,7 @@ They return only a small status response. Collector and queue-observation failur
 
 ## Admin dashboard
 
-The Basic Admin **Metrics** page is available only to `systemAdmin`. It shows a redacted, short-lived runtime snapshot and clear `disabled`, `fresh`, `stale`, or `unavailable` states. It is not a Prometheus query UI and never sends browser traffic to OTLP, Collector, or probe endpoints.
+Cabloy Start does not bundle an Admin Metrics dashboard or snapshot API. Use the Collector and Prometheus to view metrics. The health probes remain available independently.
 
 ## Local example
 

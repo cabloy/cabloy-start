@@ -237,18 +237,6 @@ export type ApiSchemaTrainingStudentDtoStudentDeleteBulk =
   components['schemas']['training-student.dto.studentDeleteBulk'];
 export type ApiSchemaTrainingStudentDtoStudentDeleteBulkPartial =
   Partial<ApiSchemaTrainingStudentDtoStudentDeleteBulk>;
-export type ApiSchemaStartMetricsDtoMetricsSnapshot =
-  components['schemas']['start-metrics.dto.metricsSnapshot'];
-export type ApiSchemaStartMetricsDtoMetricsSnapshotPartial =
-  Partial<ApiSchemaStartMetricsDtoMetricsSnapshot>;
-export type ApiSchemaStartMetricsDtoMetricsRuntime =
-  components['schemas']['start-metrics.dto.metricsRuntime'];
-export type ApiSchemaStartMetricsDtoMetricsRuntimePartial =
-  Partial<ApiSchemaStartMetricsDtoMetricsRuntime>;
-export type ApiSchemaStartMetricsDtoMetricsQueue =
-  components['schemas']['start-metrics.dto.metricsQueue'];
-export type ApiSchemaStartMetricsDtoMetricsQueuePartial =
-  Partial<ApiSchemaStartMetricsDtoMetricsQueue>;
 export type ApiSchemaALayoutprofileDtoLayoutProfile_2d063d28bc7243bed02ebd8bddf1212a93c6305b =
   components['schemas']['a-layoutprofile.dto.layoutProfile_2d063d28bc7243bed02ebd8bddf1212a93c6305b'];
 export type ApiSchemaALayoutprofileDtoLayoutProfile_2d063d28bc7243bed02ebd8bddf1212a93c6305bPartial =

@@ -476,9 +476,6 @@ importers:
       zova-module-start-markdown:
         specifier: workspace:^
         version: link:src/suite/cabloy-start/modules/start-markdown
-      zova-module-start-metrics:
-        specifier: workspace:^
-        version: link:src/suite/cabloy-start/modules/start-metrics
       zova-module-start-page:
         specifier: workspace:^
         version: link:src/suite/cabloy-start/modules/start-page
@@ -2020,9 +2017,6 @@ importers:
       zova-module-start-markdown:
         specifier: ^5.0.0
         version: link:modules/start-markdown
-      zova-module-start-metrics:
-        specifier: ^5.0.0
-        version: link:modules/start-metrics
       zova-module-start-page:
         specifier: ^5.0.0
         version: link:modules/start-page
@@ -2226,15 +2220,6 @@ importers:
       lowlight:
         specifier: ^3.3.0
         version: 3.3.0
-    devDependencies:
-      clean-package:
-        specifier: ^2.2.0
-        version: 2.2.0
-      rimraf:
-        specifier: ^6.1.3
-        version: 6.1.3
-
-  src/suite/cabloy-start/modules/start-metrics:
     devDependencies:
       clean-package:
         specifier: ^2.2.0

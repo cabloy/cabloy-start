@@ -1147,20 +1147,28 @@ test(
 );
 
 test(
-  'ATP-START-FLOW-02: admin can access system management metrics',
+  'ATP-START-FLOW-02: Start Admin does not expose the standalone Metrics feature',
   { tag: ['@admin', '@smoke'] },
-  async ({ page }) => {
+  async ({ page, request }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
     const pageErrors = collectPageErrors(page);
-    await loginAsAdmin(page);
+    const dashboard = await loginAsAdmin(page);
+    expect(dashboard?.ok()).toBeTruthy();
+    await expect(page.getByRole('link', { name: 'Student', exact: true })).toBeVisible();
 
-    await expect(page.getByText('System Management', { exact: true })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Metrics', exact: true })).toBeVisible();
-
-    await page.getByRole('link', { name: 'Metrics', exact: true }).click();
-    await expect(page).toHaveURL(/\/admin\/start\/metrics\/dashboard(?:[/?#]|$)/);
-    await expect(page.getByText('Current worker runtime snapshot', { exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Refresh', exact: true })).toBeVisible();
+    const metricsPath = '/admin/start/metrics/dashboard';
+    await expect(page.locator(`a[href="${metricsPath}"]`)).toHaveCount(0);
+    const missingPage = await page.goto(metricsPath);
+    expect(missingPage?.status()).toBe(404);
     expect(pageErrors).toEqual([]);
+
+    const { accessToken } = await loginAsAdminApi(request);
+    const snapshot = await request.get('/api/start/metrics/snapshot', {
+      headers: { Authorization: `Bearer ${accessToken}`, Accept: 'application/json' },
+      maxRedirects: 0,
+    });
+    expect(snapshot.status()).toBe(404);
+    expect((await request.get('/health/ready')).ok()).toBeTruthy();
   },
 );
 

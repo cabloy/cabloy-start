@@ -707,22 +707,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/api/start/metrics/snapshot': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations['StartMetrics_snapshot'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/api/layoutprofile/load': {
     parameters: {
       query?: never;
@@ -2786,33 +2770,6 @@ export interface components {
     'training-student.dto.studentDeleteBulk': {
       ids: (number | string)[];
     };
-    'start-metrics.dto.metricsSnapshot': {
-      enabled: boolean;
-      runtime: components['schemas']['start-metrics.dto.metricsRuntime'];
-      queues: components['schemas']['start-metrics.dto.metricsQueue'][];
-    };
-    'start-metrics.dto.metricsRuntime': {
-      state: string;
-      observedAt?: string | undefined;
-      uptimeSeconds?: number | undefined;
-      rssBytes?: number | undefined;
-      heapUsedBytes?: number | undefined;
-      heapTotalBytes?: number | undefined;
-      externalBytes?: number | undefined;
-      eventLoopDelayMaxSeconds?: number | undefined;
-      activeContexts?: number | undefined;
-    };
-    'start-metrics.dto.metricsQueue': {
-      name: string;
-      state: string;
-      observedAt?: string | undefined;
-      jobs?:
-        | {
-            [key: string]: number;
-          }
-        | undefined;
-      schedulers?: number | undefined;
-    };
     'a-layoutprofile.dto.layoutProfile_2d063d28bc7243bed02ebd8bddf1212a93c6305b':
       | {
           /** @enum {number} */
@@ -4771,30 +4728,6 @@ export interface operations {
             code: string;
             message: string;
             data: undefined;
-          };
-        };
-      };
-    };
-    authToken: true;
-  };
-  StartMetrics_snapshot: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            code: string;
-            message: string;
-            data: components['schemas']['start-metrics.dto.metricsSnapshot'];
           };
         };
       };
