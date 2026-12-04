@@ -62,7 +62,11 @@ They return only a small status response. Collector and queue-observation failur
 
 ## Admin dashboard
 
-Cabloy Start does not bundle an Admin Metrics dashboard or snapshot API. Use the Collector and Prometheus to view metrics. The health probes remain available independently.
+Cabloy Basic does not bundle an Admin Metrics dashboard or snapshot API. Use the Collector and Prometheus to view metrics; the health probes remain available independently.
+
+If your deployment separately includes the `admin-metrics` modules from `cabloy-admin`, the dashboard is available at `/admin/admin/metrics/dashboard` on the default Admin mount. RBAC protects `GET /api/admin/metrics/snapshot`: system administrators have access, and delegated roles need an explicit `all` grant for `admin-metrics.controller.metrics#snapshot`. A menu assignment alone does not grant API access.
+
+The dashboard shows a redacted, short-lived runtime snapshot with `disabled`, `fresh`, `stale`, or `unavailable` states. It does not query Prometheus or send browser requests to OTLP, the Collector, or the health probes.
 
 ## Local example
 
