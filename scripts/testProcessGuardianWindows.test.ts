@@ -244,6 +244,55 @@ test(
 );
 
 test(
+  'slow native helper readiness leaves time for the launch handshake',
+  nativeOptions,
+  async t => {
+    const streams = output();
+    let helper: ChildProcessWithoutNullStreams | undefined;
+    let job: WindowsNativeJob | undefined;
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    try {
+      job = await createWindowsNativeJob(
+        {
+          jobId: randomUUID(),
+          command: process.execPath,
+          args: ['-e', 'process.stdout.write("launched")'],
+          cwd: rootDir,
+          env: process.env,
+        },
+        {
+          ...streams,
+          onHelperSpawn(child) {
+            helper = child;
+            child.stdout.pause();
+          },
+        },
+      );
+      assert.ok(helper);
+      // Simulate a cold PowerShell start past the old 30-second cutoff without sleeping.
+      t.mock.timers.tick(45_000);
+      helper.stdout.resume();
+      await job.ready;
+      // Pass the original readiness deadline; the launch handshake has its own budget.
+      t.mock.timers.tick(20_000);
+      assert.equal(streams.text().out, '');
+      job.authorize();
+      await job.started;
+      assert.deepEqual(await job.wait(), {
+        type: 'drained',
+        result: { code: 0, signal: null },
+        failed: false,
+      });
+      assert.equal(streams.text().out, 'launched');
+    } finally {
+      t.mock.timers.reset();
+      job?.stop();
+      if (job) await job.wait().catch(() => {});
+    }
+  },
+);
+
+test(
   'owned Windows processes preserve Unicode, empty args, quoting, cwd and environment with separate raw streams',
   nativeOptions,
   async () => {

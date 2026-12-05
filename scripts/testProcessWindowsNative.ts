@@ -11,7 +11,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const MAX_FRAME = 1024 * 1024;
-const START_TIMEOUT = 30_000;
+// Cold PowerShell startup and Add-Type compilation precede the launch handshake.
+const JOB_READY_TIMEOUT = 60_000;
+const JOB_START_TIMEOUT = 30_000;
+const INSPECT_TIMEOUT = 30_000;
 
 export interface WindowsProcessSnapshot {
   pid: number;
@@ -249,8 +252,8 @@ export async function createWindowsNativeJob(
     child.unref();
   };
   timeout = setTimeout(
-    () => fail(new Error('Windows native helper startup timed out')),
-    START_TIMEOUT,
+    () => fail(new Error('Windows native helper readiness timed out')),
+    JOB_READY_TIMEOUT,
   );
   child.stdin.on('error', error => fail(error));
   child.on('error', error => fail(error));
@@ -270,6 +273,14 @@ export async function createWindowsNativeJob(
           throw new Error('Invalid Windows native helper identity');
         }
         phase = 'ready';
+        // A late startup frame must not replace the shutdown watchdog.
+        if (!stopping) {
+          clearTimeout(timeout);
+          timeout = setTimeout(
+            () => fail(new Error('Windows native launch handshake timed out')),
+            JOB_START_TIMEOUT,
+          );
+        }
         ready.resolve({
           pid: value.pid as number,
           startTime: value.startTime,
@@ -279,7 +290,7 @@ export async function createWindowsNativeJob(
         });
       } else if (value.type === 'started' && phase === 'authorized') {
         phase = 'started';
-        clearTimeout(timeout);
+        if (!stopping) clearTimeout(timeout);
         started.resolve();
       } else if (value.type === 'containment' && phase === 'started') {
         if (
@@ -453,7 +464,7 @@ export async function inspectWindowsProcesses(
   };
   const timeout = setTimeout(
     () => fail(new Error('Windows native process inspection timed out')),
-    START_TIMEOUT,
+    INSPECT_TIMEOUT,
   );
   child.stdin.on('error', fail);
   child.stderr.on('data', (chunk: Buffer) => {

@@ -53,7 +53,6 @@ export async function startWindowsOwnedProcess(
   };
   process.on('SIGINT', interrupt);
   process.on('SIGTERM', interrupt);
-  const deadline = setTimeout(interrupt, 30_000);
   try {
     const identity = await native.ready;
     const inspected = await inspectWindowsProcess(identity.pid);
@@ -145,7 +144,6 @@ export async function startWindowsOwnedProcess(
     }
     throw error;
   } finally {
-    clearTimeout(deadline);
     process.off('SIGINT', interrupt);
     process.off('SIGTERM', interrupt);
   }

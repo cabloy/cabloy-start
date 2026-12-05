@@ -22,7 +22,6 @@ export async function startWindowsBuildProcess(
   };
   process.on('SIGINT', interrupt);
   process.on('SIGTERM', interrupt);
-  const deadline = setTimeout(interrupt, 30_000);
   try {
     native = await createWindowsNativeJob({ jobId: randomUUID(), command, args, cwd, env });
     if (stopping) throw new Error('Windows build process startup interrupted');
@@ -61,7 +60,6 @@ export async function startWindowsBuildProcess(
     }
     throw error;
   } finally {
-    clearTimeout(deadline);
     process.off('SIGINT', interrupt);
     process.off('SIGTERM', interrupt);
   }
