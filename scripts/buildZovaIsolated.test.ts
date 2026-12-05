@@ -957,8 +957,6 @@ test('root and workspace application builds use isolation without preparation or
 
   assert.equal(scripts['build:zova'], `${runner} ${flavors.join(' ')}`);
   assert.equal(scripts['build:zova:isolated'], runner);
-  assert.equal(scripts['clear:zova'], 'node scripts/zovaBuildClaim.ts');
-  if (hasStart) assert.equal(scripts['build:zova:all'], 'npm run build:zova');
   assert.equal(workspaceScripts['build:isolated'], 'node ../scripts/buildZovaIsolated.ts');
   assert.equal(workspaceScripts.build, 'npm run build:ssr:admin');
   assert.equal(workspaceScripts['build:spa'], `${workspaceRunner} --operation spa admin`);

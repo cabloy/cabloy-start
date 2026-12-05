@@ -595,7 +595,7 @@ importers:
         specifier: ^7.6.2
         version: 7.8.5
       zova-cli-set-front:
-        specifier: ^1.2.127
+        specifier: ^1.2.128
         version: link:../cli-set-front
     devDependencies:
       clean-package:
@@ -653,7 +653,7 @@ importers:
         specifier: ^1.2.18
         version: link:../../packages-utils/babel-plugin-zova-bean-module
       babel-plugin-zova-bean-use:
-        specifier: ^1.1.15
+        specifier: ^1.1.16
         version: link:../../packages-utils/babel-plugin-zova-bean-use
       babel-plugin-zova-behavior:
         specifier: ^1.1.16
@@ -704,7 +704,7 @@ importers:
         specifier: ^1.1.17
         version: link:../../packages-utils/zova-openapi
       zova-vite:
-        specifier: ^1.1.56
+        specifier: ^1.1.57
         version: link:../../packages-utils/zova-vite
     devDependencies:
       clean-package:
@@ -958,7 +958,7 @@ importers:
         specifier: ^1.2.18
         version: link:../babel-plugin-zova-bean-module
       babel-plugin-zova-bean-use:
-        specifier: ^1.1.15
+        specifier: ^1.1.16
         version: link:../babel-plugin-zova-bean-use
       babel-plugin-zova-behavior:
         specifier: ^1.1.16

@@ -46,6 +46,7 @@ vona/.zova-rest
 zova/.zova
 zova/.zova-rest
 zova/.quasar
+zova/.zova-build-claim/
 zova/.zova-build-*
 zova/.zova-rest-build-*
 zova/.quasar-build-*
@@ -87,3 +88,6 @@ vona/docker-compose.yml
 
 **/.claude/scheduled_tasks.lock
 .cabloy-agent-governance-state.json
+
+.workbuddy/
+.pnpm-store
