@@ -1745,10 +1745,10 @@ export interface components {
       password: string;
       /** @description Confirm Password */
       passwordConfirm: string;
-      captcha: components['schemas']['a-captcha.dto.captchaVerify_42dbf1a77dd2259bc46e709048a4a5eaa5f766ef_626802c24df1498cec99aab0854fedf90c9b6dd3_bb4fbbbf2ac4822c1e541f79b527745b9c7aa662_0aab216abd3467dd07f61c69172266c2441af477_885000189fd007fcdf19470e3413af66a203abe0'];
+      captcha: components['schemas']['a-captcha.dto.captchaVerify_42dbf1a77dd2259bc46e709048a4a5eaa5f766ef_626802c24df1498cec99aab0854fedf90c9b6dd3_bb4fbbbf2ac4822c1e541f79b527745b9c7aa662_fe1c0b7987268ac2639aeede8219432bd033f0fb_aa5d44c46aa3ed4b211bc81e0817510ff304c162'];
     };
     /** @description Captcha */
-    'a-captcha.dto.captchaVerify_42dbf1a77dd2259bc46e709048a4a5eaa5f766ef_626802c24df1498cec99aab0854fedf90c9b6dd3_bb4fbbbf2ac4822c1e541f79b527745b9c7aa662_0aab216abd3467dd07f61c69172266c2441af477_885000189fd007fcdf19470e3413af66a203abe0': {
+    'a-captcha.dto.captchaVerify_42dbf1a77dd2259bc46e709048a4a5eaa5f766ef_626802c24df1498cec99aab0854fedf90c9b6dd3_bb4fbbbf2ac4822c1e541f79b527745b9c7aa662_fe1c0b7987268ac2639aeede8219432bd033f0fb_aa5d44c46aa3ed4b211bc81e0817510ff304c162': {
       id: string;
       token: string;
     };
@@ -2006,7 +2006,7 @@ export interface components {
       studentName: string;
     };
     /** @description View Student Training Record */
-    'training-record.dto.recordView_2d063d28bc7243bed02ebd8bddf1212a93c6305b_79ca06e0fa89c8f250537d4a0b8a8cc1e39df05a':
+    'training-record.dto.recordView_2d063d28bc7243bed02ebd8bddf1212a93c6305b_ec9d0d8932f427dae8e41a1d68e4cd45eb3fff28':
       | {
           /**
            * Format: date-time
@@ -2338,7 +2338,7 @@ export interface components {
         }
       | undefined;
     /** @description Recursive Boolean predicate: use explicit leaves { field, op, value }, nonempty { and: [...] } / { or: [...] } groups, or { not: predicate }. Field-value maps such as { fieldName: value } are not supported inside where. The isNull and isNotNull operators omit value; in and notIn require nonempty value arrays. Use only fields, operators and value types admitted by this schema and respect its query limits. Omit where for no added restriction. Supplied named filters combine with where by AND. */
-    'TrainingStudentSelectQueryPredicate_7d2c9ea34af8c25bc11ac8e4bb21c96554fa1a09':
+    'TrainingStudentSelectQueryPredicate_54a0ebee845ee3c6d712254a18e29643b04fc4cd':
       | {
           /** @enum {string} */
           field: 'id';
@@ -2512,7 +2512,7 @@ export interface components {
       count_imageId?: string | undefined;
     };
     /** @description View Student */
-    'training-student.dto.studentView_2d063d28bc7243bed02ebd8bddf1212a93c6305b_6729924489d9e4b7958fd3225e879a0916f5f51d':
+    'training-student.dto.studentView_2d063d28bc7243bed02ebd8bddf1212a93c6305b_4bfc0e415312532b35128df553644541d3648285':
       | {
           /**
            * Format: date-time
@@ -2962,6 +2962,16 @@ export interface components {
       /** @enum {string} */
       role: 'user' | 'assistant';
       text: string;
+      /** Format: date-time */
+      createdAt: Date;
+      resourceMutation:
+        | {
+            resource: string;
+            /** @enum {string} */
+            operation: 'create' | 'update' | 'delete';
+            ids?: (string | number)[] | undefined;
+          }
+        | undefined;
     };
     'cabloy-ai.dto.chatProposal_626802c24df1498cec99aab0854fedf90c9b6dd3': {
       id: number | string;
@@ -4343,7 +4353,7 @@ export interface operations {
           'application/json': {
             code: string;
             message: string;
-            data?: components['schemas']['training-record.dto.recordView_2d063d28bc7243bed02ebd8bddf1212a93c6305b_79ca06e0fa89c8f250537d4a0b8a8cc1e39df05a'];
+            data?: components['schemas']['training-record.dto.recordView_2d063d28bc7243bed02ebd8bddf1212a93c6305b_ec9d0d8932f427dae8e41a1d68e4cd45eb3fff28'];
           };
         };
       };
@@ -4442,7 +4452,7 @@ export interface operations {
         /** @description 1=Foundation Track; 2=Progress Track; 3=Advanced Workshop */
         level?: 1 | 2 | 3 | undefined;
         /** @description Recursive Boolean predicate: use explicit leaves { field, op, value }, nonempty { and: [...] } / { or: [...] } groups, or { not: predicate }. Field-value maps such as { fieldName: value } are not supported inside where. The isNull and isNotNull operators omit value; in and notIn require nonempty value arrays. Use only fields, operators and value types admitted by this schema and respect its query limits. Omit where for no added restriction. Supplied named filters combine with where by AND. */
-        where?: components['schemas']['TrainingStudentSelectQueryPredicate_7d2c9ea34af8c25bc11ac8e4bb21c96554fa1a09'];
+        where?: components['schemas']['TrainingStudentSelectQueryPredicate_54a0ebee845ee3c6d712254a18e29643b04fc4cd'];
         orders?:
           | {
               /** @enum {string} */
@@ -4511,7 +4521,7 @@ export interface operations {
         /** @description 1=Foundation Track; 2=Progress Track; 3=Advanced Workshop */
         level?: 1 | 2 | 3 | undefined;
         /** @description Recursive Boolean predicate: use explicit leaves { field, op, value }, nonempty { and: [...] } / { or: [...] } groups, or { not: predicate }. Field-value maps such as { fieldName: value } are not supported inside where. The isNull and isNotNull operators omit value; in and notIn require nonempty value arrays. Use only fields, operators and value types admitted by this schema and respect its query limits. Omit where for no added restriction. Supplied named filters combine with where by AND. */
-        where?: components['schemas']['TrainingStudentSelectQueryPredicate_7d2c9ea34af8c25bc11ac8e4bb21c96554fa1a09'];
+        where?: components['schemas']['TrainingStudentSelectQueryPredicate_54a0ebee845ee3c6d712254a18e29643b04fc4cd'];
         aggrs?: {
           count?: ('*' | 'imageId')[] | undefined;
         };
@@ -4546,7 +4556,7 @@ export interface operations {
         /** @description 1=Foundation Track; 2=Progress Track; 3=Advanced Workshop */
         level?: 1 | 2 | 3 | undefined;
         /** @description Recursive Boolean predicate: use explicit leaves { field, op, value }, nonempty { and: [...] } / { or: [...] } groups, or { not: predicate }. Field-value maps such as { fieldName: value } are not supported inside where. The isNull and isNotNull operators omit value; in and notIn require nonempty value arrays. Use only fields, operators and value types admitted by this schema and respect its query limits. Omit where for no added restriction. Supplied named filters combine with where by AND. */
-        where?: components['schemas']['TrainingStudentSelectQueryPredicate_7d2c9ea34af8c25bc11ac8e4bb21c96554fa1a09'];
+        where?: components['schemas']['TrainingStudentSelectQueryPredicate_54a0ebee845ee3c6d712254a18e29643b04fc4cd'];
         aggrs?: {
           count?: ('*' | 'imageId')[] | undefined;
         };
@@ -4591,7 +4601,7 @@ export interface operations {
           'application/json': {
             code: string;
             message: string;
-            data?: components['schemas']['training-student.dto.studentView_2d063d28bc7243bed02ebd8bddf1212a93c6305b_6729924489d9e4b7958fd3225e879a0916f5f51d'];
+            data?: components['schemas']['training-student.dto.studentView_2d063d28bc7243bed02ebd8bddf1212a93c6305b_4bfc0e415312532b35128df553644541d3648285'];
           };
         };
       };
