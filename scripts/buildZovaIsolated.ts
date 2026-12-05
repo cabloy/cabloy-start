@@ -1,6 +1,7 @@
+import type { ChildProcess } from 'node:child_process';
 import type { Stats } from 'node:fs';
 
-import { execFile, spawn } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { constants } from 'node:fs';
 import {
@@ -18,16 +19,22 @@ import {
   rm,
   symlink,
   utimes,
-  writeFile,
 } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
 
-import type { OwnedProcess } from './ownedProcess.ts';
+import type { BuildGeneratedRoots } from './zovaBuildClaim.ts';
 
-import { startWindowsBuildProcess } from './buildProcessGuardianWindows.ts';
+import {
+  assertBuildArtifactOwnership,
+  buildGeneratedRoots,
+  buildRestTsconfigName,
+  withBuildRun,
+} from './zovaBuildClaim.ts';
+
+export { buildGeneratedRoots, withBuildRun };
+export type { BuildGeneratedRoots };
 
 export interface OutputPlan {
   appVersion: string;
@@ -69,11 +76,6 @@ export function parseBuildRequest(args: string[]): {
 export interface BuildTarget {
   source: string;
   destination: string;
-}
-export interface BuildGeneratedRoots {
-  quasar: string;
-  runtime: string;
-  rest: string;
 }
 export interface TargetOptions {
   rootDir: string;
@@ -275,17 +277,6 @@ export function compilationEnv(
   });
 }
 
-export function buildGeneratedRoots(zovaDir: string, runDir: string): BuildGeneratedRoots {
-  const id = path.basename(runDir).replace(/^zova-build-/, '');
-  if (!/^[a-z0-9-]+$/i.test(id) || path.basename(runDir) !== `zova-build-${id}`)
-    throw failure('Invalid private build run name');
-  return {
-    quasar: path.join(zovaDir, `.quasar-build-${id}`),
-    runtime: path.join(zovaDir, `.zova-build-${id}`),
-    rest: path.join(zovaDir, `.zova-rest-build-${id}`),
-  };
-}
-
 export function generatedBuildEnv(
   env: NodeJS.ProcessEnv,
   roots: BuildGeneratedRoots,
@@ -297,7 +288,7 @@ export function generatedBuildEnv(
     ZOVA_QUASAR_CACHE: path.join(roots.quasar, 'cache'),
     ZOVA_QUASAR_CONFIG_DIR: path.join(roots.quasar, 'config'),
     ZOVA_REST_DIR: path.basename(roots.rest),
-    ZOVA_REST_TSCONFIG: `.tsconfig.rest-build-${path.basename(roots.rest).slice('.zova-rest-build-'.length)}.json`,
+    ZOVA_REST_TSCONFIG: buildRestTsconfigName(roots),
   });
 }
 
@@ -386,13 +377,8 @@ export async function validateBuildTargets(
     if (!samePath(options.artifactRoot, expected) || (await lstat(expected)).isSymbolicLink())
       throw failure('Build artifact root must be the owned generated root');
     artifactRoot = await realpath(expected);
-    if (
-      !samePath(artifactRoot, expected) ||
-      (await readFile(path.join(expected, 'owner.json'), 'utf8')) !==
-        (await readFile(path.join(run, 'owner.json'), 'utf8'))
-    ) {
-      throw failure('Build artifact root ownership changed');
-    }
+    if (!samePath(artifactRoot, expected)) throw failure('Build artifact root ownership changed');
+    await assertBuildArtifactOwnership(run, artifactRoot);
   }
   const destinations: string[] = [];
   for (const target of targets) {
@@ -530,128 +516,6 @@ export async function runPairedBuild(options: {
   await options.publish();
 }
 
-export async function withBuildLock(
-  rootDir: string,
-  operation: (runDir: string, roots: BuildGeneratedRoots) => Promise<void>,
-): Promise<void> {
-  const base = path.join(rootDir, 'run');
-  await mkdir(base, { recursive: true });
-  if ((await lstat(base)).isSymbolicLink())
-    throw failure('Build run directory must not be a symlink');
-  const lock = path.join(base, 'zova-build.lock');
-  try {
-    await mkdir(lock);
-  } catch (cause) {
-    throw failure(
-      'Another isolated Zova build owns run/zova-build.lock; no stale-lock takeover is automatic',
-      cause,
-    );
-  }
-  const owner = JSON.stringify({ pid: process.pid, token: randomUUID() });
-  let runDir: string | undefined;
-  const generated: string[] = [];
-  let restTsconfig: string | undefined;
-  const identities = new Map<string, Stats>();
-  let retain = false;
-  let primary: unknown;
-  let failed = false;
-  try {
-    await writeFile(path.join(lock, 'owner.json'), owner, { flag: 'wx', mode: 0o600 });
-    runDir = await mkdtemp(path.join(base, 'zova-build-'));
-    await writeFile(path.join(runDir, 'owner.json'), owner, { flag: 'wx', mode: 0o600 });
-    identities.set(lock, await lstat(lock));
-    identities.set(runDir, await lstat(runDir));
-    const zova = path.join(rootDir, 'zova');
-    await mkdir(zova, { recursive: true });
-    if ((await lstat(zova)).isSymbolicLink())
-      throw failure('Zova application directory must not be a symlink');
-    const roots = buildGeneratedRoots(zova, runDir);
-    for (const directory of Object.values(roots)) {
-      await mkdir(directory, { mode: 0o700 });
-      identities.set(directory, await lstat(directory));
-      generated.push(directory);
-      await writeFile(path.join(directory, 'owner.json'), owner, { flag: 'wx', mode: 0o600 });
-    }
-    await mkdir(path.join(roots.quasar, 'cache'));
-    await mkdir(path.join(roots.quasar, 'config'));
-    await mkdir(path.join(roots.quasar, 'output'));
-    // rolldown-plugin-dts derives --rootDir from the tsconfig's directory. Keep
-    // this owned generated file beside the application tsconfig, not in REST's
-    // private entry root. REST updates it in place, preserving this identity.
-    const tsconfig = path.join(zova, generatedBuildEnv({}, roots).ZOVA_REST_TSCONFIG!);
-    await writeFile(tsconfig, '{}\n', { flag: 'wx', mode: 0o600 });
-    restTsconfig = tsconfig;
-    identities.set(tsconfig, await lstat(tsconfig));
-    await operation(runDir, roots);
-  } catch (error) {
-    retain = !!(error as { retainRun?: boolean }).retainRun;
-    primary = error;
-    failed = true;
-  }
-  if (!retain) {
-    try {
-      // Never remove a replaced directory, even if it occupies our former name.
-      for (const directory of [lock, ...(runDir ? [runDir] : []), ...generated]) {
-        const stat = await lstat(directory);
-        const identity = identities.get(directory);
-        if (
-          !stat.isDirectory() ||
-          stat.isSymbolicLink() ||
-          (identity && (stat.dev !== identity.dev || stat.ino !== identity.ino)) ||
-          (await readFile(path.join(directory, 'owner.json'), 'utf8')) !== owner
-        ) {
-          throw failure('Build directory ownership changed; scratch and lock retained');
-        }
-      }
-      if (restTsconfig) {
-        const stat = await lstat(restTsconfig);
-        const identity = identities.get(restTsconfig)!;
-        if (
-          !stat.isFile() ||
-          stat.isSymbolicLink() ||
-          stat.nlink !== 1 ||
-          stat.dev !== identity.dev ||
-          stat.ino !== identity.ino
-        ) {
-          throw failure('Build tsconfig ownership changed; scratch and lock retained');
-        }
-      }
-      if (restTsconfig) await rm(restTsconfig);
-      for (const directory of generated.toReversed()) await rm(directory, { recursive: true });
-      if (runDir) await rm(runDir, { recursive: true, force: true });
-      await rm(lock, { recursive: true });
-    } catch (cleanupError) {
-      if (failed) {
-        throw new AggregateError(
-          [primary, cleanupError],
-          'Build failed and private scratch cleanup failed',
-        );
-      }
-      throw cleanupError;
-    }
-  } else {
-    console.error(
-      '[zova-build] Children did not drain; generated roots, private run and build lock retained for manual inspection',
-    );
-  }
-  if (failed) throw primary;
-}
-
-const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
-const inspectProcesses = promisify(execFile);
-async function groupAlive(pid: number) {
-  // Inspect rather than signal(0): on Darwin a reaped leader can produce EPERM
-  // even when its group is gone. Zombies cannot write generated files.
-  const { stdout } = await inspectProcesses(
-    'ps',
-    ['-A', '-o', 'pid=', '-o', 'pgid=', '-o', 'state='],
-    { timeout: 5000, maxBuffer: 4 * 1024 * 1024 },
-  );
-  return stdout.split('\n').some(line => {
-    const [member, group, state] = line.trim().split(/\s+/);
-    return member && group && state && Number(group) === pid && !state.startsWith('Z');
-  });
-}
 function signalGroup(pid: number, signal: NodeJS.Signals) {
   try {
     process.kill(-pid, signal);
@@ -662,29 +526,23 @@ function signalGroup(pid: number, signal: NodeJS.Signals) {
 
 export class OwnedBuildChildren {
   interrupted?: NodeJS.Signals;
-  active?: number;
-  stopError?: Error;
-  private windowsStarter?: typeof startWindowsBuildProcess;
-  private windowsProcess?: OwnedProcess;
-  private windowsStop?: Promise<void>;
-  private windowsStopFailure?: (error: Error) => void;
-
-  // Only the Windows acquisition seam is injectable; normal execution uses the native platform.
-  constructor(windowsStarter?: typeof startWindowsBuildProcess) {
-    this.windowsStarter =
-      windowsStarter ?? (process.platform === 'win32' ? startWindowsBuildProcess : undefined);
-  }
+  private active?: ChildProcess;
+  private stopError?: Error;
 
   onSignal = (signal: NodeJS.Signals) => {
+    const alreadyInterrupted = this.interrupted !== undefined;
     this.interrupted ??= signal;
-    if (this.windowsStarter) {
-      this.stopWindows();
-      return;
-    }
+    const child = this.active;
+    if (!child?.pid) return;
     try {
-      if (this.active) signalGroup(this.active, signal);
+      if (process.platform === 'win32') {
+        if (!alreadyInterrupted && child.exitCode === null && child.signalCode === null)
+          child.kill('SIGTERM');
+      } else {
+        signalGroup(child.pid, signal);
+      }
     } catch (cause) {
-      this.stopError = Object.assign(failure('Cannot signal owned build process group', cause), {
+      this.stopError = Object.assign(failure('Cannot stop owned build child', cause), {
         retainRun: true,
       });
     }
@@ -699,112 +557,46 @@ export class OwnedBuildChildren {
     }
   }
 
-  private stopWindows() {
-    if (!this.windowsProcess || this.windowsStop) return;
-    const owned = this.windowsProcess;
-    // Defer invocation so both a synchronous throw and a rejected stop are observed.
-    this.windowsStop = Promise.resolve().then(async () => {
-      try {
-        const result = await owned.stop();
-        if (result.type !== 'drained') throw failure('Windows stop did not prove drainage');
-      } catch (cause) {
-        this.stopError = Object.assign(
-          failure('Cannot prove Windows build children stopped', cause),
-          {
-            retainRun: true,
-          },
-        );
-        this.windowsStopFailure?.(this.stopError);
-      }
-    });
-  }
-
-  private async runWindows(args: string[], cwd: string, env: NodeJS.ProcessEnv) {
-    const stopFailed = new Promise<never>((_, reject) => {
-      this.windowsStopFailure = reject;
-    });
-    void stopFailed.catch(() => {});
-    let drained = false;
-    try {
-      try {
-        this.windowsProcess = await this.windowsStarter!(process.execPath, args, cwd, env);
-      } catch (cause) {
-        // A rejected acquisition does not provide an OwnedProcess/drainage proof.
-        throw Object.assign(failure('Cannot acquire Windows build process ownership', cause), {
-          retainRun: true,
-        });
-      }
-      // A signal can arrive before acquisition returns. Stop the eventual owned child too.
-      if (this.interrupted) this.stopWindows();
-      let result;
-      try {
-        result = await Promise.race([this.windowsProcess.wait(), stopFailed]);
-        if (result.type !== 'drained') throw failure('Windows build wait did not prove drainage');
-        drained = true;
-      } catch (cause) {
-        throw Object.assign(failure('Cannot prove Windows build children drained', cause), {
-          retainRun: true,
-        });
-      }
-      // wait() can resolve before a cancellation stop promise; cleanup must await both.
-      if (this.windowsStop) await this.windowsStop;
-      this.check();
-      if (!result.result || result.result.code !== 0 || result.result.signal || result.failed) {
-        throw Object.assign(
-          failure(
-            `Zova build child failed: ${result.result?.signal ?? `exit ${result.result?.code ?? 'unknown'}`}`,
-          ),
-          { exitCode: result.result?.code || 1, signal: result.result?.signal },
-        );
-      }
-    } catch (error) {
-      if (this.windowsProcess && !drained) this.stopWindows();
-      if (this.windowsStop) await this.windowsStop;
-      if (this.stopError) throw this.stopError;
-      throw error;
-    } finally {
-      this.windowsProcess = undefined;
-      this.windowsStop = undefined;
-      this.windowsStopFailure = undefined;
-    }
-  }
-
   async run(args: string[], cwd: string, env: NodeJS.ProcessEnv): Promise<void> {
     this.check();
-    if (this.windowsStarter) return await this.runWindows(args, cwd, env);
+    const windows = process.platform === 'win32';
     const child = spawn(process.execPath, args, {
       cwd,
       env,
-      detached: true,
+      detached: !windows,
       shell: false,
       stdio: 'inherit',
     });
-    this.active = child.pid;
+    this.active = child;
     let timer: ReturnType<typeof setInterval> | undefined;
     try {
       const result = await new Promise<{ code: number | null; signal: NodeJS.Signals | null }>(
         (resolve, reject) => {
           child.once('error', reject);
           child.once('close', (code, signal) => resolve({ code, signal }));
-          // A child may ignore SIGTERM. Escalate only our live, owned process group.
           let interruptedAt: number | undefined;
           timer = setInterval(() => {
-            if (!this.interrupted) return;
+            if (!this.interrupted || !child.pid) return;
             interruptedAt ??= Date.now();
-            if (child.pid && Date.now() - interruptedAt > 3000) {
-              try {
-                signalGroup(child.pid, 'SIGKILL');
-              } catch (cause) {
-                this.stopError = Object.assign(failure('Cannot stop owned build children', cause), {
-                  retainRun: true,
-                });
-                reject(this.stopError);
-              }
+            if (Date.now() - interruptedAt <= 3000) return;
+            if (windows) {
+              reject(
+                this.stopError ?? failure('Windows build child did not exit after cancellation'),
+              );
+              return;
+            }
+            // A child may ignore SIGTERM. Escalate only our live, owned process group.
+            try {
+              signalGroup(child.pid, 'SIGKILL');
+            } catch (cause) {
+              this.stopError = Object.assign(failure('Cannot stop owned build children', cause), {
+                retainRun: true,
+              });
+              reject(this.stopError);
             }
           }, 100);
         },
       );
-      if (child.pid) await this.drain(child.pid);
       this.check();
       if (result.code !== 0 || result.signal) {
         throw Object.assign(
@@ -813,27 +605,18 @@ export class OwnedBuildChildren {
         );
       }
     } catch (error) {
-      if (child.pid) await this.drain(child.pid);
+      if (child.pid) {
+        // Direct child exit does not prove that its descendants have stopped.
+        child.unref();
+        throw Object.assign(error as Error, {
+          retainRun: true,
+          ...(this.interrupted ? { signal: this.interrupted } : {}),
+        });
+      }
       throw error;
     } finally {
       if (timer) clearInterval(timer);
       this.active = undefined;
-    }
-  }
-
-  async drain(pid: number) {
-    try {
-      if (!(await groupAlive(pid))) return;
-      signalGroup(pid, 'SIGTERM');
-      for (let i = 0; i < 30 && (await groupAlive(pid)); i++) await delay(100);
-      if (!(await groupAlive(pid))) return;
-      signalGroup(pid, 'SIGKILL');
-      for (let i = 0; i < 30 && (await groupAlive(pid)); i++) await delay(100);
-      if (await groupAlive(pid)) throw failure('Owned build process group did not drain');
-    } catch (cause) {
-      throw Object.assign(failure('Cannot prove owned build children drained', cause), {
-        retainRun: true,
-      });
     }
   }
 }
@@ -962,7 +745,7 @@ export async function buildZovaIsolated(
   process.on('SIGINT', onInt);
   process.on('SIGTERM', onTerm);
   try {
-    await withBuildLock(rootDir, async (runDir, roots) => {
+    await withBuildRun(rootDir, async (runDir, roots) => {
       const zova = path.join(rootDir, 'zova');
       process.stdout.write(
         '[zova-build] using prepared workspace with private generated roots; coordinate source/dependency generation throughout the build\n',

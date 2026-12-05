@@ -92,6 +92,8 @@ jobs:
           throw 'Redis did not become ready'
       - name: init
         run: npm run init
+      - name: run Zova application build regression tests
+        run: node --test scripts/buildZovaIsolated.test.ts scripts/buildZovaWindows.test.ts
       - run: npm run test
         working-directory: vona
       - run: npm run build -- --flavor=ci

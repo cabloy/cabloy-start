@@ -42,6 +42,7 @@
     "start:one": "cd vona && npm run start:one",
     "test": "cd vona && npm run test",
     "test:e2e": "node scripts/runIsolatedTest.ts e2e",
+    "clear:zova": "node scripts/zovaBuildClaim.ts",
     "clear:vona": "node scripts/testClaimCleanup.ts",
     "db:reset": "cd vona && npm run db:reset",
     "tsc": "npm run tsc:zova && npm run tsc:vona",
