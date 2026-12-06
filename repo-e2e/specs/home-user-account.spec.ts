@@ -523,11 +523,21 @@ test(
           await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], {
             origin: new URL(page.url()).origin,
           });
-          await page.getByTestId('mcp-quick-start-copy-prompt-1').click();
+          const copyFirst = page.getByTestId('mcp-quick-start-copy-prompt-1');
+          await expect(copyFirst).toHaveText('Copy prompt');
+          await copyFirst.click();
+          await expect(page.getByTestId('mcp-quick-start-card-1').getByRole('status')).toHaveText(
+            'Copied',
+          );
           await expect
             .poll(() => page.evaluate(() => navigator.clipboard.readText()))
             .toContain(httpHeaders);
-          await page.getByTestId('mcp-quick-start-copy-prompt-3').click();
+          const copyThird = page.getByTestId('mcp-quick-start-copy-prompt-3');
+          await expect(copyThird).toHaveText('Copy prompt');
+          await copyThird.click();
+          await expect(page.getByTestId('mcp-quick-start-card-3').getByRole('status')).toHaveText(
+            'Copied',
+          );
           await expect
             .poll(() => page.evaluate(() => navigator.clipboard.readText()))
             .toContain(connectionName!);
@@ -545,7 +555,17 @@ test(
         await expect(page.getByRole('heading', { name: item.title, exact: true })).toBeVisible();
         if (isQuickStart) {
           expect(reloadedHtml).not.toContain('- Headers:');
+          const serverButtons = await page.evaluate(html => {
+            const document = new DOMParser().parseFromString(html, 'text/html');
+            return [1, 3].map(step =>
+              document
+                .querySelector(`button[data-testid="mcp-quick-start-copy-prompt-${step}"]`)
+                ?.hasAttribute('disabled'),
+            );
+          }, reloadedHtml);
+          expect(serverButtons).toEqual([true, false]);
           await expect(page.getByTestId('mcp-quick-start-prompt-1')).toContainText(httpHeaders);
+          await expect(page.getByTestId('mcp-quick-start-copy-prompt-1')).toBeEnabled();
         }
         await expect(link).toHaveAttribute('aria-current', 'page');
         await expect(navigation.locator('[aria-current="page"]')).toHaveCount(1);
@@ -666,6 +686,31 @@ test(
             token.accessToken,
           ),
       ).toBe(true);
+
+      const origin = new URL(page.url()).origin;
+      await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin });
+      try {
+        for (const [target, label, expected] of [
+          ['secret', 'Copy token', token.accessToken],
+          ['resource', 'Copy server URL', new URL('/mcp/web', origin).href],
+        ]) {
+          const copy = page.getByTestId(`mcp-access-token-copy-${target}`);
+          await expect(copy).toHaveText(label);
+          await copy.click();
+          await expect(copy.locator('..').getByRole('status')).toHaveText('Copied');
+          // Never include the credential or clipboard contents in assertion output.
+          await expect
+            .poll(() =>
+              page.evaluate(
+                async value => (await navigator.clipboard.readText()) === value,
+                expected,
+              ),
+            )
+            .toBe(true);
+        }
+      } finally {
+        await page.evaluate(() => navigator.clipboard.writeText(''));
+      }
 
       // Leave the modal open: browser history, not its Close action, must clear the secret.
       await page.goBack({ waitUntil: 'load' });

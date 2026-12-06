@@ -4,7 +4,7 @@ import { VCard, VCardText, VCardTitle, VContainer } from 'vuetify/components';
 import { BeanControllerPageBase } from 'zova';
 import { Controller } from 'zova-module-a-bean';
 import { ZPage } from 'zova-module-home-base';
-import { ZButton } from 'zova-module-start-button';
+import { ZCopy } from 'zova-module-start-copy';
 
 import { getMcpResource } from '../../lib/mcpResource.ts';
 
@@ -30,10 +30,6 @@ function getConnectionName(env: ZovaConfigEnv) {
 
 @Controller()
 export class ControllerPageQuickStart extends BeanControllerPageBase {
-  private async _copy(text: string) {
-    await this.$performCommand('start-commands:copy', { text });
-  }
-
   protected render() {
     const connectionName = getConnectionName(this.sys.env);
     const resource = getMcpResource(this.sys.env);
@@ -72,15 +68,13 @@ export class ControllerPageQuickStart extends BeanControllerPageBase {
                     {this.scope.locale.McpQuickStartNameHelp()}
                   </p>
                   <div>
-                    <ZButton
+                    <ZCopy
                       data-testid="mcp-quick-start-copy-prompt-1"
-                      variant="outlined"
-                      size="small"
+                      mode="text"
+                      text={firstPrompt}
+                      label={this.scope.locale.McpQuickStartCopy()}
                       disabled={!ready}
-                      onPerform={() => this._copy(firstPrompt)}
-                    >
-                      {this.scope.locale.McpQuickStartCopy()}
-                    </ZButton>
+                    />
                   </div>
                 </div>
               </VCardText>
@@ -100,14 +94,12 @@ export class ControllerPageQuickStart extends BeanControllerPageBase {
                   >
                     <code>{thirdPrompt}</code>
                   </pre>
-                  <ZButton
+                  <ZCopy
                     data-testid="mcp-quick-start-copy-prompt-3"
-                    variant="outlined"
-                    size="small"
-                    onPerform={() => this._copy(thirdPrompt)}
-                  >
-                    {this.scope.locale.McpQuickStartCopy()}
-                  </ZButton>
+                    mode="text"
+                    text={thirdPrompt}
+                    label={this.scope.locale.McpQuickStartCopy()}
+                  />
                 </div>
               </VCardText>
             </VCard>

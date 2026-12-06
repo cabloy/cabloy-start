@@ -1172,6 +1172,36 @@ test(
   },
 );
 
+test(
+  'MCP quick start: Admin copies both prompts with success feedback',
+  { tag: ['@admin', '@mcp'] },
+  async ({ page }) => {
+    const pageErrors = collectPageErrors(page);
+    await loginAsAdmin(page);
+    const path = '/admin/cabloy/mcp/quickStart';
+    expect((await page.goto(path))?.ok()).toBeTruthy();
+    await expect(page).toHaveURL(path);
+    await expect(page.locator('html')).toHaveAttribute('data-zova-hydrated', 'admin');
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], {
+      origin: new URL(page.url()).origin,
+    });
+
+    const firstPrompt = page.getByTestId('mcp-quick-start-prompt-1');
+    await expect(firstPrompt).toContainText('x-vona-tz');
+    for (const step of [1, 3]) {
+      const card = page.getByTestId(`mcp-quick-start-card-${step}`);
+      const prompt = await card.getByTestId(`mcp-quick-start-prompt-${step}`).textContent();
+      const copy = card.getByTestId(`mcp-quick-start-copy-prompt-${step}`);
+      await expect(copy).toHaveText('Copy prompt');
+      await copy.click();
+      await expect(card.getByRole('status')).toHaveText('Copied');
+      await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(prompt);
+    }
+    await page.evaluate(() => navigator.clipboard.writeText(''));
+    expect(pageErrors).toEqual([]);
+  },
+);
+
 const adminChatApi = '/api/cabloy/ai/chat';
 
 type ChatHistory = {
@@ -1420,10 +1450,45 @@ test(
       const footer = assistant.locator('footer');
       const feedback = footer.getByRole('status');
       const originalBounds = await footer.boundingBox();
+      const userFeedback = user.locator('footer').getByRole('status');
+      await userCopy.click();
+      await expect(userFeedback).toHaveText('Copied');
       await assistantCopy.click();
       await expect.poll(readClipboard).toBe(saved[1].text);
       await expect(feedback).toHaveText('Copied');
+      await expect(userFeedback).toBeEmpty();
       expect(await footer.boundingBox()).toEqual(originalBounds);
+      await expect(feedback).toBeEmpty();
+
+      // A pending write from the previous activation must not show an error on return.
+      await page.evaluate(() => {
+        Object.defineProperty(navigator.clipboard, 'writeText', {
+          configurable: true,
+          value: () =>
+            new Promise<void>((_, reject) => {
+              document.documentElement.dataset.copyPending = 'true';
+              window.addEventListener(
+                'reject-test-copy',
+                () => {
+                  delete document.documentElement.dataset.copyPending;
+                  reject(new DOMException('Stale clipboard denial', 'NotAllowedError'));
+                },
+                { once: true },
+              );
+            }),
+        });
+      });
+      await assistantCopy.click();
+      await expect(page.locator('html')).toHaveAttribute('data-copy-pending', 'true');
+      const returnToTab = page.getByTestId('recent-tab-link');
+      const previousTab = (await returnToTab.getAttribute('href'))!;
+      await returnToTab.click();
+      await expect(page).toHaveURL(new URL(previousTab, page.url()).href);
+      await headerActions(page, 'admin').action('ai-chat').click();
+      await expect(assistantCopy).toHaveAttribute('aria-busy', 'true');
+      await page.evaluate(() => window.dispatchEvent(new Event('reject-test-copy')));
+      await expect(assistantCopy).toBeEnabled();
+      await expect(page.getByRole('dialog')).toHaveCount(0);
       await expect(feedback).toBeEmpty();
 
       await page.evaluate(() => {
@@ -1442,6 +1507,7 @@ test(
       releaseSend();
       try {
         await page.evaluate(() => {
+          window.dispatchEvent(new Event('reject-test-copy'));
           Reflect.deleteProperty(navigator.clipboard, 'writeText');
           return navigator.clipboard?.writeText('').catch(() => {});
         });

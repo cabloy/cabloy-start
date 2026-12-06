@@ -21,6 +21,7 @@ import { ZForm, ZFormField } from 'zova-module-a-form';
 import { $QueriesEnsureLoaded, $QueryEnsureLoaded } from 'zova-module-a-model';
 import { ZPage } from 'zova-module-home-base';
 import { ZButton } from 'zova-module-start-button';
+import { ZCopy } from 'zova-module-start-copy';
 
 import type { AccessTokenDraft, AccessTokenItem } from '../../model/accessTokens.ts';
 
@@ -297,19 +298,14 @@ export class ControllerPageAccessTokens extends BeanControllerPageBase {
               rows={3}
               modelValue={this._revealedToken?.accessToken ?? ''}
             />
-            <ZButton
+            <ZCopy
               data-testid="mcp-access-token-copy-secret"
-              variant="outlined"
-              size="small"
-              onPerform={async () => {
-                if (!this._revealedToken) return;
-                await this.$performCommand('start-commands:copy', {
-                  text: this._revealedToken.accessToken,
-                });
-              }}
-            >
-              {this.scope.locale.McpAccessTokenCopySecret()}
-            </ZButton>
+              class="align-self-start"
+              mode="text"
+              text={this._revealedToken?.accessToken ?? ''}
+              label={this.scope.locale.McpAccessTokenCopySecret()}
+              disabled={!this._revealedToken}
+            />
             <VTextField
               data-testid="mcp-access-token-resource"
               label={this.scope.locale.McpAccessTokenResource()}
@@ -318,19 +314,14 @@ export class ControllerPageAccessTokens extends BeanControllerPageBase {
               readonly
               modelValue={this._revealedToken?.resource ?? ''}
             />
-            <ZButton
+            <ZCopy
               data-testid="mcp-access-token-copy-resource"
-              variant="outlined"
-              size="small"
-              onPerform={async () => {
-                if (!this._revealedToken) return;
-                await this.$performCommand('start-commands:copy', {
-                  text: this._revealedToken.resource,
-                });
-              }}
-            >
-              {this.scope.locale.McpAccessTokenCopyResource()}
-            </ZButton>
+              class="align-self-start"
+              mode="text"
+              text={this._revealedToken?.resource ?? ''}
+              label={this.scope.locale.McpAccessTokenCopyResource()}
+              disabled={!this._revealedToken}
+            />
           </div>
         ),
         slotActions: dialog => (

@@ -12,8 +12,7 @@ import { defineComponent, h, useId } from 'vue';
 import { VCard } from 'vuetify/components';
 import { BeanControllerBase } from 'zova';
 import { Controller } from 'zova-module-a-bean';
-import { $iconName } from 'zova-module-a-icon';
-import { ZButton } from 'zova-module-start-button';
+import { createCopyFeedbackGroup, ZCopy } from 'zova-module-start-copy';
 
 import type { ApiSchemaCabloyAiDtoChatMessage } from '../../api/openapi/schemas.ts';
 import type { ChatMessageView, ModelChat } from '../../model/chat.ts';
@@ -92,9 +91,7 @@ export class ControllerChatMessages extends BeanControllerBase {
 
   private _markdownCustomId!: string;
   private _messageTimes!: Map<Date, { datetime: string; label: string; title: string }>;
-  private _copyScope = 0;
-  private _copiedKey?: string;
-  private _copyTimer?: ReturnType<typeof setTimeout>;
+  private readonly _copyFeedback = createCopyFeedbackGroup();
 
   protected __init__() {
     this._markdownCustomId = `cabloy-ai-chat-messages-${useId()}`;
@@ -107,14 +104,14 @@ export class ControllerChatMessages extends BeanControllerBase {
           () => this.$props.model.selectedId,
           () => this.$pageHost?.active,
         ],
-        () => this._resetCopyScope(),
+        () => this._copyFeedback.reset(),
         { flush: 'sync' },
       );
     }
   }
 
   protected __dispose__() {
-    this._resetCopyScope();
+    this._copyFeedback.reset();
     removeCustomComponents(this._markdownCustomId);
   }
 
@@ -158,65 +155,23 @@ export class ControllerChatMessages extends BeanControllerBase {
     return times;
   }
 
-  private _clearCopyFeedback() {
-    clearTimeout(this._copyTimer);
-    this._copyTimer = undefined;
-    this._copiedKey = undefined;
-  }
-
-  private _resetCopyScope() {
-    ++this._copyScope;
-    this._clearCopyFeedback();
-  }
-
-  private async _copy(message: ChatMessageView, scope: number) {
-    if (scope !== this._copyScope || this.$pageHost?.active === false) return;
-    this._clearCopyFeedback();
-    await this.$performCommand('start-commands:copy', { text: message.text });
-    if (scope !== this._copyScope) return;
-    this.$logger.debug('ai.chat.message copied');
-    this._clearCopyFeedback();
-    this._copiedKey = message.key;
-    this._copyTimer = setTimeout(() => this._clearCopyFeedback(), 2000);
-  }
-
   private _renderFooter(message: ChatMessageView) {
     const time = message.createdAt && this._messageTimes.get(message.createdAt);
     const canCopy = !!message.text.trim() && (message.role === 'user' || !message.pending);
     if (!time && !canCopy) return;
-    const copied = this._copiedKey === message.key;
-    const scope = this._copyScope;
-    const copyLabel = this.scope.locale.ChatMessageCopy();
     return (
-      <footer class="d-flex align-center ga-1 position-relative text-caption text-medium-emphasis">
+      <footer class="d-flex align-center ga-1 text-caption text-medium-emphasis">
         {time && (
           <time datetime={time.datetime} title={time.title}>
             {time.label}
           </time>
         )}
         {canCopy && (
-          <>
-            <ZButton
-              icon={$iconName(copied ? '::done' : ':outline:copy-outline')}
-              size="small"
-              variant="text"
-              aria-label={copyLabel}
-              title={copied ? undefined : copyLabel}
-              onPerform={() => this._copy(message, scope)}
-              onError={() => scope !== this._copyScope}
-            />
-            <span
-              class={
-                copied
-                  ? 'position-absolute right-0 bg-surface-variant rounded px-2 py-1 text-no-wrap'
-                  : 'd-sr-only'
-              }
-              style={copied ? { bottom: '100%', pointerEvents: 'none' } : undefined}
-              role="status"
-            >
-              {copied ? this.scope.locale.ChatMessageCopied() : ''}
-            </span>
-          </>
+          <ZCopy
+            text={message.text}
+            label={this.scope.locale.ChatMessageCopy()}
+            feedbackGroup={this._copyFeedback}
+          />
         )}
       </footer>
     );

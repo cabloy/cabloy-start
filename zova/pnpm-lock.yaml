@@ -446,6 +446,9 @@ importers:
       zova-module-start-commandssync:
         specifier: workspace:^
         version: link:src/suite/cabloy-start/modules/start-commandssync
+      zova-module-start-copy:
+        specifier: workspace:^
+        version: link:src/suite/cabloy-start/modules/start-copy
       zova-module-start-currency:
         specifier: workspace:^
         version: link:src/suite/cabloy-start/modules/start-currency
@@ -1911,9 +1914,6 @@ importers:
       zova-module-a-fetch:
         specifier: ^5.0.0
         version: link:../../../../suite-vendor/a-zova/modules/a-fetch
-      zova-module-a-icon:
-        specifier: ^5.0.0
-        version: link:../../../../suite-vendor/a-zova/modules/a-icon
       zova-module-a-interceptor:
         specifier: ^5.0.0
         version: link:../../../../suite-vendor/a-zova/modules/a-interceptor
@@ -1935,9 +1935,9 @@ importers:
       zova-module-start-button:
         specifier: ^5.0.0
         version: link:../../../cabloy-start/modules/start-button
-      zova-module-start-commands:
+      zova-module-start-copy:
         specifier: ^5.0.0
-        version: link:../../../cabloy-start/modules/start-commands
+        version: link:../../../cabloy-start/modules/start-copy
       zova-module-start-image:
         specifier: ^5.0.0
         version: link:../../../cabloy-start/modules/start-image
@@ -1959,6 +1959,10 @@ importers:
         version: link:modules/cabloy-mcp
 
   src/suite/cabloy-mcp/modules/cabloy-mcp:
+    dependencies:
+      zova-module-start-copy:
+        specifier: ^5.0.0
+        version: link:../../../cabloy-start/modules/start-copy
     devDependencies:
       clean-package:
         specifier: ^2.2.0
@@ -1987,6 +1991,9 @@ importers:
       zova-module-start-commandssync:
         specifier: ^5.0.0
         version: link:modules/start-commandssync
+      zova-module-start-copy:
+        specifier: ^5.0.0
+        version: link:modules/start-copy
       zova-module-start-currency:
         specifier: ^5.0.0
         version: link:modules/start-currency
@@ -2091,6 +2098,28 @@ importers:
         version: 6.1.3
 
   src/suite/cabloy-start/modules/start-commandssync:
+    devDependencies:
+      clean-package:
+        specifier: ^2.2.0
+        version: 2.2.0
+      rimraf:
+        specifier: ^6.1.3
+        version: 6.1.3
+
+  src/suite/cabloy-start/modules/start-copy:
+    dependencies:
+      zova-module-a-bean:
+        specifier: ^5.0.0
+        version: link:../../../../suite-vendor/a-zova/modules/a-bean
+      zova-module-a-icon:
+        specifier: ^5.0.0
+        version: link:../../../../suite-vendor/a-zova/modules/a-icon
+      zova-module-start-button:
+        specifier: ^5.0.0
+        version: link:../start-button
+      zova-module-start-commands:
+        specifier: ^5.0.0
+        version: link:../start-commands
     devDependencies:
       clean-package:
         specifier: ^2.2.0
