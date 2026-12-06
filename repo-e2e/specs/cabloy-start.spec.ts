@@ -1188,6 +1188,9 @@ test(
 
     const firstPrompt = page.getByTestId('mcp-quick-start-prompt-1');
     await expect(firstPrompt).toContainText('x-vona-tz');
+    // Windows Chromium reads native clipboard line breaks as CRLF.
+    const readClipboard = async () =>
+      (await page.evaluate(() => navigator.clipboard.readText())).replaceAll('\r\n', '\n');
     for (const step of [1, 3]) {
       const card = page.getByTestId(`mcp-quick-start-card-${step}`);
       const prompt = await card.getByTestId(`mcp-quick-start-prompt-${step}`).textContent();
@@ -1195,7 +1198,7 @@ test(
       await expect(copy).toHaveText('Copy prompt');
       await copy.click();
       await expect(card.getByRole('status')).toHaveText('Copied');
-      await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(prompt);
+      await expect.poll(readClipboard).toBe(prompt);
     }
     await page.evaluate(() => navigator.clipboard.writeText(''));
     expect(pageErrors).toEqual([]);
