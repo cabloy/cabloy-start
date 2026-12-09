@@ -3,6 +3,8 @@ import { BeanRenderBase } from 'zova';
 import { Render } from 'zova-module-a-bean';
 import { ZForm, ZFormFieldBlank, ZFormFieldPreset } from 'zova-module-a-form';
 import { $iconName } from 'zova-module-a-icon';
+import { ZLegalConsentControl } from 'zova-module-home-legal';
+import { ZButton } from 'zova-module-start-button';
 
 @Render()
 export class RenderPageLogin extends BeanRenderBase {
@@ -92,15 +94,46 @@ export class RenderPageLogin extends BeanRenderBase {
         <ZFormFieldBlank
           slotDefault={$$form => {
             return (
-              <div class="d-flex justify-center">
-                <VBtn disabled={$$form.formState.isSubmitting} type="submit" color="primary">
-                  {this.scope.locale.Login()}
-                </VBtn>
+              <div class="d-flex flex-column ga-3">
+                {this._renderLegal($$form.formState.isSubmitting)}
+                <div class="d-flex justify-center">
+                  <VBtn
+                    disabled={$$form.formState.isSubmitting || this.signinDisabled}
+                    type="submit"
+                    color="primary"
+                  >
+                    {this.scope.locale.Login()}
+                  </VBtn>
+                </div>
               </div>
             );
           }}
         ></ZFormFieldBlank>
       </ZForm>
+    );
+  }
+
+  _renderLegal(disabled: boolean) {
+    if (this.publicationQuery.isError) {
+      const locale = this.bean.scope('home-legal').locale;
+      return (
+        <div role="alert">
+          {locale.LegalLoadFailed()}{' '}
+          <ZButton variant="text" onPerform={() => this.refreshPublication()}>
+            {locale.LegalTryAgain()}
+          </ZButton>
+        </div>
+      );
+    }
+    const publication = this.publication;
+    if (!publication) return;
+    return (
+      <ZLegalConsentControl
+        publication={publication}
+        acceptedVersion={this.checkedVersion}
+        disabled={disabled}
+        onAcceptVersion={version => this.updateConsent(version)}
+      />
     );
   }
 
@@ -120,15 +153,14 @@ export class RenderPageLogin extends BeanRenderBase {
   _renderGithub() {
     return (
       <div class="d-flex justify-center">
-        <VBtn
+        <ZButton
           color="secondary"
           prependIcon={$iconName(':auth:github')}
-          nativeOnClick={() => {
-            this.loginGitHub();
-          }}
+          disabled={this.signinDisabled}
+          onPerform={() => this.loginGitHub()}
         >
           {this.scope.locale.LoginGitHub()}
-        </VBtn>
+        </ZButton>
       </div>
     );
   }

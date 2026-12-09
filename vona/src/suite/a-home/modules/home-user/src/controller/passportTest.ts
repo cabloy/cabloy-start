@@ -26,6 +26,8 @@ export class ControllerPassportTest extends BeanBase {
   @Web.delete('removeCurrentFixture')
   @Passport.activated('noCheck')
   @Core.transaction()
+  // A concurrent write can invalidate the SQLite snapshot before cleanup's first delete.
+  @Core.retryable({ retries: 2, minTimeout: 10, errorCodes: ['SQLITE_BUSY_SNAPSHOT'] })
   async removeCurrentFixture() {
     const user = this.bean.passport.currentUser!;
     if (!user.name.startsWith(fixtureUserNamePrefix)) this.app.throw(403);
@@ -42,6 +44,7 @@ export class ControllerPassportTest extends BeanBase {
     if (authSimpleIds.length) {
       await this.$scope.authSimple.model.authSimple.deleteBulk(authSimpleIds);
     }
+    await this.$scope.homeLegal.model.legalAcceptance.delete({ userId: user.id });
     await this.scope.model.roleUser.delete({ userId: user.id });
     await this.bean.user.removeById(user.id);
     this.ctx.db.commit(async () => {

@@ -4,6 +4,7 @@ import type { RegisteredAccount } from './helpers/cabloy-admin-api.ts';
 
 import { expect, test } from '../scripts/managedTest.ts';
 import {
+  activateAccountFixture,
   loginAsAccount,
   registerAccountUser,
   removeAccountFixture,
@@ -246,6 +247,265 @@ test(
       if (account) {
         await removeAccountFixture(request, account);
       }
+    }
+  },
+);
+
+const legalVersion = 'e2e-v1';
+const legalPublicationApiPath = '/api/home/legal/publication';
+const legalConsentPath = '/home/legal/legalConsent';
+const legalDocuments = [
+  {
+    title: 'Terms of Service',
+    kind: 'termsService',
+    english: 'Fixture terms for the managed browser test.',
+    chinese: '用于受管浏览器测试的服务条款。',
+  },
+  {
+    title: 'Privacy Policy',
+    kind: 'privacyPolicy',
+    english: 'Fixture privacy statement for the managed browser test.',
+    chinese: '用于受管浏览器测试的隐私声明。',
+  },
+] as const;
+
+async function expectLegalLinks(page: Page) {
+  for (const { title, kind } of legalDocuments) {
+    await expect(page.getByRole('link', { name: title, exact: true })).toHaveAttribute(
+      'href',
+      `/home/legal?document=${kind}&version=${legalVersion}`,
+    );
+  }
+}
+
+test(
+  'Home Legal: publication and selected localized documents stay separate through SSR',
+  { tag: ['@account', '@web', '@ssr'] },
+  async ({ page, request }) => {
+    test.skip(
+      !process.env.VONA_TEST_RUN_ID || process.env.CABLOY_HOME_LEGAL_E2E !== '1',
+      'Requires the managed legal publication',
+    );
+    const publication = await request.get(legalPublicationApiPath, {
+      headers: { Accept: 'application/json' },
+    });
+    expect(publication.status()).toBe(200);
+    expect(publication.headers()['cache-control']).toBe('no-store');
+    expect((await publication.json()).data).toEqual({ publication: { version: legalVersion } });
+
+    const pageErrors = collectPageErrors(page);
+    const consoleErrors = collectConsoleErrors(page, [/server responded with a status of 404/i]);
+    for (const { title, kind, english, chinese } of legalDocuments) {
+      for (const [locale, text] of [
+        ['en-us', english],
+        ['zh-cn', chinese],
+      ]) {
+        const response = await request.get(`/api/home/legal/${kind}/${legalVersion}/${locale}`, {
+          headers: { 'Accept': 'application/json', 'Accept-Language': 'fr' },
+        });
+        expect(response.status()).toBe(200);
+        expect(response.headers()['cache-control']).toBe('no-store');
+        expect((await response.json()).data).toEqual({ document: { version: legalVersion, text } });
+      }
+
+      const url = `/home/legal?document=${kind}&version=${legalVersion}`;
+      const response = await page.goto(url, { waitUntil: 'load' });
+      expect(response?.status()).toBe(200);
+      expect(response!.headers()['cache-control']).toContain('no-store');
+      const html = await response!.text();
+      const article = await page.evaluate(source => {
+        const document = new DOMParser().parseFromString(source, 'text/html');
+        return document.querySelector('main article')?.textContent;
+      }, html);
+      expect(article).toContain(english);
+      const other = legalDocuments.find(document => document.kind !== kind)!;
+      expect(html.includes(other.english)).toBe(false);
+      await expect(page.locator('html')).toHaveAttribute('data-zova-hydrated', 'web');
+      await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+      await expect(page.getByText(`Revision: ${legalVersion}`, { exact: true })).toBeVisible();
+      await expect(page.getByText(english, { exact: true })).toBeVisible();
+    }
+
+    const stalePath = '/api/home/legal/termsService/e2e-v0/en-us';
+    const stale = await request.get(stalePath, { headers: { Accept: 'application/json' } });
+    expect(stale.status()).toBe(404);
+    expect(stale.headers()['cache-control']).toBe('no-store');
+    expect((await stale.text()).includes(legalDocuments[0].english)).toBe(false);
+    const unavailable = 'This document revision is no longer available.';
+    const stalePage = await page.goto('/home/legal?document=termsService&version=e2e-v0');
+    expect(stalePage!.headers()['cache-control']).toContain('no-store');
+    expect((await stalePage!.text()).includes(unavailable)).toBe(true);
+    await expect(page.locator('html')).toHaveAttribute('data-zova-hydrated', 'web');
+    await expect(page.getByRole('heading', { name: unavailable })).toBeVisible();
+    await page.getByRole('link', { name: 'View the current legal documents' }).click();
+    await expectLegalLinks(page);
+    const termsLink = page.getByRole('link', { name: 'Terms of Service', exact: true });
+    await termsLink.click();
+    await expect(page.getByText(legalDocuments[0].english, { exact: true })).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole('heading', { name: 'Legal documents', exact: true })).toBeVisible();
+    // A repeat visit must revalidate the warmed document rather than display withdrawn text.
+    const termsPath = `/api/home/legal/termsService/${legalVersion}/en-us`;
+    await page.route(
+      url => url.pathname === termsPath,
+      route => route.fulfill({ status: 404, json: { code: 404, message: 'Not Found' } }),
+    );
+    const revalidated = waitForApiResponse(page, 'GET', termsPath, false);
+    await termsLink.click();
+    expect((await revalidated).status()).toBe(404);
+    await expect(page.getByRole('heading', { name: unavailable })).toBeVisible();
+    await expect(page.getByText(legalDocuments[0].english, { exact: true })).toHaveCount(0);
+    expect(pageErrors).toEqual([]);
+    expect(consoleErrors).toEqual([]);
+  },
+);
+
+test(
+  'Home Legal: explicit registration consent is remembered but does not authorize another account',
+  { tag: ['@account', '@web', '@flow'] },
+  async ({ page, request }) => {
+    test.skip(
+      !process.env.VONA_TEST_RUN_ID || process.env.CABLOY_HOME_LEGAL_E2E !== '1',
+      'Requires the managed legal publication',
+    );
+    const pageErrors = collectPageErrors(page);
+    const consoleErrors = collectConsoleErrors(page);
+    const consent = page.getByRole('checkbox', { name: /I have read and agree/ });
+    const login = page.getByRole('button', { name: 'Login', exact: true });
+    const github = page.getByRole('button', { name: 'Sign in with GitHub', exact: true });
+    const register = page.getByRole('button', { name: 'Register', exact: true });
+    const continueButton = page.getByRole('button', { name: 'Accept and continue', exact: true });
+    const username = `e2e-fixture-home-legal-${crypto.randomUUID()}`;
+    const password = 'account-e2e-password';
+    let account: RegisteredAccount | undefined;
+    try {
+      const viewport = page.viewportSize()!;
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(accountPath);
+      await expect(page.locator('html')).toHaveAttribute('data-zova-hydrated', 'web');
+      await expect(consent).not.toBeChecked();
+      await expect(login).toBeDisabled();
+      await expect(github).toBeDisabled();
+      await expectLegalLinks(page);
+      await expect(consent).toHaveAccessibleName(
+        'I have read and agree to the Terms of Service and Privacy Policy.',
+      );
+      const alignment = await consent.evaluate(checkbox => {
+        const sentence = document.getElementById(checkbox.getAttribute('aria-labelledby')!)!;
+        const iconBounds = checkbox
+          .parentElement!.querySelector('.v-icon')!
+          .getBoundingClientRect();
+        const sentenceBounds = sentence.getBoundingClientRect();
+        return {
+          wraps:
+            sentenceBounds.height > Number.parseFloat(getComputedStyle(sentence).lineHeight) + 1,
+          centerOffset: Math.abs(
+            iconBounds.top +
+              iconBounds.height / 2 -
+              (sentenceBounds.top + sentenceBounds.height / 2),
+          ),
+        };
+      });
+      expect(alignment.wraps).toBe(true);
+      expect(alignment.centerOffset).toBeLessThan(1);
+      await page.setViewportSize(viewport);
+      await consent.press('Space');
+      await expect(consent).toBeChecked();
+      await expect(login).toBeEnabled();
+      await expect(github).toBeEnabled();
+
+      await register.click();
+      await expect(page).toHaveURL(/\/home\/login\/register(?:\?|$)/);
+      await expectLegalLinks(page);
+      await expect(consent).not.toBeChecked();
+      await expect(register).toBeDisabled();
+      await page.getByRole('link', { name: 'Terms of Service', exact: true }).click();
+      await expect(
+        page.getByRole('heading', { name: 'Terms of Service', exact: true }),
+      ).toBeVisible();
+      await page.goBack();
+      await expect(consent).not.toBeChecked();
+      await expect(register).toBeDisabled();
+      await page.getByRole('textbox', { name: 'User Name *' }).fill(username);
+      await page.getByRole('textbox', { name: 'Email *' }).fill(`${username}@example.test`);
+      await page.getByRole('textbox', { name: 'Password *', exact: true }).fill(password);
+      await page.getByRole('textbox', { name: 'Confirm Password *', exact: true }).fill(password);
+      await expect(page.getByLabel('Please input captcha')).not.toHaveValue('');
+      await consent.check();
+      const registered = waitForApiResponse(page, 'POST', passportRegisterApiPath, false);
+      await register.click();
+      const registrationResponse = await registered;
+      expect(registrationResponse.ok()).toBe(true);
+      const { data } = await registrationResponse.json();
+      expect(data.passport.user.name === username, 'registered the owned fixture').toBe(true);
+      account = {
+        id: data.passport.user.id,
+        username,
+        password,
+        roles: data.passport.roles,
+        accessToken: data.jwt.accessToken,
+      };
+      expect(registrationResponse.request().postDataJSON().legalVersion).toBe(legalVersion);
+      expect(data.legalAcceptance?.legalVersion).toBe(legalVersion);
+      await expect(
+        page.getByText('Check your email to activate your account before signing in.', {
+          exact: true,
+        }),
+      ).toBeVisible();
+      await activateAccountFixture(request, account.accessToken);
+
+      await page.getByRole('button', { name: 'Back to login', exact: true }).click();
+      await expect(consent).toBeChecked();
+      await expectLegalLinks(page);
+      await expect(login).toBeEnabled();
+      // A fresh document, not controller state from registration, supplies the remembered default.
+      await page.goto(accountPath);
+      await expect(consent).toBeChecked();
+      const loginResponse = waitForApiResponse(page, 'POST', passportLoginApiPath);
+      await loginAccountFromPage(page, account, accountPath);
+      expect((await loginResponse).request().postDataJSON().legalVersion === undefined).toBe(true);
+      const menu = await openUserMenu(page, username);
+      const loggedOut = waitForApiResponse(page, 'POST', '/api/home/user/passport/logout');
+      await menu.getByRole('button', { name: 'Logout', exact: true, includeHidden: true }).click();
+      await loggedOut;
+      await expect(page).toHaveURL(/\/login(?:\?|$)/);
+
+      await page.goto(accountPath);
+      await expect(consent).toBeChecked();
+      await expect(login).toBeEnabled();
+      await expectLegalLinks(page);
+      // Use the bootstrap credentials only to observe pending sign-in; never accept on its behalf.
+      await page.getByLabel('Your Username').fill('admin');
+      await page.getByLabel('Your Password').fill('123456');
+      await expect(page.getByLabel('Please input captcha')).not.toHaveValue('');
+      const pending = waitForApiResponse(page, 'POST', passportLoginApiPath, false);
+      await login.click();
+      const pendingResponse = await pending;
+      expect(pendingResponse.ok()).toBe(true);
+      expect(pendingResponse.headers()['cache-control']).toContain('no-store');
+      expect(pendingResponse.request().postDataJSON().legalVersion === undefined).toBe(true);
+      const { data: challenge } = await pendingResponse.json();
+      expect(challenge.version).toBe(legalVersion);
+      expect(
+        Boolean(challenge.challenge) && !('jwt' in challenge) && !('passport' in challenge),
+      ).toBe(true);
+      // Assert just the path so even an erroneous URL containing credentials stays out of output.
+      await expect.poll(() => new URL(page.url()).pathname).toBe(legalConsentPath);
+      await expectLegalLinks(page);
+      await expect(consent).not.toBeChecked();
+      await expect(continueButton).toBeDisabled();
+      expect((await page.context().cookies()).some(cookie => cookie.name === 'token')).toBe(false);
+      expect(
+        await page.evaluate(() =>
+          ['jwt', 'passport'].every(key => localStorage.getItem(key) === null),
+        ),
+      ).toBe(true);
+      await page.getByRole('link', { name: 'Return to sign-in', exact: true }).click();
+      await expect.poll(() => new URL(page.url()).pathname).toBe('/login');
+      expect(pageErrors.length).toBe(0);
+      expect(consoleErrors.length).toBe(0);
+    } finally {
+      if (account) await removeAccountFixture(request, account);
     }
   },
 );

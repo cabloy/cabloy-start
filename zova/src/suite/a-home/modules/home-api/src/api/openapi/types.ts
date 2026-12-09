@@ -112,6 +112,54 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/home/legal/publication': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['HomeLegal_publication'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/home/legal/termsService/{version}/{locale}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['HomeLegal_termsService'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/home/legal/privacyPolicy/{version}/{locale}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['HomeLegal_privacyPolicy'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/image/upload-base64': {
     parameters: {
       query?: never;
@@ -418,6 +466,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/home/user/passport/continueSignin': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['HomeUserPassport_continueSignin'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/home/user/passport/login/{module}/{providerName}/{clientName?}': {
     parameters: {
       query?: never;
@@ -425,9 +489,9 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    get: operations['HomeUserPassport_loginOauth'];
+    get?: never;
     put?: never;
-    post?: never;
+    post: operations['HomeUserPassport_loginOauth'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1027,6 +1091,54 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/cabloy/ai/chat/decision': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['CabloyAiChat_decision'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/cabloy/ai/chat/seal-image': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['CabloyAiChat_sealImage'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/cabloy/ai/chat/confirm-image': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['CabloyAiChat_confirmImage'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/cabloy/ai/chat/remove': {
     parameters: {
       query?: never;
@@ -1410,6 +1522,21 @@ export interface components {
       siteId: string;
       title: string;
     };
+    'home-legal.dto.legalStatus': {
+      publication?: components['schemas']['home-legal.dto.legalPublication_2d063d28bc7243bed02ebd8bddf1212a93c6305b'];
+    };
+    'home-legal.dto.legalPublication_2d063d28bc7243bed02ebd8bddf1212a93c6305b':
+      | {
+          version: string;
+        }
+      | undefined;
+    'home-legal.dto.legalDocumentResult': {
+      document: components['schemas']['home-legal.dto.legalDocument'];
+    };
+    'home-legal.dto.legalDocument': {
+      version: string;
+      text: string;
+    };
     'a-image.dto.imageUploadResponse': {
       id: number | string;
       filename?: string | undefined;
@@ -1672,6 +1799,7 @@ export interface components {
     'home-user.dto.passportJwt': {
       passport: components['schemas']['home-user.dto.passport'];
       jwt: components['schemas']['a-jwt.dto.jwtToken'];
+      legalAcceptance?: components['schemas']['home-legal.dto.legalAcceptanceReceipt_2d063d28bc7243bed02ebd8bddf1212a93c6305b'];
     };
     'home-user.dto.passport': {
       instanceId: number | string | undefined;
@@ -1684,6 +1812,12 @@ export interface components {
       refreshToken: string;
       expiresIn: number;
     };
+    'home-legal.dto.legalAcceptanceReceipt_2d063d28bc7243bed02ebd8bddf1212a93c6305b':
+      | {
+          legalId: string;
+          legalVersion: string;
+        }
+      | undefined;
     'home-user.dto.register': {
       /** @description User Name */
       username: string;
@@ -1697,21 +1831,33 @@ export interface components {
       password: string;
       /** @description Confirm Password */
       passwordConfirm: string;
-      captcha: components['schemas']['a-captcha.dto.captchaVerify_42dbf1a77dd2259bc46e709048a4a5eaa5f766ef_626802c24df1498cec99aab0854fedf90c9b6dd3_bb4fbbbf2ac4822c1e541f79b527745b9c7aa662_0aab216abd3467dd07f61c69172266c2441af477_885000189fd007fcdf19470e3413af66a203abe0'];
+      captcha: components['schemas']['a-captcha.dto.captchaVerify_42dbf1a77dd2259bc46e709048a4a5eaa5f766ef_626802c24df1498cec99aab0854fedf90c9b6dd3_bb4fbbbf2ac4822c1e541f79b527745b9c7aa662_fe1c0b7987268ac2639aeede8219432bd033f0fb_aa5d44c46aa3ed4b211bc81e0817510ff304c162'];
+      legalVersion?: string | undefined;
     };
     /** @description Captcha */
-    'a-captcha.dto.captchaVerify_42dbf1a77dd2259bc46e709048a4a5eaa5f766ef_626802c24df1498cec99aab0854fedf90c9b6dd3_bb4fbbbf2ac4822c1e541f79b527745b9c7aa662_0aab216abd3467dd07f61c69172266c2441af477_885000189fd007fcdf19470e3413af66a203abe0': {
+    'a-captcha.dto.captchaVerify_42dbf1a77dd2259bc46e709048a4a5eaa5f766ef_626802c24df1498cec99aab0854fedf90c9b6dd3_bb4fbbbf2ac4822c1e541f79b527745b9c7aa662_fe1c0b7987268ac2639aeede8219432bd033f0fb_aa5d44c46aa3ed4b211bc81e0817510ff304c162': {
       id: string;
       token: string;
+    };
+    'home-user.dto.pendingSignin': {
+      challenge: string;
+      version: string;
     };
     'home-user.dto.login': {
       username: string;
       password: string;
       captcha: components['schemas']['a-captcha.dto.captchaVerify_42dbf1a77dd2259bc46e709048a4a5eaa5f766ef_f73253d699f0fd90b98fded80a123a0a180dbca2_521117d88e78d91bd8791d711d8297e186ca1540_626802c24df1498cec99aab0854fedf90c9b6dd3_c961397f84976b27de33206aaa32153d70a77381'];
+      legalVersion?: string | undefined;
+      browserProof?: string | undefined;
     };
     'a-captcha.dto.captchaVerify_42dbf1a77dd2259bc46e709048a4a5eaa5f766ef_f73253d699f0fd90b98fded80a123a0a180dbca2_521117d88e78d91bd8791d711d8297e186ca1540_626802c24df1498cec99aab0854fedf90c9b6dd3_c961397f84976b27de33206aaa32153d70a77381': {
       id: string;
       token: string;
+    };
+    'home-user.dto.continueSignin': {
+      challenge: string;
+      browserProof: string;
+      legalVersion: string;
     };
     /** @description Create Student Training Record */
     'training-record.dto.recordCreate': {
@@ -1958,7 +2104,7 @@ export interface components {
       studentName: string;
     };
     /** @description View Student Training Record */
-    'training-record.dto.recordView_2d063d28bc7243bed02ebd8bddf1212a93c6305b_79ca06e0fa89c8f250537d4a0b8a8cc1e39df05a':
+    'training-record.dto.recordView_2d063d28bc7243bed02ebd8bddf1212a93c6305b_ec9d0d8932f427dae8e41a1d68e4cd45eb3fff28':
       | {
           /**
            * Format: date-time
@@ -2091,7 +2237,10 @@ export interface components {
       mobile: string;
       /** @description Student Image */
       imageId?: number | string | undefined;
-      /** @description Training Stage */
+      /**
+       * Training Stage
+       * @description 1=Foundation Track; 2=Progress Track; 3=Advanced Workshop
+       */
       level: 1 | 2 | 3;
       content?: {
         /** @description Description */
@@ -2265,7 +2414,10 @@ export interface components {
       imageId?: number | string | undefined;
       departmentId: number | string | undefined;
       userIdOwner: number | string;
-      /** @description Training Stage */
+      /**
+       * Training Stage
+       * @description 1=Foundation Track; 2=Progress Track; 3=Advanced Workshop
+       */
       level: 1 | 2 | 3;
       image?: components['schemas']['a-image.dto.imageView_a83c3e638bca4b30ec8675860cdc52d66f6a16d1_2d063d28bc7243bed02ebd8bddf1212a93c6305b_efb37794d7c03c65122279f90d79919f009c34e5_1816ff740d81c738ec055c7038bbd93beb9405a7_537cd6552a384183a9457fb6a920bbae337277f6'];
       /** @description Operations */
@@ -2284,7 +2436,7 @@ export interface components {
         }
       | undefined;
     /** @description Recursive Boolean predicate: use explicit leaves { field, op, value }, nonempty { and: [...] } / { or: [...] } groups, or { not: predicate }. Field-value maps such as { fieldName: value } are not supported inside where. The isNull and isNotNull operators omit value; in and notIn require nonempty value arrays. Use only fields, operators and value types admitted by this schema and respect its query limits. Omit where for no added restriction. Supplied named filters combine with where by AND. */
-    'TrainingStudentSelectQueryPredicate_7d2c9ea34af8c25bc11ac8e4bb21c96554fa1a09':
+    'TrainingStudentSelectQueryPredicate_54a0ebee845ee3c6d712254a18e29643b04fc4cd':
       | {
           /** @enum {string} */
           field: 'id';
@@ -2445,7 +2597,10 @@ export interface components {
           not: components['schemas']['TrainingStudentSelectQueryPredicate'];
         };
     'training-student.dto.studentGroupResItem': {
-      /** @description Training Stage */
+      /**
+       * Training Stage
+       * @description 1=Foundation Track; 2=Progress Track; 3=Advanced Workshop
+       */
       level?: 1 | 2 | 3 | undefined;
       count_all?: string | undefined;
       count_imageId?: string | undefined;
@@ -2455,7 +2610,7 @@ export interface components {
       count_imageId?: string | undefined;
     };
     /** @description View Student */
-    'training-student.dto.studentView_2d063d28bc7243bed02ebd8bddf1212a93c6305b_6729924489d9e4b7958fd3225e879a0916f5f51d':
+    'training-student.dto.studentView_2d063d28bc7243bed02ebd8bddf1212a93c6305b_4bfc0e415312532b35128df553644541d3648285':
       | {
           /**
            * Format: date-time
@@ -2487,7 +2642,10 @@ export interface components {
           imageId?: number | string | undefined;
           departmentId: number | string | undefined;
           userIdOwner: number | string;
-          /** @description Training Stage */
+          /**
+           * Training Stage
+           * @description 1=Foundation Track; 2=Progress Track; 3=Advanced Workshop
+           */
           level: 1 | 2 | 3;
           content?: {
             /** @description Description */
@@ -2583,7 +2741,10 @@ export interface components {
       mobile: string;
       /** @description Student Image */
       imageId?: number | string | undefined;
-      /** @description Training Stage */
+      /**
+       * Training Stage
+       * @description 1=Foundation Track; 2=Progress Track; 3=Advanced Workshop
+       */
       level: 1 | 2 | 3;
       content?: {
         /**
@@ -2687,7 +2848,10 @@ export interface components {
           name: string;
           /** @description Mobile */
           mobile: string;
-          /** @description Training Stage */
+          /**
+           * Training Stage
+           * @description 1=Foundation Track; 2=Progress Track; 3=Advanced Workshop
+           */
           level: 1 | 2 | 3;
           /** @description Description */
           descriptionMarkdown: string;
@@ -2882,6 +3046,7 @@ export interface components {
     'cabloy-ai.dto.chatHistory': {
       conversation: components['schemas']['cabloy-ai.dto.chatConversation_626802c24df1498cec99aab0854fedf90c9b6dd3'];
       messages: components['schemas']['cabloy-ai.dto.chatMessage'][];
+      pendingProposal: components['schemas']['cabloy-ai.dto.chatProposal_626802c24df1498cec99aab0854fedf90c9b6dd3'];
     };
     'cabloy-ai.dto.chatConversation_626802c24df1498cec99aab0854fedf90c9b6dd3': {
       id: number | string;
@@ -2895,6 +3060,88 @@ export interface components {
       /** @enum {string} */
       role: 'user' | 'assistant';
       text: string;
+      /** Format: date-time */
+      createdAt: Date;
+      resourceMutation:
+        | {
+            resource: string;
+            /** @enum {string} */
+            operation: 'create' | 'update' | 'delete';
+            ids?: (string | number)[] | undefined;
+          }
+        | undefined;
+    };
+    'cabloy-ai.dto.chatProposal_626802c24df1498cec99aab0854fedf90c9b6dd3': {
+      id: number | string;
+      runId: number | string;
+      toolName: string;
+      displayLabel?: string | undefined;
+      preview: {
+        field: string;
+        value: string;
+      }[];
+      expiresAt: number;
+      image?:
+        | {
+            /** Format: uuid */
+            draftId: string;
+            policy: {
+              imageScene: string;
+              public: boolean;
+              maxSize: number;
+              mimeTypes: ('image/png' | 'image/jpeg' | 'image/webp')[];
+              extensions: string[];
+              processing?:
+                | {
+                    enableCrop?: boolean | undefined;
+                    cropAspectRatio?: number | undefined;
+                    /** @enum {string|null} */
+                    cropShape?: 'rect' | 'round' | null | undefined;
+                    resize?:
+                      | {
+                          width?: number | undefined;
+                          height?: number | undefined;
+                          /** @enum {string|null} */
+                          fit?:
+                            | 'scale-down'
+                            | 'contain'
+                            | 'cover'
+                            | 'crop'
+                            | 'pad'
+                            | null
+                            | undefined;
+                          background?: string | undefined;
+                          /** @enum {string|null} */
+                          format?: 'auto' | 'webp' | 'jpeg' | 'png' | null | undefined;
+                          quality?: number | undefined;
+                        }
+                      | undefined;
+                  }
+                | undefined;
+              /** @enum {number} */
+              maxPixels: 16000000;
+            };
+            policyKey: string;
+            create?:
+              | {
+                  tool: string;
+                  field: string;
+                }
+              | undefined;
+            review?:
+              | {
+                  digest: string;
+                  size: number;
+                  /** @enum {string} */
+                  mimeType: 'image/png' | 'image/jpeg' | 'image/webp';
+                  width: number;
+                  height: number;
+                  /** Format: uuid */
+                  token: string;
+                }
+              | undefined;
+          }
+        | undefined;
     };
     'cabloy-ai.dto.chatHistoryRequest': {
       ssrSiteId: string;
@@ -2905,15 +3152,116 @@ export interface components {
       conversationId: number | string;
       requestKey: string;
       /** @enum {string} */
-      status: 'running' | 'completed' | 'failed' | 'aborted' | 'interrupted';
+      status:
+        | 'running'
+        | 'awaiting_confirmation'
+        | 'confirming'
+        | 'completed'
+        | 'failed'
+        | 'aborted'
+        | 'interrupted';
       deadlineAt: number;
       finishedAt: number | undefined;
       errorCode: string | undefined;
+      pendingProposal: components['schemas']['cabloy-ai.dto.chatProposal_626802c24df1498cec99aab0854fedf90c9b6dd3'];
     };
     'cabloy-ai.dto.chatStatusRequest': {
       ssrSiteId: string;
       conversationId: number | string;
       requestKey: string;
+    };
+    'cabloy-ai.dto.chatDecision': {
+      ssrSiteId: string;
+      conversationId: number | string;
+      proposalId: number | string;
+      /** @enum {string} */
+      decision: 'confirm' | 'reject';
+    };
+    'cabloy-ai.dto.chatProposal': {
+      id: number | string;
+      runId: number | string;
+      toolName: string;
+      displayLabel?: string | undefined;
+      preview: {
+        field: string;
+        value: string;
+      }[];
+      expiresAt: number;
+      image?:
+        | {
+            /** Format: uuid */
+            draftId: string;
+            policy: {
+              imageScene: string;
+              public: boolean;
+              maxSize: number;
+              mimeTypes: ('image/png' | 'image/jpeg' | 'image/webp')[];
+              extensions: string[];
+              processing?:
+                | {
+                    enableCrop?: boolean | undefined;
+                    cropAspectRatio?: number | undefined;
+                    /** @enum {string|null} */
+                    cropShape?: 'rect' | 'round' | null | undefined;
+                    resize?:
+                      | {
+                          width?: number | undefined;
+                          height?: number | undefined;
+                          /** @enum {string|null} */
+                          fit?:
+                            | 'scale-down'
+                            | 'contain'
+                            | 'cover'
+                            | 'crop'
+                            | 'pad'
+                            | null
+                            | undefined;
+                          background?: string | undefined;
+                          /** @enum {string|null} */
+                          format?: 'auto' | 'webp' | 'jpeg' | 'png' | null | undefined;
+                          quality?: number | undefined;
+                        }
+                      | undefined;
+                  }
+                | undefined;
+              /** @enum {number} */
+              maxPixels: 16000000;
+            };
+            policyKey: string;
+            create?:
+              | {
+                  tool: string;
+                  field: string;
+                }
+              | undefined;
+            review?:
+              | {
+                  digest: string;
+                  size: number;
+                  /** @enum {string} */
+                  mimeType: 'image/png' | 'image/jpeg' | 'image/webp';
+                  width: number;
+                  height: number;
+                  /** Format: uuid */
+                  token: string;
+                }
+              | undefined;
+          }
+        | undefined;
+    };
+    'cabloy-ai.dto.chatSealImage': {
+      ssrSiteId: string;
+      conversationId: number | string;
+      proposalId: number | string;
+      policyKey: string;
+      review: {
+        digest: string;
+        size: number;
+        /** @enum {string} */
+        mimeType: 'image/png' | 'image/jpeg' | 'image/webp';
+        width: number;
+        height: number;
+      };
     };
     'cabloy-ai.dto.chatRename': {
       ssrSiteId: string;
@@ -2930,6 +3278,8 @@ export interface components {
       conversationId: number | string;
       requestKey: string;
       text: string;
+      /** Format: uuid */
+      imageDraftId?: string | undefined;
     };
     'mcp-auth.dto.accessTokenMineRes': {
       list: components['schemas']['mcp-auth.dto.accessToken'][];
@@ -3295,6 +3645,81 @@ export interface operations {
             code: string;
             message: string;
             data?: unknown;
+          };
+        };
+      };
+    };
+  };
+  HomeLegal_publication: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            code: string;
+            message: string;
+            data: components['schemas']['home-legal.dto.legalStatus'];
+          };
+        };
+      };
+    };
+  };
+  HomeLegal_termsService: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        version: string;
+        locale: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            code: string;
+            message: string;
+            data: components['schemas']['home-legal.dto.legalDocumentResult'];
+          };
+        };
+      };
+    };
+  };
+  HomeLegal_privacyPolicy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        version: string;
+        locale: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            code: string;
+            message: string;
+            data: components['schemas']['home-legal.dto.legalDocumentResult'];
           };
         };
       };
@@ -3811,6 +4236,35 @@ export interface operations {
           'application/json': {
             code: string;
             message: string;
+            data:
+              | components['schemas']['home-user.dto.passportJwt']
+              | components['schemas']['home-user.dto.pendingSignin'];
+          };
+        };
+      };
+    };
+  };
+  HomeUserPassport_continueSignin: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['home-user.dto.continueSignin'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            code: string;
+            message: string;
             data: components['schemas']['home-user.dto.passportJwt'];
           };
         };
@@ -3819,9 +4273,7 @@ export interface operations {
   };
   HomeUserPassport_loginOauth: {
     parameters: {
-      query?: {
-        redirect?: string | undefined;
-      };
+      query?: never;
       header?: never;
       path: {
         module: string;
@@ -3830,7 +4282,15 @@ export interface operations {
       };
       cookie?: never;
     };
-    requestBody?: never;
+    requestBody: {
+      content: {
+        'application/json': {
+          redirect: string;
+          legalVersion?: string | undefined;
+          browserProof?: string | undefined;
+        };
+      };
+    };
     responses: {
       200: {
         headers: {
@@ -4101,7 +4561,7 @@ export interface operations {
           'application/json': {
             code: string;
             message: string;
-            data?: components['schemas']['training-record.dto.recordView_2d063d28bc7243bed02ebd8bddf1212a93c6305b_79ca06e0fa89c8f250537d4a0b8a8cc1e39df05a'];
+            data?: components['schemas']['training-record.dto.recordView_2d063d28bc7243bed02ebd8bddf1212a93c6305b_ec9d0d8932f427dae8e41a1d68e4cd45eb3fff28'];
           };
         };
       };
@@ -4197,9 +4657,10 @@ export interface operations {
       query?: {
         createdAt?: string | undefined;
         name?: string | undefined;
+        /** @description 1=Foundation Track; 2=Progress Track; 3=Advanced Workshop */
         level?: 1 | 2 | 3 | undefined;
         /** @description Recursive Boolean predicate: use explicit leaves { field, op, value }, nonempty { and: [...] } / { or: [...] } groups, or { not: predicate }. Field-value maps such as { fieldName: value } are not supported inside where. The isNull and isNotNull operators omit value; in and notIn require nonempty value arrays. Use only fields, operators and value types admitted by this schema and respect its query limits. Omit where for no added restriction. Supplied named filters combine with where by AND. */
-        where?: components['schemas']['TrainingStudentSelectQueryPredicate_7d2c9ea34af8c25bc11ac8e4bb21c96554fa1a09'];
+        where?: components['schemas']['TrainingStudentSelectQueryPredicate_54a0ebee845ee3c6d712254a18e29643b04fc4cd'];
         orders?:
           | {
               /** @enum {string} */
@@ -4265,9 +4726,10 @@ export interface operations {
       query?: {
         createdAt?: string | undefined;
         name?: string | undefined;
+        /** @description 1=Foundation Track; 2=Progress Track; 3=Advanced Workshop */
         level?: 1 | 2 | 3 | undefined;
         /** @description Recursive Boolean predicate: use explicit leaves { field, op, value }, nonempty { and: [...] } / { or: [...] } groups, or { not: predicate }. Field-value maps such as { fieldName: value } are not supported inside where. The isNull and isNotNull operators omit value; in and notIn require nonempty value arrays. Use only fields, operators and value types admitted by this schema and respect its query limits. Omit where for no added restriction. Supplied named filters combine with where by AND. */
-        where?: components['schemas']['TrainingStudentSelectQueryPredicate_7d2c9ea34af8c25bc11ac8e4bb21c96554fa1a09'];
+        where?: components['schemas']['TrainingStudentSelectQueryPredicate_54a0ebee845ee3c6d712254a18e29643b04fc4cd'];
         aggrs?: {
           count?: ('*' | 'imageId')[] | undefined;
         };
@@ -4299,9 +4761,10 @@ export interface operations {
       query?: {
         createdAt?: string | undefined;
         name?: string | undefined;
+        /** @description 1=Foundation Track; 2=Progress Track; 3=Advanced Workshop */
         level?: 1 | 2 | 3 | undefined;
         /** @description Recursive Boolean predicate: use explicit leaves { field, op, value }, nonempty { and: [...] } / { or: [...] } groups, or { not: predicate }. Field-value maps such as { fieldName: value } are not supported inside where. The isNull and isNotNull operators omit value; in and notIn require nonempty value arrays. Use only fields, operators and value types admitted by this schema and respect its query limits. Omit where for no added restriction. Supplied named filters combine with where by AND. */
-        where?: components['schemas']['TrainingStudentSelectQueryPredicate_7d2c9ea34af8c25bc11ac8e4bb21c96554fa1a09'];
+        where?: components['schemas']['TrainingStudentSelectQueryPredicate_54a0ebee845ee3c6d712254a18e29643b04fc4cd'];
         aggrs?: {
           count?: ('*' | 'imageId')[] | undefined;
         };
@@ -4346,7 +4809,7 @@ export interface operations {
           'application/json': {
             code: string;
             message: string;
-            data?: components['schemas']['training-student.dto.studentView_2d063d28bc7243bed02ebd8bddf1212a93c6305b_6729924489d9e4b7958fd3225e879a0916f5f51d'];
+            data?: components['schemas']['training-student.dto.studentView_2d063d28bc7243bed02ebd8bddf1212a93c6305b_4bfc0e415312532b35128df553644541d3648285'];
           };
         };
       };
@@ -5021,6 +5484,98 @@ export interface operations {
     requestBody: {
       content: {
         'application/json': components['schemas']['cabloy-ai.dto.chatStatusRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            code: string;
+            message: string;
+            data: components['schemas']['cabloy-ai.dto.chatRun'];
+          };
+        };
+      };
+    };
+    authToken: true;
+  };
+  CabloyAiChat_decision: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['cabloy-ai.dto.chatDecision'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            code: string;
+            message: string;
+            data: components['schemas']['cabloy-ai.dto.chatRun'];
+          };
+        };
+      };
+    };
+    authToken: true;
+  };
+  CabloyAiChat_sealImage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['cabloy-ai.dto.chatSealImage'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            code: string;
+            message: string;
+            data: components['schemas']['cabloy-ai.dto.chatProposal'];
+          };
+        };
+      };
+    };
+    authToken: true;
+  };
+  CabloyAiChat_confirmImage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'multipart/form-data': {
+          ssrSiteId: string;
+          conversationId: number | string;
+          proposalId: number | string;
+          /** Format: uuid */
+          reviewToken: string;
+          /** Format: binary */
+          image: Blob;
+        };
       };
     };
     responses: {

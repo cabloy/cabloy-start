@@ -404,6 +404,9 @@ importers:
       zova-module-home-layoutweb:
         specifier: workspace:^
         version: link:src/suite/a-home/modules/home-layoutweb
+      zova-module-home-legal:
+        specifier: workspace:^
+        version: link:src/suite/a-home/modules/home-legal
       zova-module-home-login:
         specifier: workspace:^
         version: link:src/suite/a-home/modules/home-login
@@ -1681,6 +1684,9 @@ importers:
       zova-module-home-layoutweb:
         specifier: workspace:^
         version: link:modules/home-layoutweb
+      zova-module-home-legal:
+        specifier: workspace:^
+        version: link:modules/home-legal
       zova-module-home-login:
         specifier: ^5.0.0
         version: link:modules/home-login
@@ -1791,6 +1797,28 @@ importers:
         version: 2.2.0
       rimraf:
         specifier: ^6.0.1
+        version: 6.1.3
+
+  src/suite/a-home/modules/home-legal:
+    dependencies:
+      zova-module-a-bean:
+        specifier: ^5.0.0
+        version: link:../../../../suite-vendor/a-zova/modules/a-bean
+      zova-module-a-model:
+        specifier: ^5.0.0
+        version: link:../../../../suite-vendor/a-zova/modules/a-model
+      zova-module-a-router:
+        specifier: ^5.0.0
+        version: link:../../../../suite-vendor/a-zova/modules/a-router
+      zova-module-start-button:
+        specifier: workspace:^
+        version: link:../../../cabloy-start/modules/start-button
+    devDependencies:
+      clean-package:
+        specifier: ^2.2.0
+        version: 2.2.0
+      rimraf:
+        specifier: ^6.1.3
         version: 6.1.3
 
   src/suite/a-home/modules/home-login:
