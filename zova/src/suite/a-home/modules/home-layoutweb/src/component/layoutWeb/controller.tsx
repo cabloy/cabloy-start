@@ -36,9 +36,6 @@ export class ControllerLayoutWeb extends BeanControllerBase {
     } satisfies IServiceSsrLayoutOptions);
   }
 
-  layoutConfig: ILayoutConfig;
-  layoutConfigTimeout: number = 0;
-
   leftDrawerOpen: boolean;
   leftDrawerOpenMobile: boolean = false;
   belowBreakpoint: boolean;
@@ -121,10 +118,6 @@ export class ControllerLayoutWeb extends BeanControllerBase {
     if (this._windowResizeHandler) {
       window.removeEventListener('resize', this._windowResizeHandler);
     }
-    if (this.layoutConfigTimeout) {
-      window.clearTimeout(this.layoutConfigTimeout);
-      this.layoutConfigTimeout = 0;
-    }
   }
 
   private async _initTabs() {
@@ -155,23 +148,19 @@ export class ControllerLayoutWeb extends BeanControllerBase {
   }
 
   private __initLayoutConfig() {
-    this.layoutConfig = {
+    if (!process.env.SSR || (process.env.CLIENT && !this.$ssr.isRuntimeSsrPreHydration)) return;
+    const layoutConfigRef = ref<ILayoutConfig | undefined>({
       ...this.scope.config.layout,
       leftDrawerOpen: this.leftDrawerOpen,
-    };
-    if (process.env.SSR) {
-      const layoutConfigRef = ref<ILayoutConfig | undefined>(this.layoutConfig);
-      this.ctx.util.instanceScope(() => {
-        provide('VuetifyLayoutConfig', layoutConfigRef);
+    });
+    this.ctx.util.instanceScope(() => {
+      provide('VuetifyLayoutConfig', layoutConfigRef);
+    });
+    if (process.env.CLIENT) {
+      // Keep the SSR offsets until Vuetify's layout items have mounted.
+      this.$ssr.onHydrated(() => {
+        layoutConfigRef.value = undefined;
       });
-      if (process.env.CLIENT) {
-        if (!this.layoutConfigTimeout) {
-          this.layoutConfigTimeout = window.setTimeout(() => {
-            this.layoutConfigTimeout = 0;
-            layoutConfigRef.value = undefined;
-          }, 100);
-        }
-      }
     }
   }
 
