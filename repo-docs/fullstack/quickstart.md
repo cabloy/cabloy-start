@@ -2,6 +2,32 @@
 
 This guide explains the fastest way to start a Cabloy fullstack project.
 
+## Create a project with AI
+
+Open a coding assistant with terminal access in the directory where you want to create your project. Copy the prompt for your edition and replace the example project name. The prompts point to this guide so the prerequisite checks and setup steps stay in one place. Not sure which edition to choose? See [Cabloy Editions](/editions/overview).
+
+### Prompt for Cabloy Basic
+
+```text
+Follow https://cabloy.com/fullstack/quickstart.html to set up a Cabloy Basic project named my-cabloy-app in the current directory. Check and prepare the prerequisites first, then create and initialize the project. Start the local Vona integrated SSR server, verify it responds, and give me the URL to open. Ask me before running npm run db:reset or changing an existing target directory.
+```
+
+### Prompt for Cabloy Start
+
+```text
+Follow https://cabloy.com/fullstack/quickstart.html to set up a Cabloy Start project named my-cabloy-start-app in the current directory. Check and prepare the prerequisites first, then create and initialize the project. Start the local Vona integrated SSR server, verify it responds, and give me the URL to open. Ask me before running npm run db:reset or changing an existing target directory.
+```
+
+To set up the project manually, start with [Prerequisites](#_1-prerequisites) and then [Create a new project](#_2-create-a-new-project).
+
+### Prompt for your first business example
+
+Once your project is running, open your coding assistant in the project root and try this prompt:
+
+```text
+Build a simple library management system in this Cabloy project. For the MVP, let administrators list, add, edit, and delete books with a title, author, and publication year. Leave borrowing and returns out of scope. Follow the project's development guidance, verify the book management workflow, and tell me the URL to open.
+```
+
 ## 1. Prerequisites
 
 Before creating a new Cabloy project, make sure your environment has:
@@ -15,55 +41,64 @@ Before creating a new Cabloy project, make sure your environment has:
 | `MySQL`      | `>=8`       |
 | `PostgreSQL` | `>=16`      |
 
-- `Redis`: powers queue, schedule, startup, broadcast, caching, two-layer cache, and redlock
-- `SQLite3`: if you use `better-sqlite3`, set up `node-gyp` before installing dependencies
+- `Redis`: required for every workflow. It powers queue, schedule, startup, broadcast, caching, two-layer cache, and redlock, and it must be running and reachable at the configured endpoint before `npm run dev` or `npm run db:reset`. The development default is `127.0.0.1:6379` without a password. On Windows, Redis has no official build; see [Redis Guide](/backend/redis-guide#redis-on-windows) for Docker, WSL2, and native-port options.
+- `SQLite3`: the default development database client. If you use `better-sqlite3`, set up `node-gyp` before installing dependencies.
+- `MySQL` and `PostgreSQL`: only required if you change `DATABASE_DEFAULT_CLIENT`; the default development setup does not use them.
 
 ## 2. Create a new project
 
+### Cabloy Basic
+
 ```bash
-npm create cabloy@latest
+npm create cabloy@latest my-cabloy-app
 ```
+
+Replace `my-cabloy-app` with the name of the directory you want to create in your current directory. If you omit the project name, `create-cabloy` prompts for it interactively.
 
 The generated project includes `repo-agent-governance/` plus committed adapters for Claude Code, Codex, and Cursor. This path creates a Cabloy Basic project baseline. Open it in a supported coding agent and start with the project-specific guidance; regenerate adapters from the canonical governance source rather than editing generated files directly.
 
-`npm create cabloy` automatically runs `npm run init` after creating the project. If you later need to reinstall the project's frontend and backend dependencies, you can run `npm run init` directly.
+`npm create cabloy@latest` automatically runs `npm run init` after creating the project. If you later need to reinstall the project's frontend and backend dependencies, you can run `npm run init` directly.
 
 ### Cabloy Start
 
-Cabloy Start is the public MIT-licensed edition maintained in its own repository. Instead of `npm create cabloy`, clone its public repository directly and run `npm run init`. Then use the frontend commands provided by that edition. Do not assume the Cabloy Basic flavor names apply to Cabloy Start.
+Cabloy Start is the public MIT-licensed edition maintained in its own repository. With Git installed, clone the repository instead of running `npm create cabloy`, then initialize the project from its root:
 
-For the Start onboarding distinction, read [Cabloy Editions: Cabloy Start](/editions/overview#cabloy-start).
+```bash
+git clone https://github.com/cabloy/cabloy-start.git my-cabloy-start-app
+cd my-cabloy-start-app
+npm run init
+```
 
-If you are not sure which edition you are using or which one to choose, read [Cabloy Editions](/editions/overview).
+For more about this edition, see [Cabloy Editions: Cabloy Start](/editions/overview#cabloy-start).
 
 ### pnpm 12 supply-chain protection note
 
 `pnpm` 12 enables the `minimumReleaseAge` supply-chain protection by default. Newly published packages may be blocked for a short time window before `pnpm` allows installation.
 
-This matters for `npm create cabloy` because the command downloads Cabloy from npm and then automatically runs `npm run init`. If your environment blocks newly published packages during that flow, temporarily set `pnpm_config_minimum_release_age=0` for the current shell session and rerun the command.
+This matters for `npm create cabloy@latest` because the command downloads Cabloy from npm and then automatically runs `npm run init`. If your environment blocks newly published packages during that flow, temporarily set `pnpm_config_minimum_release_age=0` for the current shell session and rerun the command.
 
 #### Windows PowerShell
 
 ```powershell
 $env:pnpm_config_minimum_release_age = "0"
-npm create cabloy@latest
+npm create cabloy@latest my-cabloy-app
 ```
 
 #### Windows Command Prompt
 
 ```cmd
-set pnpm_config_minimum_release_age=0 && npm create cabloy@latest
+set pnpm_config_minimum_release_age=0 && npm create cabloy@latest my-cabloy-app
 ```
 
 #### macOS / Linux
 
 ```bash
-pnpm_config_minimum_release_age=0 npm create cabloy@latest
+pnpm_config_minimum_release_age=0 npm create cabloy@latest my-cabloy-app
 ```
 
 ## 3. Start Vona integrated SSR
 
-Before the first start, run the root command below to prepare the development databases and seed data:
+From the initialized project's root, run the command below before the first start to prepare the development databases and seed data:
 
 ```bash
 npm run db:reset
@@ -90,7 +125,7 @@ In the Cabloy Basic default environment, Vona listens on `7102` and serves the f
 
 ## 4. Start Zova standalone SSR
 
-Run one of the root CLI commands below to start the Zova development server. Zova standalone SSR is typically used for frontend development, hot reload, and isolated debugging:
+Zova standalone SSR is typically used for frontend development, hot reload, and isolated debugging. The commands and URLs below are Cabloy Basic examples. In Cabloy Start, use the frontend commands listed in your project's root `package.json`.
 
 ```bash
 npm run dev:zova:web             # http://localhost:9000/
