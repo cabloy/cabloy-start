@@ -13,8 +13,11 @@ export default defineConfig(ctx => {
     css: ['settings.scss'],
 
     build: {
-      extendViteConf(viteConf) {
+      extendViteConf(viteConf, { isClient }) {
         if (ctx.dev) {
+          if (ctx.modeName === 'ssr' && isClient) {
+            viteConf.experimental = { ...viteConf.experimental, bundledDev: true };
+          }
           // Quasar provides this resolver at runtime but omits it from IResolve.
           const resolveEntry = (
             ctx.appPaths.resolve as typeof ctx.appPaths.resolve & {

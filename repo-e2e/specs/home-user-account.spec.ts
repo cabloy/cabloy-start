@@ -897,6 +897,69 @@ test(
 );
 
 test(
+  'ATP-ACCOUNT-CHAT-01: Web Chat logout teardown clears the hidden draft without errors',
+  { tag: ['@account', '@web', '@chat'] },
+  async ({ page, request }, testInfo) => {
+    test.skip(
+      (process.env.AI_CHAT_BOT_ENABLE ?? 'true') !== 'true',
+      'AI Chat is disabled in this build',
+    );
+    let account: RegisteredAccount | undefined;
+    try {
+      account = await registerAccountUser(request, testInfo, 'e2e-fixture-home-account', value => {
+        account = value;
+      });
+      const consoleErrors = collectConsoleErrors(page);
+      const pageErrors = collectPageErrors(page);
+      await page.setViewportSize({ width: 1440, height: 900 });
+      const document = page.locator('html');
+      await page.goto('/login');
+      await expect(document).toHaveAttribute('data-zova-hydrated', 'web');
+      await loginAsAccountUser(page, account.username, account.password);
+      await expect(page).toHaveURL('/');
+
+      await document.evaluate(element => element.setAttribute('data-e2e-document', 'original'));
+      // The Web home header exposes Chat; the personal center has its own header.
+      const chatLink = page.getByTestId('ai-chat-nav');
+      const enterChat = async () => {
+        await expect(chatLink).toBeVisible();
+        await chatLink.click();
+        await expect(page).toHaveURL('/cabloy/ai/chat');
+      };
+      const draft = page.getByTestId('ai-chat-input').locator('textarea');
+      const leaveChat = async () => {
+        await page.goBack();
+        await expect(page).toHaveURL('/');
+        await expect(draft).toBeHidden();
+      };
+      await enterChat();
+      await expect(draft).toBeVisible();
+      await draft.fill('An unsent draft');
+      await leaveChat();
+      await enterChat();
+      await expect(draft).toHaveValue('An unsent draft');
+      await leaveChat();
+
+      const menu = await openUserMenu(page, account.username);
+      const loggedOut = waitForApiResponse(page, 'POST', '/api/home/user/passport/logout');
+      await menu.getByRole('button', { name: 'Logout', exact: true, includeHidden: true }).click();
+      expect((await loggedOut).ok()).toBe(true);
+      await expect(page).toHaveURL(/\/login(?:\?|$)/);
+      await expect(document).toHaveAttribute('data-e2e-document', 'original');
+      await loginAsAccountUser(page, account.username, account.password);
+      await enterChat();
+      await expect(document).toHaveAttribute('data-e2e-document', 'original');
+      await expect(draft).toHaveValue('');
+      // Zova logs teardown errors instead of emitting uncaught page errors.
+      expect(consoleErrors).toEqual([]);
+      expect(pageErrors).toEqual([]);
+    } finally {
+      if (account) await removeAccountFixture(request, account);
+    }
+  },
+);
+
+test(
   'ATP-MINE-TOKEN-01: Browser Back clears the one-time token reveal before revisiting Mine',
   { tag: ['@account', '@web', '@flow'] },
   async ({ page, request }, testInfo) => {
