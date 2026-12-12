@@ -1030,7 +1030,7 @@ importers:
         specifier: ^5.1.109
         version: link:../zova-core
       zova-suite-a-zova:
-        specifier: ^5.1.204
+        specifier: ^5.1.205
         version: link:../../src/suite-vendor/a-zova
     devDependencies:
       clean-package:
@@ -1251,7 +1251,7 @@ importers:
         specifier: ^5.1.30
         version: link:modules/a-icon
       zova-module-a-interceptor:
-        specifier: ^5.1.35
+        specifier: ^5.1.36
         version: link:modules/a-interceptor
       zova-module-a-logger:
         specifier: ^5.1.31
