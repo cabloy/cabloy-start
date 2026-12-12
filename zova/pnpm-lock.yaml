@@ -163,7 +163,10 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
+  '@code-inspector/core': 2.0.9
+  '@code-inspector/vite': 2.0.9
   '@quasar/app-vite': npm:@cabloy/quasar-app-vite@^2.5.12
+  '@vitejs/plugin-vue': 6.1.1
   '@vue/babel-plugin-jsx': npm:@cabloy/vue-babel-plugin-jsx@^2.0.1
   '@vue/compiler-dom': 3.5.13
   '@vue/compiler-sfc': npm:@cabloy/vue-compiler-sfc@^3.5.14
@@ -174,6 +177,11 @@ overrides:
   '@vue/shared': 3.5.13
   vue-router: npm:@cabloy/vue-router@^4.4.18
   zod: npm:@cabloy/zod@4.3.8
+
+patchedDependencies:
+  '@code-inspector/core@2.0.9': 52c2224fd8665cfd1383566c2974e489c16471ff80d0408d426453ef70206dd9
+  '@code-inspector/vite@2.0.9': 064f45cd46c3c17c825b9cd282d91afa4b0092147456bcdc045ed0975f66e0a5
+  '@vitejs/plugin-vue@6.1.1': ccb81cc0eb4b7701e0d60ee4b8620cfc5f4149ee1250335e1a64e66b18250f9f
 
 importers:
 
@@ -285,7 +293,7 @@ importers:
         specifier: workspace:^
         version: link:packages-zova/zova
       zova-jsx:
-        specifier: ^1.1.108
+        specifier: ^1.1.109
         version: link:packages-utils/zova-jsx
       zova-module-a-api:
         specifier: workspace:^
@@ -535,8 +543,8 @@ importers:
         specifier: ^22.19.17
         version: 22.20.2
       '@vitejs/plugin-vue':
-        specifier: ^6.0.7
-        version: 6.0.9(vite@8.3.4(@types/node@22.20.2)(esbuild@0.25.12)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.42(typescript@5.9.3))
+        specifier: 6.1.1
+        version: 6.1.1(patch_hash=ccb81cc0eb4b7701e0d60ee4b8620cfc5f4149ee1250335e1a64e66b18250f9f)(vite@8.3.4(@types/node@22.20.2)(esbuild@0.25.12)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.42(typescript@5.9.3))
       autoprefixer:
         specifier: ^10.5.0
         version: 10.6.0(postcss@8.5.31)
@@ -878,7 +886,7 @@ importers:
         specifier: ^3.5.38
         version: 3.5.42(typescript@5.9.3)
       zova-core:
-        specifier: ^5.1.108
+        specifier: ^5.1.109
         version: link:../../packages-zova/zova-core
     devDependencies:
       clean-package:
@@ -1019,10 +1027,10 @@ importers:
   packages-zova/zova:
     dependencies:
       zova-core:
-        specifier: ^5.1.108
+        specifier: ^5.1.109
         version: link:../zova-core
       zova-suite-a-zova:
-        specifier: ^5.1.203
+        specifier: ^5.1.204
         version: link:../../src/suite-vendor/a-zova
     devDependencies:
       clean-package:
@@ -1276,7 +1284,7 @@ importers:
         specifier: ^5.1.31
         version: link:modules/a-ssrserver
       zova-module-a-style:
-        specifier: ^5.1.38
+        specifier: ^5.1.39
         version: link:modules/a-style
       zova-module-a-table:
         specifier: ^5.1.51
@@ -1285,7 +1293,7 @@ importers:
         specifier: ^5.1.46
         version: link:modules/a-zod
       zova-module-a-zova:
-        specifier: ^5.1.129
+        specifier: ^5.1.130
         version: link:modules/a-zova
 
   src/suite-vendor/a-zova/modules/a-api:
@@ -1618,7 +1626,7 @@ importers:
         specifier: ^3.7.2
         version: 3.7.2
       zova-jsx:
-        specifier: ^1.1.108
+        specifier: ^1.1.109
         version: link:../../../../../packages-utils/zova-jsx
     devDependencies:
       '@cabloy/cli':
@@ -2645,7 +2653,7 @@ packages:
     resolution: {integrity: sha512-NtXlTSx4LsdcFFOb1ALSqTRVby3QnH+yfiofV0TVfvqgdPSpYUWptlFsqCU+qtkjWL5BnO7GgU1BcG7hpIVQkg==}
     engines: {node: '>=20'}
     peerDependencies:
-      '@vitejs/plugin-vue': ^2.0.0 || ^3.0.0 || ^4.0.0 || ^5.0.0 || ^6.0.5
+      '@vitejs/plugin-vue': 6.1.1
       quasar: ^2.16.0
       vite: ^2.0.0 || ^3.0.0 || ^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
       vue: ^3.0.0
@@ -4416,6 +4424,9 @@ packages:
   '@rolldown/pluginutils@1.0.1':
     resolution: {integrity: sha512-2j9bGt5Jh8hj+vPtgzPtl72j0yRxHAyumoo6TNfAjsLB04UtpSvPbPcDcBMxz7n+9CYB0c1GxQFxYRg2jimqGw==}
 
+  '@rolldown/pluginutils@1.1.2':
+    resolution: {integrity: sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==}
+
   '@sindresorhus/merge-streams@2.3.0':
     resolution: {integrity: sha512-LtoMMhxAlorcGhmFYI+LhPgbPZCkgP6ra1YL604EeF6U98pLlQ3iWIGMdWSC+vWmPBWBNgmDBAhnAobLROJmwg==}
     engines: {node: '>=18'}
@@ -4977,12 +4988,12 @@ packages:
       vite: ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
       vue: ^3.0.0
 
-  '@vitejs/plugin-vue@6.0.9':
-    resolution: {integrity: sha512-rD/MORlhaZMlXWW0rEn4FB4wMinWC0z/D7Ye160S5+Rs1mC8ZDAdcDp4SjKfUhG5t8q1ktcPVw4xuTkPRlzrSA==}
+  '@vitejs/plugin-vue@6.1.1':
+    resolution: {integrity: sha512-ESHe2nVa454xILK3YHLF0NCbtk6CMib3VdxAcGuyis1P6amD5WtTxkPXrQc6s6NtGzqz/Nf9aNA22wJJA8rK7g==}
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
       vite: ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
-      vue: ^3.2.25
+      vue: ^3.2.25 || ^3.6.0-rc.15
 
   '@vue/babel-helper-vue-transform-on@2.0.1':
     resolution: {integrity: sha512-uZ66EaFbnnZSYqYEyplWvn46GhZ1KuYSThdT68p+am7MgBNbQ3hphTL9L+xSIsWkdktwhPYLwPgVWqo96jDdRA==}
@@ -9106,12 +9117,12 @@ snapshots:
     dependencies:
       '@quasar/render-ssr-error': 1.0.4
       '@quasar/ssl-certificate': 1.0.0
-      '@quasar/vite-plugin': '@cabloy/quasar-vite-plugin@1.11.0(@vitejs/plugin-vue@6.0.9(vite@8.3.4(@types/node@22.20.2)(esbuild@0.25.12)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.42(typescript@5.9.3)))(quasar@2.32.2)(vite@8.3.4(@types/node@22.20.2)(esbuild@0.25.12)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.42(typescript@5.9.3))'
+      '@quasar/vite-plugin': '@cabloy/quasar-vite-plugin@1.11.0(@vitejs/plugin-vue@6.1.1(patch_hash=ccb81cc0eb4b7701e0d60ee4b8620cfc5f4149ee1250335e1a64e66b18250f9f)(vite@8.3.4(@types/node@22.20.2)(esbuild@0.25.12)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.42(typescript@5.9.3)))(quasar@2.32.2)(vite@8.3.4(@types/node@22.20.2)(esbuild@0.25.12)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.42(typescript@5.9.3))'
       '@types/chrome': 0.1.43
       '@types/compression': 1.8.1
       '@types/cordova': 11.0.3
       '@types/express': 5.0.6
-      '@vitejs/plugin-vue': 6.0.9(vite@8.3.4(@types/node@22.20.2)(esbuild@0.25.12)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.42(typescript@5.9.3))
+      '@vitejs/plugin-vue': 6.1.1(patch_hash=ccb81cc0eb4b7701e0d60ee4b8620cfc5f4149ee1250335e1a64e66b18250f9f)(vite@8.3.4(@types/node@22.20.2)(esbuild@0.25.12)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.42(typescript@5.9.3))
       archiver: 7.0.1
       chokidar: 5.0.0
       ci-info: 4.4.0
@@ -9166,9 +9177,9 @@ snapshots:
       - tsx
       - yaml
 
-  '@cabloy/quasar-vite-plugin@1.11.0(@vitejs/plugin-vue@6.0.9(vite@8.3.4(@types/node@22.20.2)(esbuild@0.25.12)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.42(typescript@5.9.3)))(quasar@2.32.2)(vite@8.3.4(@types/node@22.20.2)(esbuild@0.25.12)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.42(typescript@5.9.3))':
+  '@cabloy/quasar-vite-plugin@1.11.0(@vitejs/plugin-vue@6.1.1(patch_hash=ccb81cc0eb4b7701e0d60ee4b8620cfc5f4149ee1250335e1a64e66b18250f9f)(vite@8.3.4(@types/node@22.20.2)(esbuild@0.25.12)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.42(typescript@5.9.3)))(quasar@2.32.2)(vite@8.3.4(@types/node@22.20.2)(esbuild@0.25.12)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.42(typescript@5.9.3))':
     dependencies:
-      '@vitejs/plugin-vue': 6.0.9(vite@8.3.4(@types/node@22.20.2)(esbuild@0.25.12)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.42(typescript@5.9.3))
+      '@vitejs/plugin-vue': 6.1.1(patch_hash=ccb81cc0eb4b7701e0d60ee4b8620cfc5f4149ee1250335e1a64e66b18250f9f)(vite@8.3.4(@types/node@22.20.2)(esbuild@0.25.12)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.42(typescript@5.9.3))
       quasar: 2.32.2
       vite: 8.3.4(@types/node@22.20.2)(esbuild@0.25.12)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1)
       vue: 3.5.42(typescript@5.9.3)
@@ -9283,7 +9294,7 @@ snapshots:
 
   '@chenglou/pretext@1.0.0': {}
 
-  '@code-inspector/core@2.0.9(supports-color@10.2.2)':
+  '@code-inspector/core@2.0.9(patch_hash=52c2224fd8665cfd1383566c2974e489c16471ff80d0408d426453ef70206dd9)(supports-color@10.2.2)':
     dependencies:
       '@vue/compiler-dom': 3.5.13
       chalk: 4.1.2
@@ -9299,7 +9310,7 @@ snapshots:
 
   '@code-inspector/esbuild@2.0.9(supports-color@10.2.2)':
     dependencies:
-      '@code-inspector/core': 2.0.9(supports-color@10.2.2)
+      '@code-inspector/core': 2.0.9(patch_hash=52c2224fd8665cfd1383566c2974e489c16471ff80d0408d426453ef70206dd9)(supports-color@10.2.2)
     transitivePeerDependencies:
       - '@anthropic-ai/claude-agent-sdk'
       - '@openai/codex-sdk'
@@ -9310,7 +9321,7 @@ snapshots:
 
   '@code-inspector/mako@2.0.9(supports-color@10.2.2)':
     dependencies:
-      '@code-inspector/core': 2.0.9(supports-color@10.2.2)
+      '@code-inspector/core': 2.0.9(patch_hash=52c2224fd8665cfd1383566c2974e489c16471ff80d0408d426453ef70206dd9)(supports-color@10.2.2)
     transitivePeerDependencies:
       - '@anthropic-ai/claude-agent-sdk'
       - '@openai/codex-sdk'
@@ -9321,7 +9332,7 @@ snapshots:
 
   '@code-inspector/turbopack@2.0.9(supports-color@10.2.2)':
     dependencies:
-      '@code-inspector/core': 2.0.9(supports-color@10.2.2)
+      '@code-inspector/core': 2.0.9(patch_hash=52c2224fd8665cfd1383566c2974e489c16471ff80d0408d426453ef70206dd9)(supports-color@10.2.2)
       '@code-inspector/webpack': 2.0.9(supports-color@10.2.2)
     transitivePeerDependencies:
       - '@anthropic-ai/claude-agent-sdk'
@@ -9331,9 +9342,9 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@code-inspector/vite@2.0.9(supports-color@10.2.2)':
+  '@code-inspector/vite@2.0.9(patch_hash=064f45cd46c3c17c825b9cd282d91afa4b0092147456bcdc045ed0975f66e0a5)(supports-color@10.2.2)':
     dependencies:
-      '@code-inspector/core': 2.0.9(supports-color@10.2.2)
+      '@code-inspector/core': 2.0.9(patch_hash=52c2224fd8665cfd1383566c2974e489c16471ff80d0408d426453ef70206dd9)(supports-color@10.2.2)
       chalk: 4.1.1
     transitivePeerDependencies:
       - '@anthropic-ai/claude-agent-sdk'
@@ -9345,7 +9356,7 @@ snapshots:
 
   '@code-inspector/webpack@2.0.9(supports-color@10.2.2)':
     dependencies:
-      '@code-inspector/core': 2.0.9(supports-color@10.2.2)
+      '@code-inspector/core': 2.0.9(patch_hash=52c2224fd8665cfd1383566c2974e489c16471ff80d0408d426453ef70206dd9)(supports-color@10.2.2)
     transitivePeerDependencies:
       - '@anthropic-ai/claude-agent-sdk'
       - '@openai/codex-sdk'
@@ -10432,6 +10443,8 @@ snapshots:
 
   '@rolldown/pluginutils@1.0.1': {}
 
+  '@rolldown/pluginutils@1.1.2': {}
+
   '@sindresorhus/merge-streams@2.3.0': {}
 
   '@sindresorhus/merge-streams@4.0.0': {}
@@ -11008,9 +11021,9 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@vitejs/plugin-vue@6.0.9(vite@8.3.4(@types/node@22.20.2)(esbuild@0.25.12)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.42(typescript@5.9.3))':
+  '@vitejs/plugin-vue@6.1.1(patch_hash=ccb81cc0eb4b7701e0d60ee4b8620cfc5f4149ee1250335e1a64e66b18250f9f)(vite@8.3.4(@types/node@22.20.2)(esbuild@0.25.12)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.42(typescript@5.9.3))':
     dependencies:
-      '@rolldown/pluginutils': 1.0.1
+      '@rolldown/pluginutils': 1.1.2
       vite: 8.3.4(@types/node@22.20.2)(esbuild@0.25.12)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1)
       vue: 3.5.42(typescript@5.9.3)
 
@@ -11534,11 +11547,11 @@ snapshots:
 
   code-inspector-plugin@2.0.9(supports-color@10.2.2):
     dependencies:
-      '@code-inspector/core': 2.0.9(supports-color@10.2.2)
+      '@code-inspector/core': 2.0.9(patch_hash=52c2224fd8665cfd1383566c2974e489c16471ff80d0408d426453ef70206dd9)(supports-color@10.2.2)
       '@code-inspector/esbuild': 2.0.9(supports-color@10.2.2)
       '@code-inspector/mako': 2.0.9(supports-color@10.2.2)
       '@code-inspector/turbopack': 2.0.9(supports-color@10.2.2)
-      '@code-inspector/vite': 2.0.9(supports-color@10.2.2)
+      '@code-inspector/vite': 2.0.9(patch_hash=064f45cd46c3c17c825b9cd282d91afa4b0092147456bcdc045ed0975f66e0a5)(supports-color@10.2.2)
       '@code-inspector/webpack': 2.0.9(supports-color@10.2.2)
       chalk: 4.1.1
     transitivePeerDependencies:
