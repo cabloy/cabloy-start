@@ -524,7 +524,6 @@ async function getHeaderGeometry(page: Page, flavor: 'admin' | 'web') {
       element.querySelector('[data-testid="header-actions-more"]')!,
       ...panel.querySelectorAll('[data-header-action]'),
       account.querySelector('.v-avatar')!,
-      ...(flavor === 'web' ? [account.querySelector('.header-account-name')!] : []),
     ];
     return {
       actionCount: panel.querySelectorAll('[data-header-action]').length,
@@ -2530,10 +2529,8 @@ for (const flavor of ['admin', 'web'] as const) {
               }
               if (flavor === 'web') {
                 // Public HTML must remain neutral even when the request has a signed-in cookie.
-                await expect(header.action('account').locator('.header-account-name')).toHaveText(
-                  '',
-                );
                 await expect(header.action('account')).toHaveText('');
+                await expect(page.getByTestId('web-account-menu-title')).toHaveCount(0);
                 if (account) expect(responseHtml).not.toContain(account.username);
               }
               if (width < 1024) {
@@ -2546,12 +2543,6 @@ for (const flavor of ['admin', 'web'] as const) {
                   'width',
                   accountAvatarSize,
                 );
-                if (flavor === 'web') {
-                  await expect(header.action('account').locator('.header-account-name')).toHaveCSS(
-                    'width',
-                    '128px',
-                  );
-                }
               }
               const before = await getHeaderGeometry(page, flavor);
               expect(before.actionCount).toBe(labels.length);
@@ -2566,9 +2557,7 @@ for (const flavor of ['admin', 'web'] as const) {
                 await expect(aiChatLink).toHaveCount(0);
               }
               if (flavor === 'web') {
-                await expect(header.action('account').locator('.header-account-name')).toHaveText(
-                  authenticated ? account!.username : 'Not logged in',
-                );
+                await expect(header.action('account')).toHaveAttribute('aria-label', 'Account');
               }
               expectHeaderGeometryStable(
                 before,
@@ -2576,6 +2565,20 @@ for (const flavor of ['admin', 'web'] as const) {
                 `${flavor} ${authenticated ? 'signed-in' : 'anonymous'} ${width}px`,
               );
               await expect(header.more).toHaveAttribute('aria-expanded', 'false');
+              if (flavor === 'web') {
+                const name = header.action('account').locator('.header-account-name');
+                if (width < 1024) {
+                  await header.open();
+                  await expect(name).toBeVisible();
+                  await expect(name).toHaveText(
+                    authenticated ? account!.username : 'Not logged in',
+                  );
+                  await header.more.click();
+                  await header.expectClosed();
+                } else {
+                  await expect(name).toBeHidden();
+                }
+              }
               await expectNoHeaderOverflow(page);
             } finally {
               releaseScripts();
@@ -2586,6 +2589,7 @@ for (const flavor of ['admin', 'web'] as const) {
         }
         if (flavor === 'web') {
           const list = await header.openMenu('account');
+          await expect(list.getByTestId('web-account-menu-title')).toHaveText(account!.username);
           await expect(list.locator(':scope > .v-list-item')).toHaveText([
             'Account Settings',
             'Logout',
@@ -2672,9 +2676,13 @@ for (const flavor of ['admin', 'web'] as const) {
         .action('locale')
         .locator('.header-action-label')
         .evaluate(element => element.getBoundingClientRect().left);
-      const accountLabelLeft = await account
-        .locator('.v-btn__content')
-        .evaluate(element => element.getBoundingClientRect().left);
+      const accountLabel = account.locator(
+        flavor === 'admin' ? '.v-btn__content' : '.header-account-name',
+      );
+      await expect(accountLabel).toBeVisible();
+      const accountLabelLeft = await accountLabel.evaluate(
+        element => element.getBoundingClientRect().left,
+      );
       expect(Math.abs(accountLabelLeft - labelLeft)).toBeLessThanOrEqual(1);
       const iconLeft = await header
         .action('locale')
@@ -2765,6 +2773,9 @@ for (const flavor of ['admin', 'web'] as const) {
         await expect.poll(primary).toBe(initialPrimary);
       }
       const accountList = await header.openMenu('account');
+      if (flavor === 'web') {
+        await expect(accountList.getByTestId('web-account-menu-title')).toHaveText('Not logged in');
+      }
       const destination = flavor === 'admin' ? 'Account Settings' : 'Login';
       const link = accountList.getByRole('link', { name: destination, exact: true });
       await expect(link).toHaveAttribute(

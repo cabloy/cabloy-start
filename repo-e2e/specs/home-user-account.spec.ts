@@ -149,22 +149,30 @@ async function openUserMenu(page: Page, username: string) {
   // Login changes the URL before its destination layout necessarily finishes mounting.
   await expect(actions).toBeVisible();
   // Use the CSS breakpoint, not a visibility snapshot of a potentially still-mounting button.
-  if (await page.evaluate(() => window.matchMedia('(width < 1024px)').matches)) {
+  const compact = await page.evaluate(() => window.matchMedia('(width < 1024px)').matches);
+  if (compact) {
     await expect(more).toBeVisible();
     if (!(await panel.isVisible())) await more.click();
     await expect(more).toHaveAttribute('aria-expanded', 'true');
   }
   const activator = actions.getByRole('button', { name: 'Account', exact: true });
   await expect(activator).toBeVisible();
-  // The stable accessible name must not hide regressions in the personalized visible name.
-  await expect(activator).toHaveText(username);
-  await activator.click();
   const owner = await panel.getAttribute('id');
   expect(owner).toBeTruthy();
+  const webHeader = owner === 'home-layoutweb-header-actions';
+  if (webHeader && !compact) {
+    await expect(activator.locator('.header-account-name')).toBeHidden();
+  } else {
+    await expect(activator).toHaveText(username);
+  }
+  await activator.click();
   const activeList = page
     .locator(`.v-overlay--active [data-header-actions-owner="${owner}"]`)
     .getByRole('list');
   await expect(activeList).toBeVisible();
+  if (webHeader) {
+    await expect(activeList.getByTestId('web-account-menu-title')).toHaveText(username);
+  }
   await expect(activeList).toContainText('Logout');
   // Keep a stable locator after dismissal: the eager account menu owns the pending logout.
   return page

@@ -1,4 +1,4 @@
-import { VBtn, VAvatar, VList, VListItem, VMenu } from 'vuetify/components';
+import { VBtn, VAvatar, VList, VListItem, VListSubheader, VMenu } from 'vuetify/components';
 import { BeanRenderBase, ClientOnly } from 'zova';
 import { Render } from 'zova-module-a-bean';
 import { ZButton } from 'zova-module-start-button';
@@ -7,48 +7,37 @@ import { resolveImagePreviewUrl } from 'zova-module-start-image';
 @Render()
 export class RenderUser extends BeanRenderBase {
   public render() {
+    const accountName = () =>
+      this.$passport.isAuthenticated ? this.$passport.displayName : this.scope.locale.NotLoggedIn();
     const slots = {
       activator: ({ props }) => (
         <VBtn
           {...props}
-          class="header-action header-account"
+          class="header-action"
           data-header-action="account"
+          icon
           variant="text"
           aria-label={this.scope.locale.Account()}
           title={this.scope.locale.Account()}
-          v-slots={{
-            prepend: () => (
-              <ClientOnly
-                v-slots={{
-                  placeholder: () => (
-                    <VAvatar image={this.$scopeBase.config.avatar.empty} size={24} />
-                  ),
-                  default: () => (
-                    <VAvatar
-                      image={
-                        resolveImagePreviewUrl(
-                          this.$passport.user?.avatar,
-                          this.sys.config.api.baseURL,
-                        ) || this.$scopeBase.config.avatar.empty
-                      }
-                      size={24}
-                    />
-                  ),
-                }}
-              />
-            ),
-          }}
         >
-          <span class="header-account-name">
-            <ClientOnly
-              v-slots={{
-                placeholder: () => '',
-                default: () =>
-                  this.$passport.isAuthenticated
-                    ? this.$passport.displayName
-                    : this.scope.locale.NotLoggedIn(),
-              }}
-            />
+          <ClientOnly
+            v-slots={{
+              placeholder: () => <VAvatar image={this.$scopeBase.config.avatar.empty} size={24} />,
+              default: () => (
+                <VAvatar
+                  image={
+                    resolveImagePreviewUrl(
+                      this.$passport.user?.avatar,
+                      this.sys.config.api.baseURL,
+                    ) || this.$scopeBase.config.avatar.empty
+                  }
+                  size={24}
+                />
+              ),
+            }}
+          />
+          <span class="header-action-label header-account-name">
+            <ClientOnly v-slots={{ default: accountName }} />
           </span>
         </VBtn>
       ),
@@ -56,7 +45,12 @@ export class RenderUser extends BeanRenderBase {
     return (
       <VMenu eager {...this.getHeaderMenuProps('account')} v-slots={slots}>
         <ClientOnly>
-          <VList>
+          <VList width="10rem" maxWidth="100%">
+            <VListSubheader class="border-b mb-1" data-testid="web-account-menu-title">
+              <span style={{ whiteSpace: 'normal', overflowWrap: 'anywhere' }}>
+                {accountName()}
+              </span>
+            </VListSubheader>
             {this.$passport.isAuthenticated ? (
               <>
                 <VListItem

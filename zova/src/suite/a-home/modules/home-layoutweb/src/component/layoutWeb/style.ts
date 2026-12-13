@@ -16,17 +16,6 @@ export class StyleLayoutWeb extends BeanStyleBase {
         '& .header-actions-more': { display: 'none' },
         '& .header-actions-panel': { display: 'flex', alignItems: 'center' },
         '& .header-action-label': { display: 'none' },
-        '& .header-account-name': {
-          display: 'block',
-          width: '8rem',
-          height: '1.5rem',
-          lineHeight: '1.5rem',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap',
-          textTransform: 'none',
-          textAlign: 'start',
-        },
         '@media (width < 1024px)': {
           $nest: {
             '& .header-actions-more': { display: 'inline-grid' },
@@ -62,12 +51,7 @@ export class StyleLayoutWeb extends BeanStyleBase {
               gap: '16px',
             },
             '& .header-action-label': { display: 'inline' },
-            '& .header-account-name': { width: 'auto', minWidth: 0, flex: '1 1 0' },
-            '& .header-account > .v-btn__prepend': {
-              flex: '0 0 24px',
-              marginInline: '0 16px',
-            },
-            '& .header-account > .v-btn__content': { minWidth: 0, flex: '1 1 0' },
+            '& .header-account-name': { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' },
           },
         },
       },
