@@ -1963,7 +1963,7 @@ importers:
         specifier: ^5.0.7
         version: link:modules/a-markdown
       vona-module-a-rbac:
-        specifier: ^5.0.39
+        specifier: ^5.0.40
         version: link:modules/a-rbac
       vona-module-a-socket:
         specifier: workspace:^
@@ -3093,6 +3093,10 @@ importers:
         version: 6.1.3
 
   src/suite-vendor/a-vona/modules/a-ratelimit:
+    dependencies:
+      vona-module-a-static:
+        specifier: workspace:^
+        version: link:../a-static
     devDependencies:
       clean-package:
         specifier: ^2.2.0
@@ -3200,14 +3204,14 @@ importers:
   src/suite-vendor/a-vona/modules/a-static:
     dependencies:
       '@cabloy/koa-static-cache':
-        specifier: ^6.0.1
+        specifier: 6.0.1
         version: 6.0.1(supports-color@7.2.0)
       koa-range:
         specifier: ^0.3.0
         version: 0.3.0
-      ylru:
-        specifier: ^2.0.0
-        version: 2.0.0
+      lru-cache:
+        specifier: ^11.3.3
+        version: 11.3.6
     devDependencies:
       clean-package:
         specifier: ^2.2.0
@@ -3369,7 +3373,7 @@ importers:
   src/suite-vendor/cabloy-ai:
     dependencies:
       vona-module-cabloy-ai:
-        specifier: ^5.0.9
+        specifier: ^5.0.10
         version: link:modules/cabloy-ai
 
   src/suite-vendor/cabloy-ai/modules/cabloy-ai:
@@ -3415,7 +3419,7 @@ importers:
         specifier: workspace:^
         version: link:modules/cabloy-mcp
       vona-module-mcp-auth:
-        specifier: ^5.0.9
+        specifier: ^5.0.10
         version: link:modules/mcp-auth
 
   src/suite-vendor/cabloy-mcp/modules/cabloy-mcp:
