@@ -33,17 +33,16 @@ export class ControllerActionSubmit extends BeanControllerBase {
   protected render() {
     const { $$pageEntry } = this.$$renderContext;
     const formRef: BeanControllerFormBase = $$pageEntry.formRef;
-    const isSubmitting = formRef?.formState.isSubmitting;
     return (
       <ZButton
         class={this.$props.class}
         color={this.$props.color}
         type="submit"
-        loading={isSubmitting}
-        onPerform={async event => {
+        loading={formRef?.formState.isSubmitting}
+        onPerform={event => {
           event.preventDefault();
           event.stopPropagation();
-          await this.onClick(event);
+          return this.onClick(event);
         }}
       >
         {this.scope.locale.Submit()}

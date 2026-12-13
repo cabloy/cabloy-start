@@ -65,7 +65,8 @@ export class BehaviorPerform extends BeanBehaviorBase<
   private async _perform(e: MouseEvent, onClick?: (e: MouseEvent) => unknown) {
     try {
       this._isLoading = true;
-      await onClick?.(e);
+      // With no preceding click handler, let onPerform cancel native activation synchronously.
+      if (onClick) await onClick(e);
       await this.$options.onPerform?.(e);
     } catch (error) {
       if (isActionControlFlowError(error)) throw error;

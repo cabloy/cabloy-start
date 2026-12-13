@@ -2611,24 +2611,32 @@ for (const flavor of ['admin', 'web'] as const) {
     { tag: [`@${flavor}`, '@flow', '@layout'] },
     async ({ page }) => {
       test.setTimeout(120_000);
-      const pageErrors = collectPageErrors(page);
-      const consoleErrors = collectHeaderConsoleErrors(page);
       await page.setViewportSize({ width: 320, height: 900 });
       if (flavor === 'admin') await loginAsAdmin(page);
-      else await page.goto('/en-us?headerProbe=one&headerProbe=two', { waitUntil: 'load' });
+      const pageErrors = collectPageErrors(page);
+      const consoleErrors = collectHeaderConsoleErrors(page);
+      if (flavor === 'web') {
+        await page.goto('/en-us?headerProbe=one&headerProbe=two', { waitUntil: 'load' });
+      }
       await expect(page.locator('html')).toHaveAttribute('data-zova-hydrated', flavor);
       const header = headerActions(page, flavor);
       const appBar = page.getByRole('banner');
       const before = await appBar.boundingBox();
       const choose = async (action: string, label: string, keyboard = true) => {
-        const list = await header.openMenu(action, keyboard);
-        const leaf = list.getByRole('button', { name: label, exact: true });
-        await expect(leaf).toBeEnabled();
         if (keyboard) {
+          const list = await header.openMenu(action, true);
+          const leaf = list.getByRole('button', { name: label, exact: true });
+          await expect(leaf).toBeEnabled();
           await leaf.focus();
           await leaf.press('Enter');
         } else {
-          await leaf.click();
+          await header.open();
+          const activator = header.action(action);
+          await activator.click();
+          await expect(header.list).toBeVisible();
+          await activator.focus();
+          await expect(activator).toBeFocused();
+          await header.list.getByRole('button', { name: label, exact: true }).click();
         }
         await header.expectClosed();
         await expectNoHeaderOverflow(page);
@@ -4820,15 +4828,60 @@ test(
       await expect(studentDraftNameInput(page)).toHaveValue(student.name);
       const updatedName = `${student.name} edited from detail`;
       await studentDraftNameInput(page).fill(updatedName);
-      const update = page.waitForResponse(
-        response =>
-          response.request().method() === 'PATCH' &&
-          new URL(response.url()).pathname === `/api/training/student/${student.id}` &&
-          !response.request().headers()['x-vona-openapi-schema'],
-      );
-      await page.getByRole('button', { name: 'Submit', exact: true }).click();
-      expect((await update).ok()).toBeTruthy();
-      await expect(page).toHaveURL(new RegExp(`/training-student(?:%3A|:)student/${student.id}$`));
+      const submit = page.getByRole('button', { name: 'Submit', exact: true });
+      const nativeSubmit = await submit.evaluateHandle(button => {
+        const state = { fired: false };
+        (button as HTMLButtonElement).form!.addEventListener(
+          'submit',
+          () => {
+            state.fired = true;
+          },
+          { capture: true, once: true },
+        );
+        return state;
+      });
+      const updatePath = (url: URL) => url.pathname === `/api/training/student/${student.id}`;
+      const isUpdate = (request: Request) =>
+        request.method() === 'PATCH' && !request.headers()['x-vona-openapi-schema'];
+      const { promise: updateHeld, resolve: releaseUpdate } = Promise.withResolvers<void>();
+      const pendingUpdates: Promise<void>[] = [];
+      const holdUpdate = (route: Route) => {
+        if (!isUpdate(route.request())) return route.continue();
+        const pending = updateHeld.then(() => route.continue());
+        pendingUpdates.push(pending);
+        return pending;
+      };
+      await page.route(updatePath, holdUpdate);
+      try {
+        await submit.click();
+        await expect.poll(() => pendingUpdates.length).toBe(1);
+        expect((await nativeSubmit.jsonValue()).fired).toBe(false);
+        await expect(submit).toBeDisabled();
+        await expect(submit).toHaveAttribute('aria-busy', 'true');
+        const loader = submit.locator(':scope > .v-btn__loader > .v-progress-circular');
+        await expect(loader).toBeVisible();
+        const buttonBox = (await submit.boundingBox())!;
+        const loaderBox = (await loader.boundingBox())!;
+        expect(loaderBox.x + loaderBox.width / 2).toBeCloseTo(buttonBox.x + buttonBox.width / 2, 0);
+        expect(loaderBox.y + loaderBox.height / 2).toBeCloseTo(
+          buttonBox.y + buttonBox.height / 2,
+          0,
+        );
+        const update = page.waitForResponse(
+          response => updatePath(new URL(response.url())) && isUpdate(response.request()),
+        );
+        releaseUpdate();
+        expect((await update).ok()).toBeTruthy();
+        await expect(page).toHaveURL(
+          new RegExp(`/training-student(?:%3A|:)student/${student.id}$`),
+        );
+        expect(pendingUpdates).toHaveLength(1);
+      } finally {
+        releaseUpdate();
+        await page.unroute(updatePath, holdUpdate);
+        await Promise.all(pendingUpdates);
+        await nativeSubmit.dispose();
+      }
       await expect(studentDraftNameInput(page).and(page.locator('[readonly]'))).toHaveValue(
         updatedName,
       );
