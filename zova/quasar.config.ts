@@ -5,6 +5,8 @@
 
 import { defineConfig } from '@quasar/app-vite/wrappers';
 import { codeInspectorPlugin } from 'code-inspector-plugin';
+import { writeFile } from 'node:fs/promises';
+import path from 'node:path';
 // import Fonts from 'unplugin-fonts/vite';
 import Vuetify, { transformAssetUrls } from 'vite-plugin-vuetify';
 
@@ -13,6 +15,13 @@ export default defineConfig(ctx => {
     css: ['settings.scss'],
 
     build: {
+      async afterBuild({ quasarConf }) {
+        if (ctx.modeName !== 'ssr') return;
+        const distDir = quasarConf.build?.distDir;
+        if (!distDir) throw new Error('Missing Quasar SSR build output directory');
+        // Vona can resolve built client files without starting the SSR handler.
+        await writeFile(path.join(distDir, '.zova-static-client-v1'), 'client\n');
+      },
       extendViteConf(viteConf, { isClient }) {
         if (ctx.dev) {
           if (ctx.modeName === 'ssr' && isClient) {
