@@ -17,7 +17,9 @@ declare module 'zova-module-a-openapi' {
 }
 
 export interface IResourceFormFieldSelectOptions
-  extends IResourceFormFieldOptionsBase, Omit<VSelect['$props'], 'readonly' | 'style'> {}
+  extends IResourceFormFieldOptionsBase, Omit<VSelect['$props'], 'readonly' | 'style'> {
+  readonlyAsSelect?: boolean;
+}
 
 export interface ControllerFormFieldSelectProps extends IFormFieldComponentOptions {
   options?: IResourceFormFieldSelectOptions;
@@ -37,7 +39,7 @@ export class ControllerFormFieldSelect extends BeanControllerBase {
   protected async __init__() {}
 
   protected render() {
-    if (this.$props.readonly) {
+    if (this.$props.readonly && !this.$props.options.readonlyAsSelect) {
       return (
         <ZFormFieldPreset
           {...this.$props}
@@ -50,11 +52,17 @@ export class ControllerFormFieldSelect extends BeanControllerBase {
       <ZFormField
         {...this.$props}
         slotDefault={({ propsBucket, props }, $$formField) => {
+          const {
+            readonlyAsSelect: _readonlyAsSelect,
+            style: _style,
+            ...options
+          } = propsBucket.options as IResourceFormFieldSelectOptions;
           const { field } = $$formField;
           const error = !field.state.meta.isValid;
           const errorObj = field.state.meta.errors[0] as z.ZodError | undefined;
+          const label = propsBucket.layout?.label;
           const propsNew: VSelect['$props'] = {
-            'label': propsBucket.layout?.label,
+            'label': label === false ? undefined : label,
             'prependIcon': propsBucket.layout?.iconPrefix,
             'appendIcon': propsBucket.layout?.iconSuffix,
             'modelValue': propsBucket.value,
@@ -62,9 +70,14 @@ export class ControllerFormFieldSelect extends BeanControllerBase {
               $$formField.setValue(value, propsBucket.disableNotifyChanged);
             },
             'errorMessages': error ? errorObj?.message : undefined,
-            ...propsBucket.options,
+            ...options,
             ...props,
             'valueComparator': (value, itemValue) => isSelectValueEqual(itemValue, value),
+            ...(props.readonly && {
+              'disabled': true,
+              'onUpdate:modelValue': undefined,
+              'onUpdate:focused': undefined,
+            }),
           };
           return <VSelect {...propsNew}></VSelect>;
         }}

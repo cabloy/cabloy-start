@@ -92,6 +92,7 @@ test('create and update submit projected copies while page metadata retains orig
     const entry: any = new ControllerBlockPageEntry();
     const values = { name: 'Edited name', server: 'Display only', unknown: 'View only' };
     const original = structuredClone(values);
+    const submitValue = editMode === 'update' ? { name: 'Custom payload' } : undefined;
     let submitted: any;
     let metadata: any;
     let removed = false;
@@ -100,7 +101,7 @@ test('create and update submit projected copies while page metadata retains orig
     entry.$$modelResource = {
       projectFormSubmitData(formMeta: typeof entry.formMeta, data: typeof values) {
         assert.equal(formMeta, entry.formMeta);
-        assert.equal(data, values);
+        assert.equal(data, submitValue ?? values);
         return { name: data.name };
       },
       getFormMutationSubmit() {
@@ -117,9 +118,9 @@ test('create and update submit projected copies while page metadata retains orig
     entry.setPageMeta = (data: any) => {
       metadata = data;
     };
-    await entry.submitData({ value: values });
-    assert.deepEqual(submitted, { name: 'Edited name' });
-    assert.notEqual(submitted, values);
+    await entry.submitData({ value: values }, submitValue);
+    assert.deepEqual(submitted, { name: (submitValue ?? values).name });
+    assert.notEqual(submitted, submitValue ?? values);
     assert.equal(metadata, values);
     assert.deepEqual(values, original);
     assert.equal(removed, true);
@@ -572,6 +573,58 @@ test(
         assertNoReset(runtime, { name: 'Input during discovery' });
       });
     }
+  },
+);
+
+test(
+  'finishing an unchanged edit during discovery preserves the stored draft candidate',
+  { concurrency: false },
+  async () => {
+    await withRuntime(async runtime => {
+      const candidate = runtime.candidate();
+      const open = runtime.plan('open');
+      const started = runtime.entry._startDraft();
+      await open.entered.promise;
+      runtime.change(baseline);
+      await runtime.entry.finishUnchangedEdit();
+      open.resolve();
+      await started;
+      assert.deepEqual(runtime.entry.draftCandidate, candidate);
+      assert.deepEqual(runtime.durable(), candidate);
+      assert.equal(runtime.saves.length, 0);
+      assert.equal(runtime.calls.remove, 0);
+      assert.equal(runtime.pageMeta.at(-1).pageDirty, false);
+    });
+  },
+);
+
+test(
+  'refreshing after an external write waits for draft discovery and clears the old draft',
+  { concurrency: false },
+  async () => {
+    await withRuntime(async runtime => {
+      runtime.candidate();
+      const open = runtime.plan('open');
+      const started = runtime.entry._startDraft();
+      await open.entered.promise;
+      runtime.change({ ...baseline, name: 'Local edit' });
+      const fresh = { ...baseline, name: 'External write' };
+      runtime.refetchWith(async () => {
+        runtime.entry.formData = fresh;
+        return { isSuccess: true, data: fresh };
+      });
+      const refreshed = runtime.entry.refreshEditorAfterExternalWrite();
+      await tick();
+      assertNoReset(runtime, { ...baseline, name: 'Local edit' });
+      assert.equal(runtime.calls.remove, 0);
+      open.resolve();
+      await started;
+      assert.equal(await refreshed, true);
+      assert.deepEqual(runtime.resets, [{ values: fresh, options: undefined }]);
+      assert.equal(runtime.calls.remove, 1);
+      assert.equal(runtime.durable(), undefined);
+      assert.equal(runtime.pageMeta.at(-1).pageDirty, false);
+    });
   },
 );
 
