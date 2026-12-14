@@ -23,6 +23,19 @@ export type ApiSchemaHomeBaseDtoSiteCatalogSelectResItem =
   components['schemas']['home-base.dto.siteCatalogSelectResItem'];
 export type ApiSchemaHomeBaseDtoSiteCatalogSelectResItemPartial =
   Partial<ApiSchemaHomeBaseDtoSiteCatalogSelectResItem>;
+export type ApiSchemaHomeLegalDtoLegalStatus = components['schemas']['home-legal.dto.legalStatus'];
+export type ApiSchemaHomeLegalDtoLegalStatusPartial = Partial<ApiSchemaHomeLegalDtoLegalStatus>;
+export type ApiSchemaHomeLegalDtoLegalPublication_2d063d28bc7243bed02ebd8bddf1212a93c6305b =
+  components['schemas']['home-legal.dto.legalPublication_2d063d28bc7243bed02ebd8bddf1212a93c6305b'];
+export type ApiSchemaHomeLegalDtoLegalPublication_2d063d28bc7243bed02ebd8bddf1212a93c6305bPartial =
+  Partial<ApiSchemaHomeLegalDtoLegalPublication_2d063d28bc7243bed02ebd8bddf1212a93c6305b>;
+export type ApiSchemaHomeLegalDtoLegalDocumentResult =
+  components['schemas']['home-legal.dto.legalDocumentResult'];
+export type ApiSchemaHomeLegalDtoLegalDocumentResultPartial =
+  Partial<ApiSchemaHomeLegalDtoLegalDocumentResult>;
+export type ApiSchemaHomeLegalDtoLegalDocument =
+  components['schemas']['home-legal.dto.legalDocument'];
+export type ApiSchemaHomeLegalDtoLegalDocumentPartial = Partial<ApiSchemaHomeLegalDtoLegalDocument>;
 export type ApiSchemaAImageDtoImageUploadResponse =
   components['schemas']['a-image.dto.imageUploadResponse'];
 export type ApiSchemaAImageDtoImageUploadResponsePartial =
@@ -129,18 +142,28 @@ export type ApiSchemaHomeUserDtoPassport = components['schemas']['home-user.dto.
 export type ApiSchemaHomeUserDtoPassportPartial = Partial<ApiSchemaHomeUserDtoPassport>;
 export type ApiSchemaAJwtDtoJwtToken = components['schemas']['a-jwt.dto.jwtToken'];
 export type ApiSchemaAJwtDtoJwtTokenPartial = Partial<ApiSchemaAJwtDtoJwtToken>;
+export type ApiSchemaHomeLegalDtoLegalAcceptanceReceipt_2d063d28bc7243bed02ebd8bddf1212a93c6305b =
+  components['schemas']['home-legal.dto.legalAcceptanceReceipt_2d063d28bc7243bed02ebd8bddf1212a93c6305b'];
+export type ApiSchemaHomeLegalDtoLegalAcceptanceReceipt_2d063d28bc7243bed02ebd8bddf1212a93c6305bPartial =
+  Partial<ApiSchemaHomeLegalDtoLegalAcceptanceReceipt_2d063d28bc7243bed02ebd8bddf1212a93c6305b>;
 export type ApiSchemaHomeUserDtoRegister = components['schemas']['home-user.dto.register'];
 export type ApiSchemaHomeUserDtoRegisterPartial = Partial<ApiSchemaHomeUserDtoRegister>;
 export type ApiSchemaACaptchaDtoCaptchaVerify_42dbf1a77dd2259bc46e709048a4a5eaa5f766ef_626802c24df1498cec99aab0854fedf90c9b6dd3_bb4fbbbf2ac4822c1e541f79b527745b9c7aa662_0aab216abd3467dd07f61c69172266c2441af477_885000189fd007fcdf19470e3413af66a203abe0 =
   components['schemas']['a-captcha.dto.captchaVerify_42dbf1a77dd2259bc46e709048a4a5eaa5f766ef_626802c24df1498cec99aab0854fedf90c9b6dd3_bb4fbbbf2ac4822c1e541f79b527745b9c7aa662_0aab216abd3467dd07f61c69172266c2441af477_885000189fd007fcdf19470e3413af66a203abe0'];
 export type ApiSchemaACaptchaDtoCaptchaVerify_42dbf1a77dd2259bc46e709048a4a5eaa5f766ef_626802c24df1498cec99aab0854fedf90c9b6dd3_bb4fbbbf2ac4822c1e541f79b527745b9c7aa662_0aab216abd3467dd07f61c69172266c2441af477_885000189fd007fcdf19470e3413af66a203abe0Partial =
   Partial<ApiSchemaACaptchaDtoCaptchaVerify_42dbf1a77dd2259bc46e709048a4a5eaa5f766ef_626802c24df1498cec99aab0854fedf90c9b6dd3_bb4fbbbf2ac4822c1e541f79b527745b9c7aa662_0aab216abd3467dd07f61c69172266c2441af477_885000189fd007fcdf19470e3413af66a203abe0>;
+export type ApiSchemaHomeUserDtoPendingSignin =
+  components['schemas']['home-user.dto.pendingSignin'];
+export type ApiSchemaHomeUserDtoPendingSigninPartial = Partial<ApiSchemaHomeUserDtoPendingSignin>;
 export type ApiSchemaHomeUserDtoLogin = components['schemas']['home-user.dto.login'];
 export type ApiSchemaHomeUserDtoLoginPartial = Partial<ApiSchemaHomeUserDtoLogin>;
 export type ApiSchemaACaptchaDtoCaptchaVerify_42dbf1a77dd2259bc46e709048a4a5eaa5f766ef_f73253d699f0fd90b98fded80a123a0a180dbca2_521117d88e78d91bd8791d711d8297e186ca1540_626802c24df1498cec99aab0854fedf90c9b6dd3_c961397f84976b27de33206aaa32153d70a77381 =
   components['schemas']['a-captcha.dto.captchaVerify_42dbf1a77dd2259bc46e709048a4a5eaa5f766ef_f73253d699f0fd90b98fded80a123a0a180dbca2_521117d88e78d91bd8791d711d8297e186ca1540_626802c24df1498cec99aab0854fedf90c9b6dd3_c961397f84976b27de33206aaa32153d70a77381'];
 export type ApiSchemaACaptchaDtoCaptchaVerify_42dbf1a77dd2259bc46e709048a4a5eaa5f766ef_f73253d699f0fd90b98fded80a123a0a180dbca2_521117d88e78d91bd8791d711d8297e186ca1540_626802c24df1498cec99aab0854fedf90c9b6dd3_c961397f84976b27de33206aaa32153d70a77381Partial =
   Partial<ApiSchemaACaptchaDtoCaptchaVerify_42dbf1a77dd2259bc46e709048a4a5eaa5f766ef_f73253d699f0fd90b98fded80a123a0a180dbca2_521117d88e78d91bd8791d711d8297e186ca1540_626802c24df1498cec99aab0854fedf90c9b6dd3_c961397f84976b27de33206aaa32153d70a77381>;
+export type ApiSchemaHomeUserDtoContinueSignin =
+  components['schemas']['home-user.dto.continueSignin'];
+export type ApiSchemaHomeUserDtoContinueSigninPartial = Partial<ApiSchemaHomeUserDtoContinueSignin>;
 export type ApiSchemaTrainingRecordDtoRecordCreate =
   components['schemas']['training-record.dto.recordCreate'];
 export type ApiSchemaTrainingRecordDtoRecordCreatePartial =
@@ -169,6 +192,10 @@ export type ApiSchemaTrainingRecordSelectQueryPredicate =
   components['schemas']['TrainingRecordSelectQueryPredicate'];
 export type ApiSchemaTrainingRecordSelectQueryPredicatePartial =
   Partial<ApiSchemaTrainingRecordSelectQueryPredicate>;
+export type ApiSchemaTrainingRecordDtoHighestScoresBySubjectResItem =
+  components['schemas']['training-record.dto.highestScoresBySubjectResItem'];
+export type ApiSchemaTrainingRecordDtoHighestScoresBySubjectResItemPartial =
+  Partial<ApiSchemaTrainingRecordDtoHighestScoresBySubjectResItem>;
 export type ApiSchemaTrainingRecordDtoRecordView_2d063d28bc7243bed02ebd8bddf1212a93c6305b_79ca06e0fa89c8f250537d4a0b8a8cc1e39df05a =
   components['schemas']['training-record.dto.recordView_2d063d28bc7243bed02ebd8bddf1212a93c6305b_79ca06e0fa89c8f250537d4a0b8a8cc1e39df05a'];
 export type ApiSchemaTrainingRecordDtoRecordView_2d063d28bc7243bed02ebd8bddf1212a93c6305b_79ca06e0fa89c8f250537d4a0b8a8cc1e39df05aPartial =
@@ -201,10 +228,10 @@ export type ApiSchemaAImageDtoImageView_a83c3e638bca4b30ec8675860cdc52d66f6a16d1
   components['schemas']['a-image.dto.imageView_a83c3e638bca4b30ec8675860cdc52d66f6a16d1_2d063d28bc7243bed02ebd8bddf1212a93c6305b_efb37794d7c03c65122279f90d79919f009c34e5_1816ff740d81c738ec055c7038bbd93beb9405a7_537cd6552a384183a9457fb6a920bbae337277f6'];
 export type ApiSchemaAImageDtoImageView_a83c3e638bca4b30ec8675860cdc52d66f6a16d1_2d063d28bc7243bed02ebd8bddf1212a93c6305b_efb37794d7c03c65122279f90d79919f009c34e5_1816ff740d81c738ec055c7038bbd93beb9405a7_537cd6552a384183a9457fb6a920bbae337277f6Partial =
   Partial<ApiSchemaAImageDtoImageView_a83c3e638bca4b30ec8675860cdc52d66f6a16d1_2d063d28bc7243bed02ebd8bddf1212a93c6305b_efb37794d7c03c65122279f90d79919f009c34e5_1816ff740d81c738ec055c7038bbd93beb9405a7_537cd6552a384183a9457fb6a920bbae337277f6>;
-export type ApiSchemaTrainingStudentSelectQueryPredicate_9dfd13b5bc363c88d94914da0f07cea9327a177e =
-  components['schemas']['TrainingStudentSelectQueryPredicate_9dfd13b5bc363c88d94914da0f07cea9327a177e'];
-export type ApiSchemaTrainingStudentSelectQueryPredicate_9dfd13b5bc363c88d94914da0f07cea9327a177ePartial =
-  Partial<ApiSchemaTrainingStudentSelectQueryPredicate_9dfd13b5bc363c88d94914da0f07cea9327a177e>;
+export type ApiSchemaTrainingStudentSelectQueryPredicate_7d2c9ea34af8c25bc11ac8e4bb21c96554fa1a09 =
+  components['schemas']['TrainingStudentSelectQueryPredicate_7d2c9ea34af8c25bc11ac8e4bb21c96554fa1a09'];
+export type ApiSchemaTrainingStudentSelectQueryPredicate_7d2c9ea34af8c25bc11ac8e4bb21c96554fa1a09Partial =
+  Partial<ApiSchemaTrainingStudentSelectQueryPredicate_7d2c9ea34af8c25bc11ac8e4bb21c96554fa1a09>;
 export type ApiSchemaTrainingStudentSelecttrainingRecordsPredicate =
   components['schemas']['TrainingStudentSelecttrainingRecordsPredicate'];
 export type ApiSchemaTrainingStudentSelecttrainingRecordsPredicatePartial =
@@ -300,6 +327,49 @@ export type ApiSchemaPayMockDtoMockRefundComplete =
   components['schemas']['pay-mock.dto.mockRefundComplete'];
 export type ApiSchemaPayMockDtoMockRefundCompletePartial =
   Partial<ApiSchemaPayMockDtoMockRefundComplete>;
+export type ApiSchemaCabloyAiDtoChatConversation =
+  components['schemas']['cabloy-ai.dto.chatConversation'];
+export type ApiSchemaCabloyAiDtoChatConversationPartial =
+  Partial<ApiSchemaCabloyAiDtoChatConversation>;
+export type ApiSchemaCabloyAiDtoChatCreate = components['schemas']['cabloy-ai.dto.chatCreate'];
+export type ApiSchemaCabloyAiDtoChatCreatePartial = Partial<ApiSchemaCabloyAiDtoChatCreate>;
+export type ApiSchemaCabloyAiDtoChatList = components['schemas']['cabloy-ai.dto.chatList'];
+export type ApiSchemaCabloyAiDtoChatListPartial = Partial<ApiSchemaCabloyAiDtoChatList>;
+export type ApiSchemaCabloyAiDtoChatHistory = components['schemas']['cabloy-ai.dto.chatHistory'];
+export type ApiSchemaCabloyAiDtoChatHistoryPartial = Partial<ApiSchemaCabloyAiDtoChatHistory>;
+export type ApiSchemaCabloyAiDtoChatConversation_626802c24df1498cec99aab0854fedf90c9b6dd3 =
+  components['schemas']['cabloy-ai.dto.chatConversation_626802c24df1498cec99aab0854fedf90c9b6dd3'];
+export type ApiSchemaCabloyAiDtoChatConversation_626802c24df1498cec99aab0854fedf90c9b6dd3Partial =
+  Partial<ApiSchemaCabloyAiDtoChatConversation_626802c24df1498cec99aab0854fedf90c9b6dd3>;
+export type ApiSchemaCabloyAiDtoChatMessage = components['schemas']['cabloy-ai.dto.chatMessage'];
+export type ApiSchemaCabloyAiDtoChatMessagePartial = Partial<ApiSchemaCabloyAiDtoChatMessage>;
+export type ApiSchemaCabloyAiDtoChatProposal_626802c24df1498cec99aab0854fedf90c9b6dd3 =
+  components['schemas']['cabloy-ai.dto.chatProposal_626802c24df1498cec99aab0854fedf90c9b6dd3'];
+export type ApiSchemaCabloyAiDtoChatProposal_626802c24df1498cec99aab0854fedf90c9b6dd3Partial =
+  Partial<ApiSchemaCabloyAiDtoChatProposal_626802c24df1498cec99aab0854fedf90c9b6dd3>;
+export type ApiSchemaCabloyAiDtoChatHistoryRequest =
+  components['schemas']['cabloy-ai.dto.chatHistoryRequest'];
+export type ApiSchemaCabloyAiDtoChatHistoryRequestPartial =
+  Partial<ApiSchemaCabloyAiDtoChatHistoryRequest>;
+export type ApiSchemaCabloyAiDtoChatRun = components['schemas']['cabloy-ai.dto.chatRun'];
+export type ApiSchemaCabloyAiDtoChatRunPartial = Partial<ApiSchemaCabloyAiDtoChatRun>;
+export type ApiSchemaCabloyAiDtoChatStatusRequest =
+  components['schemas']['cabloy-ai.dto.chatStatusRequest'];
+export type ApiSchemaCabloyAiDtoChatStatusRequestPartial =
+  Partial<ApiSchemaCabloyAiDtoChatStatusRequest>;
+export type ApiSchemaCabloyAiDtoChatDecision = components['schemas']['cabloy-ai.dto.chatDecision'];
+export type ApiSchemaCabloyAiDtoChatDecisionPartial = Partial<ApiSchemaCabloyAiDtoChatDecision>;
+export type ApiSchemaCabloyAiDtoChatProposal = components['schemas']['cabloy-ai.dto.chatProposal'];
+export type ApiSchemaCabloyAiDtoChatProposalPartial = Partial<ApiSchemaCabloyAiDtoChatProposal>;
+export type ApiSchemaCabloyAiDtoChatSealImage =
+  components['schemas']['cabloy-ai.dto.chatSealImage'];
+export type ApiSchemaCabloyAiDtoChatSealImagePartial = Partial<ApiSchemaCabloyAiDtoChatSealImage>;
+export type ApiSchemaCabloyAiDtoChatRename = components['schemas']['cabloy-ai.dto.chatRename'];
+export type ApiSchemaCabloyAiDtoChatRenamePartial = Partial<ApiSchemaCabloyAiDtoChatRename>;
+export type ApiSchemaCabloyAiDtoChatPin = components['schemas']['cabloy-ai.dto.chatPin'];
+export type ApiSchemaCabloyAiDtoChatPinPartial = Partial<ApiSchemaCabloyAiDtoChatPin>;
+export type ApiSchemaCabloyAiDtoChatSend = components['schemas']['cabloy-ai.dto.chatSend'];
+export type ApiSchemaCabloyAiDtoChatSendPartial = Partial<ApiSchemaCabloyAiDtoChatSend>;
 export type ApiSchemaMcpAuthDtoAccessTokenMineRes =
   components['schemas']['mcp-auth.dto.accessTokenMineRes'];
 export type ApiSchemaMcpAuthDtoAccessTokenMineResPartial =

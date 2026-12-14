@@ -23,6 +23,19 @@ export type ApiSchemaHomeBaseDtoSiteCatalogSelectResItem =
   components['schemas']['home-base.dto.siteCatalogSelectResItem'];
 export type ApiSchemaHomeBaseDtoSiteCatalogSelectResItemPartial =
   Partial<ApiSchemaHomeBaseDtoSiteCatalogSelectResItem>;
+export type ApiSchemaHomeLegalDtoLegalStatus = components['schemas']['home-legal.dto.legalStatus'];
+export type ApiSchemaHomeLegalDtoLegalStatusPartial = Partial<ApiSchemaHomeLegalDtoLegalStatus>;
+export type ApiSchemaHomeLegalDtoLegalPublication_2d063d28bc7243bed02ebd8bddf1212a93c6305b =
+  components['schemas']['home-legal.dto.legalPublication_2d063d28bc7243bed02ebd8bddf1212a93c6305b'];
+export type ApiSchemaHomeLegalDtoLegalPublication_2d063d28bc7243bed02ebd8bddf1212a93c6305bPartial =
+  Partial<ApiSchemaHomeLegalDtoLegalPublication_2d063d28bc7243bed02ebd8bddf1212a93c6305b>;
+export type ApiSchemaHomeLegalDtoLegalDocumentResult =
+  components['schemas']['home-legal.dto.legalDocumentResult'];
+export type ApiSchemaHomeLegalDtoLegalDocumentResultPartial =
+  Partial<ApiSchemaHomeLegalDtoLegalDocumentResult>;
+export type ApiSchemaHomeLegalDtoLegalDocument =
+  components['schemas']['home-legal.dto.legalDocument'];
+export type ApiSchemaHomeLegalDtoLegalDocumentPartial = Partial<ApiSchemaHomeLegalDtoLegalDocument>;
 export type ApiSchemaAImageDtoImageUploadResponse =
   components['schemas']['a-image.dto.imageUploadResponse'];
 export type ApiSchemaAImageDtoImageUploadResponsePartial =
@@ -129,18 +142,28 @@ export type ApiSchemaHomeUserDtoPassport = components['schemas']['home-user.dto.
 export type ApiSchemaHomeUserDtoPassportPartial = Partial<ApiSchemaHomeUserDtoPassport>;
 export type ApiSchemaAJwtDtoJwtToken = components['schemas']['a-jwt.dto.jwtToken'];
 export type ApiSchemaAJwtDtoJwtTokenPartial = Partial<ApiSchemaAJwtDtoJwtToken>;
+export type ApiSchemaHomeLegalDtoLegalAcceptanceReceipt_2d063d28bc7243bed02ebd8bddf1212a93c6305b =
+  components['schemas']['home-legal.dto.legalAcceptanceReceipt_2d063d28bc7243bed02ebd8bddf1212a93c6305b'];
+export type ApiSchemaHomeLegalDtoLegalAcceptanceReceipt_2d063d28bc7243bed02ebd8bddf1212a93c6305bPartial =
+  Partial<ApiSchemaHomeLegalDtoLegalAcceptanceReceipt_2d063d28bc7243bed02ebd8bddf1212a93c6305b>;
 export type ApiSchemaHomeUserDtoRegister = components['schemas']['home-user.dto.register'];
 export type ApiSchemaHomeUserDtoRegisterPartial = Partial<ApiSchemaHomeUserDtoRegister>;
 export type ApiSchemaACaptchaDtoCaptchaVerify_42dbf1a77dd2259bc46e709048a4a5eaa5f766ef_626802c24df1498cec99aab0854fedf90c9b6dd3_bb4fbbbf2ac4822c1e541f79b527745b9c7aa662_0aab216abd3467dd07f61c69172266c2441af477_885000189fd007fcdf19470e3413af66a203abe0 =
   components['schemas']['a-captcha.dto.captchaVerify_42dbf1a77dd2259bc46e709048a4a5eaa5f766ef_626802c24df1498cec99aab0854fedf90c9b6dd3_bb4fbbbf2ac4822c1e541f79b527745b9c7aa662_0aab216abd3467dd07f61c69172266c2441af477_885000189fd007fcdf19470e3413af66a203abe0'];
 export type ApiSchemaACaptchaDtoCaptchaVerify_42dbf1a77dd2259bc46e709048a4a5eaa5f766ef_626802c24df1498cec99aab0854fedf90c9b6dd3_bb4fbbbf2ac4822c1e541f79b527745b9c7aa662_0aab216abd3467dd07f61c69172266c2441af477_885000189fd007fcdf19470e3413af66a203abe0Partial =
   Partial<ApiSchemaACaptchaDtoCaptchaVerify_42dbf1a77dd2259bc46e709048a4a5eaa5f766ef_626802c24df1498cec99aab0854fedf90c9b6dd3_bb4fbbbf2ac4822c1e541f79b527745b9c7aa662_0aab216abd3467dd07f61c69172266c2441af477_885000189fd007fcdf19470e3413af66a203abe0>;
+export type ApiSchemaHomeUserDtoPendingSignin =
+  components['schemas']['home-user.dto.pendingSignin'];
+export type ApiSchemaHomeUserDtoPendingSigninPartial = Partial<ApiSchemaHomeUserDtoPendingSignin>;
 export type ApiSchemaHomeUserDtoLogin = components['schemas']['home-user.dto.login'];
 export type ApiSchemaHomeUserDtoLoginPartial = Partial<ApiSchemaHomeUserDtoLogin>;
 export type ApiSchemaACaptchaDtoCaptchaVerify_42dbf1a77dd2259bc46e709048a4a5eaa5f766ef_f73253d699f0fd90b98fded80a123a0a180dbca2_521117d88e78d91bd8791d711d8297e186ca1540_626802c24df1498cec99aab0854fedf90c9b6dd3_c961397f84976b27de33206aaa32153d70a77381 =
   components['schemas']['a-captcha.dto.captchaVerify_42dbf1a77dd2259bc46e709048a4a5eaa5f766ef_f73253d699f0fd90b98fded80a123a0a180dbca2_521117d88e78d91bd8791d711d8297e186ca1540_626802c24df1498cec99aab0854fedf90c9b6dd3_c961397f84976b27de33206aaa32153d70a77381'];
 export type ApiSchemaACaptchaDtoCaptchaVerify_42dbf1a77dd2259bc46e709048a4a5eaa5f766ef_f73253d699f0fd90b98fded80a123a0a180dbca2_521117d88e78d91bd8791d711d8297e186ca1540_626802c24df1498cec99aab0854fedf90c9b6dd3_c961397f84976b27de33206aaa32153d70a77381Partial =
   Partial<ApiSchemaACaptchaDtoCaptchaVerify_42dbf1a77dd2259bc46e709048a4a5eaa5f766ef_f73253d699f0fd90b98fded80a123a0a180dbca2_521117d88e78d91bd8791d711d8297e186ca1540_626802c24df1498cec99aab0854fedf90c9b6dd3_c961397f84976b27de33206aaa32153d70a77381>;
+export type ApiSchemaHomeUserDtoContinueSignin =
+  components['schemas']['home-user.dto.continueSignin'];
+export type ApiSchemaHomeUserDtoContinueSigninPartial = Partial<ApiSchemaHomeUserDtoContinueSignin>;
 export type ApiSchemaTrainingRecordDtoRecordCreate =
   components['schemas']['training-record.dto.recordCreate'];
 export type ApiSchemaTrainingRecordDtoRecordCreatePartial =

@@ -1,4 +1,20 @@
 export interface paths {
+  '/api/auth/mock/authorize': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['AuthMock_authorize'];
+    put?: never;
+    post: operations['AuthMock_authorizePost'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/captcha/create': {
     parameters: {
       query?: never;
@@ -1416,26 +1432,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/api/cabloy/mcp/accessTokenTest/read': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Read MCP test values
-     * @description Returns fixed array values for managed MCP browser tests.
-     */
-    get: operations['CabloyMcpAccessTokenTest_read'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1453,63 +1449,59 @@ export interface components {
       retryAt?: number;
     };
     'a-menu.dto.menus': {
-      menus?: components['schemas']['a-menu.dto.menuItem'][] | undefined;
-      groups?: components['schemas']['a-menu.dto.menuGroup'][] | undefined;
+      menus?: components['schemas']['a-menu.dto.menuItem'][] | null;
+      groups?: components['schemas']['a-menu.dto.menuGroup'][] | null;
     };
     'a-menu.dto.menuItem': {
       name: string;
-      title?: string | undefined;
-      description?: string | undefined;
-      icon?: string | undefined;
-      order?: number | undefined;
-      group?: string | string[] | undefined;
-      separator?: boolean | undefined;
-      link?: string | undefined;
-      external?: boolean | undefined;
-      target?: string | undefined;
+      title?: string | null;
+      description?: string | null;
+      icon?: string | null;
+      order?: number | null;
+      group?: string | string[] | null;
+      separator?: boolean | null;
+      link?: string | null;
+      external?: boolean | null;
+      target?: string | null;
       meta?: components['schemas']['a-menu.dto.menuItemMeta_2d063d28bc7243bed02ebd8bddf1212a93c6305b'];
     };
-    'a-menu.dto.menuItemMeta_2d063d28bc7243bed02ebd8bddf1212a93c6305b':
-      | {
-          params?: unknown;
-          query?: unknown;
-        }
-      | undefined;
+    'a-menu.dto.menuItemMeta_2d063d28bc7243bed02ebd8bddf1212a93c6305b': {
+      params?: unknown;
+      query?: unknown;
+    } | null;
     'a-menu.dto.menuGroup': {
       name: string;
-      title?: string | undefined;
-      description?: string | undefined;
-      icon?: string | undefined;
-      order?: number | undefined;
-      group?: string | string[] | undefined;
-      collapsed?: boolean | undefined;
+      title?: string | null;
+      description?: string | null;
+      icon?: string | null;
+      order?: number | null;
+      group?: string | string[] | null;
+      collapsed?: boolean | null;
     };
     'a-permission.dto.permissions': {
-      roleIds?: (number | string)[] | undefined;
-      roleNames?: string[] | undefined;
-      actions?:
-        | {
-            [key: string]:
-              | boolean
-              | {
-                  key: string;
-                  allowed: boolean;
-                  matcher:
-                    | {
-                        /** @enum {string} */
-                        mode: 'all';
-                      }
-                    | {
-                        /** @enum {string} */
-                        mode: 'any';
-                        rules: {
-                          field: string;
-                          values: string[];
-                        }[];
-                      };
-                };
-          }
-        | undefined;
+      roleIds?: (number | string)[] | null;
+      roleNames?: string[] | null;
+      actions?: {
+        [key: string]:
+          | boolean
+          | {
+              key: string;
+              allowed: boolean;
+              matcher:
+                | {
+                    /** @enum {string} */
+                    mode: 'all';
+                  }
+                | {
+                    /** @enum {string} */
+                    mode: 'any';
+                    rules: {
+                      field: string;
+                      values: string[];
+                    }[];
+                  };
+            };
+      } | null;
     };
     'home-base.dto.siteCatalogSelectRes': {
       list: components['schemas']['home-base.dto.siteCatalogSelectResItem'][];
@@ -1525,11 +1517,9 @@ export interface components {
     'home-legal.dto.legalStatus': {
       publication?: components['schemas']['home-legal.dto.legalPublication_2d063d28bc7243bed02ebd8bddf1212a93c6305b'];
     };
-    'home-legal.dto.legalPublication_2d063d28bc7243bed02ebd8bddf1212a93c6305b':
-      | {
-          version: string;
-        }
-      | undefined;
+    'home-legal.dto.legalPublication_2d063d28bc7243bed02ebd8bddf1212a93c6305b': {
+      version: string;
+    } | null;
     'home-legal.dto.legalDocumentResult': {
       document: components['schemas']['home-legal.dto.legalDocument'];
     };
@@ -1539,14 +1529,14 @@ export interface components {
     };
     'a-image.dto.imageUploadResponse': {
       id: number | string;
-      filename?: string | undefined;
-      contentType?: string | undefined;
-      size?: number | undefined;
-      width?: number | undefined;
-      height?: number | undefined;
-      public?: boolean | undefined;
-      url?: string | undefined;
-      signed?: boolean | undefined;
+      filename?: string | null;
+      contentType?: string | null;
+      size?: number | null;
+      width?: number | null;
+      height?: number | null;
+      public?: boolean | null;
+      url?: string | null;
+      signed?: boolean | null;
     };
     'a-image.dto.imageUploadBase64Request': {
       imageScene: string;
@@ -1557,63 +1547,59 @@ export interface components {
     };
     'a-image.dto.imageUploadPolicyResponse': {
       imageScene: string;
-      maxSize?: number | undefined;
-      mimeTypes?: string[] | undefined;
-      extensions?: string[] | undefined;
-      multiple?: boolean | undefined;
-      public?: boolean | undefined;
-      directUpload?: boolean | undefined;
+      maxSize?: number | null;
+      mimeTypes?: string[] | null;
+      extensions?: string[] | null;
+      multiple?: boolean | null;
+      public?: boolean | null;
+      directUpload?: boolean | null;
       processing?: components['schemas']['a-image.dto.imageProcessingOptions_2d063d28bc7243bed02ebd8bddf1212a93c6305b'];
     };
-    'a-image.dto.imageProcessingOptions_2d063d28bc7243bed02ebd8bddf1212a93c6305b':
-      | {
-          enableCrop?: boolean | undefined;
-          cropAspectRatio?: number | undefined;
-          /** @enum {string|null} */
-          cropShape?: 'rect' | 'round' | null | undefined;
-          resize?: components['schemas']['a-image.dto.imageResizeOptions_2d063d28bc7243bed02ebd8bddf1212a93c6305b'];
-        }
-      | undefined;
-    'a-image.dto.imageResizeOptions_2d063d28bc7243bed02ebd8bddf1212a93c6305b':
-      | {
-          width?: number | undefined;
-          height?: number | undefined;
-          /** @enum {string|null} */
-          fit?: 'scale-down' | 'contain' | 'cover' | 'crop' | 'pad' | null | undefined;
-          background?: string | undefined;
-          /** @enum {string|null} */
-          format?: 'auto' | 'avif' | 'webp' | 'jpeg' | 'png' | null | undefined;
-          quality?: number | undefined;
-        }
-      | undefined;
+    'a-image.dto.imageProcessingOptions_2d063d28bc7243bed02ebd8bddf1212a93c6305b': {
+      enableCrop?: boolean | null;
+      cropAspectRatio?: number | null;
+      /** @enum {string|null} */
+      cropShape?: 'rect' | 'round' | null;
+      resize?: components['schemas']['a-image.dto.imageResizeOptions_2d063d28bc7243bed02ebd8bddf1212a93c6305b'];
+    } | null;
+    'a-image.dto.imageResizeOptions_2d063d28bc7243bed02ebd8bddf1212a93c6305b': {
+      width?: number | null;
+      height?: number | null;
+      /** @enum {string|null} */
+      fit?: 'scale-down' | 'contain' | 'cover' | 'crop' | 'pad' | null;
+      background?: string | null;
+      /** @enum {string|null} */
+      format?: 'auto' | 'avif' | 'webp' | 'jpeg' | 'png' | null;
+      quality?: number | null;
+    } | null;
     'a-image.dto.imageUploadPolicyRequest': {
       imageScene: string;
     };
     'a-image.dto.imageDirectUploadResponse': {
       id: number | string;
       uploadUrl: string;
-      filename?: string | undefined;
-      public?: boolean | undefined;
+      filename?: string | null;
+      public?: boolean | null;
     };
     'a-image.dto.imageDirectUploadRequest': {
       imageScene: string;
-      filename?: string | undefined;
+      filename?: string | null;
       size: number;
       mimeType: string;
-      contentType?: string | undefined;
-      expiry?: string | undefined;
-      customId?: string | undefined;
+      contentType?: string | null;
+      expiry?: string | null;
+      customId?: string | null;
     };
     'a-image.dto.imageDirectUploadFinalizeResponse': {
       id: number | string;
-      filename?: string | undefined;
-      contentType?: string | undefined;
-      size?: number | undefined;
-      width?: number | undefined;
-      height?: number | undefined;
-      public?: boolean | undefined;
-      url?: string | undefined;
-      signed?: boolean | undefined;
+      filename?: string | null;
+      contentType?: string | null;
+      size?: number | null;
+      width?: number | null;
+      height?: number | null;
+      public?: boolean | null;
+      url?: string | null;
+      signed?: boolean | null;
     };
     'a-image.dto.imageDirectUploadFinalizeRequest': {
       imageId: number | string;
@@ -1624,48 +1610,46 @@ export interface components {
       url: string;
       size: number;
       mimeType: string;
-      filename?: string | undefined;
-      contentType?: string | undefined;
+      filename?: string | null;
+      contentType?: string | null;
     };
-    'a-image.dto.imageTransformOptions_2d063d28bc7243bed02ebd8bddf1212a93c6305b':
-      | {
-          width?: number | undefined;
-          height?: number | undefined;
-          /** @enum {string|null} */
-          fit?: 'scale-down' | 'contain' | 'cover' | 'crop' | 'pad' | null | undefined;
-          /** @enum {string|null} */
-          gravity?: 'auto' | 'center' | 'top' | 'bottom' | 'left' | 'right' | null | undefined;
-          background?: string | undefined;
-          quality?: number | undefined;
-          /** @enum {string|null} */
-          format?: 'auto' | 'avif' | 'webp' | 'jpeg' | 'png' | null | undefined;
-          dpr?: number | undefined;
-          rotate?: number | undefined;
-          sharpen?: number | undefined;
-        }
-      | undefined;
+    'a-image.dto.imageTransformOptions_2d063d28bc7243bed02ebd8bddf1212a93c6305b': {
+      width?: number | null;
+      height?: number | null;
+      /** @enum {string|null} */
+      fit?: 'scale-down' | 'contain' | 'cover' | 'crop' | 'pad' | null;
+      /** @enum {string|null} */
+      gravity?: 'auto' | 'center' | 'top' | 'bottom' | 'left' | 'right' | null;
+      background?: string | null;
+      quality?: number | null;
+      /** @enum {string|null} */
+      format?: 'auto' | 'avif' | 'webp' | 'jpeg' | 'png' | null;
+      dpr?: number | null;
+      rotate?: number | null;
+      sharpen?: number | null;
+    } | null;
     'home-user.dto.accountCurrent': {
       name: string;
-      displayName?: string | undefined;
-      avatar?: string | undefined;
+      displayName?: string | null;
+      avatar?: string | null;
       locale?: unknown;
-      tz?: string | undefined;
+      tz?: string | null;
       hasSimpleAuth: boolean;
       canSendSetPasswordLink: boolean;
-      eligibleEmailMasked?: string | undefined;
+      eligibleEmailMasked?: string | null;
     };
     'home-user.dto.accountProfileUpdate': {
       /** @description Display name */
-      displayName?: string | undefined;
+      displayName?: string | null;
       /**
        * Avatar
        * @description Absolute HTTP(S) avatar URL or API delivery URL
        */
-      avatar?: string | undefined;
+      avatar?: string | null;
       /** @description Locale */
-      locale?: string | undefined;
+      locale?: string | null;
       /** @description Time zone */
-      tz?: string | undefined;
+      tz?: string | null;
     };
     'home-user.dto.accountActivation': {
       token: string;
@@ -1713,30 +1697,28 @@ export interface components {
       /** @description Confirm Password */
       passwordConfirm: string;
     };
-    'home-user.dto.passport_2d063d28bc7243bed02ebd8bddf1212a93c6305b':
-      | {
-          instanceId: number | string | undefined;
-          user: components['schemas']['home-user.dto.passportUser'];
-          auth: components['schemas']['a-auth.dto.auth'];
-          roles: components['schemas']['home-user.entity.role'][];
-        }
-      | undefined;
+    'home-user.dto.passport_2d063d28bc7243bed02ebd8bddf1212a93c6305b': {
+      instanceId: number | string | null;
+      user: components['schemas']['home-user.dto.passportUser'];
+      auth: components['schemas']['a-auth.dto.auth'];
+      roles: components['schemas']['home-user.entity.role'][];
+    } | null;
     'home-user.dto.passportUser': {
       id: number | string;
       name: string;
-      displayName?: string | undefined;
-      avatar?: string | undefined;
-      email?: string | undefined;
-      mobile?: string | undefined;
-      activated?: boolean | undefined;
+      displayName?: string | null;
+      avatar?: string | null;
+      email?: string | null;
+      mobile?: string | null;
+      activated?: boolean | null;
       /**
        * @default active
        * @enum {string}
        */
       accountStatus?: 'active' | 'disabled';
       locale?: unknown;
-      tz?: string | undefined;
-      anonymous?: boolean | undefined;
+      tz?: string | null;
+      anonymous?: boolean | null;
     };
     'a-auth.dto.auth': {
       /** @description ID */
@@ -1777,11 +1759,9 @@ export interface components {
       /** @description Role Title */
       title: string;
       /** @description Role Locales */
-      titleLocales?:
-        | {
-            [key: string]: string;
-          }
-        | undefined;
+      titleLocales?: {
+        [key: string]: string;
+      } | null;
       siteIds: string[];
       /**
        * @description MCP Access
@@ -1802,7 +1782,7 @@ export interface components {
       legalAcceptance?: components['schemas']['home-legal.dto.legalAcceptanceReceipt_2d063d28bc7243bed02ebd8bddf1212a93c6305b'];
     };
     'home-user.dto.passport': {
-      instanceId: number | string | undefined;
+      instanceId: number | string | null;
       user: components['schemas']['home-user.dto.passportUser'];
       auth: components['schemas']['a-auth.dto.auth'];
       roles: components['schemas']['home-user.entity.role'][];
@@ -1812,12 +1792,10 @@ export interface components {
       refreshToken: string;
       expiresIn: number;
     };
-    'home-legal.dto.legalAcceptanceReceipt_2d063d28bc7243bed02ebd8bddf1212a93c6305b':
-      | {
-          legalId: string;
-          legalVersion: string;
-        }
-      | undefined;
+    'home-legal.dto.legalAcceptanceReceipt_2d063d28bc7243bed02ebd8bddf1212a93c6305b': {
+      legalId: string;
+      legalVersion: string;
+    } | null;
     'home-user.dto.register': {
       /** @description User Name */
       username: string;
@@ -1831,11 +1809,11 @@ export interface components {
       password: string;
       /** @description Confirm Password */
       passwordConfirm: string;
-      captcha: components['schemas']['a-captcha.dto.captchaVerify_42dbf1a77dd2259bc46e709048a4a5eaa5f766ef_626802c24df1498cec99aab0854fedf90c9b6dd3_bb4fbbbf2ac4822c1e541f79b527745b9c7aa662_fe1c0b7987268ac2639aeede8219432bd033f0fb_aa5d44c46aa3ed4b211bc81e0817510ff304c162'];
-      legalVersion?: string | undefined;
+      captcha: components['schemas']['a-captcha.dto.captchaVerify_42dbf1a77dd2259bc46e709048a4a5eaa5f766ef_626802c24df1498cec99aab0854fedf90c9b6dd3_bb4fbbbf2ac4822c1e541f79b527745b9c7aa662_0aab216abd3467dd07f61c69172266c2441af477_885000189fd007fcdf19470e3413af66a203abe0'];
+      legalVersion?: string | null;
     };
     /** @description Captcha */
-    'a-captcha.dto.captchaVerify_42dbf1a77dd2259bc46e709048a4a5eaa5f766ef_626802c24df1498cec99aab0854fedf90c9b6dd3_bb4fbbbf2ac4822c1e541f79b527745b9c7aa662_fe1c0b7987268ac2639aeede8219432bd033f0fb_aa5d44c46aa3ed4b211bc81e0817510ff304c162': {
+    'a-captcha.dto.captchaVerify_42dbf1a77dd2259bc46e709048a4a5eaa5f766ef_626802c24df1498cec99aab0854fedf90c9b6dd3_bb4fbbbf2ac4822c1e541f79b527745b9c7aa662_0aab216abd3467dd07f61c69172266c2441af477_885000189fd007fcdf19470e3413af66a203abe0': {
       id: string;
       token: string;
     };
@@ -1847,8 +1825,8 @@ export interface components {
       username: string;
       password: string;
       captcha: components['schemas']['a-captcha.dto.captchaVerify_42dbf1a77dd2259bc46e709048a4a5eaa5f766ef_f73253d699f0fd90b98fded80a123a0a180dbca2_521117d88e78d91bd8791d711d8297e186ca1540_626802c24df1498cec99aab0854fedf90c9b6dd3_c961397f84976b27de33206aaa32153d70a77381'];
-      legalVersion?: string | undefined;
-      browserProof?: string | undefined;
+      legalVersion?: string | null;
+      browserProof?: string | null;
     };
     'a-captcha.dto.captchaVerify_42dbf1a77dd2259bc46e709048a4a5eaa5f766ef_f73253d699f0fd90b98fded80a123a0a180dbca2_521117d88e78d91bd8791d711d8297e186ca1540_626802c24df1498cec99aab0854fedf90c9b6dd3_c961397f84976b27de33206aaa32153d70a77381': {
       id: string;
@@ -1866,22 +1844,22 @@ export interface components {
       /** @description Student */
       studentId: number | string;
       /** @description Subject Count */
-      subjectCount?: number | undefined;
+      subjectCount?: number | null;
       /** @description Total Score */
-      totalScore?: number | undefined;
+      totalScore?: number | null;
       /** @description Average Score */
-      averageScore?: number | undefined;
+      averageScore?: number | null;
       /**
        * Format: date-time
        * @description Training Time
        */
       trainingTime?: Date;
       /** @description Scene Photos */
-      sceneImageIds?: (number | string)[] | undefined;
+      sceneImageIds?: (number | string)[] | null;
       /** @description Dossier Files */
-      dossierFileIds?: (number | string)[] | undefined;
+      dossierFileIds?: (number | string)[] | null;
       /** @description Description */
-      description?: string | undefined;
+      description?: string | null;
       /** @description Student Training Record Details */
       trainingRecordSubjects?:
         | {
@@ -1890,12 +1868,12 @@ export interface components {
             /** @description Subject Score */
             score: number;
             /** @description Description */
-            description?: string | undefined;
+            description?: string | null;
           }[]
-        | undefined;
+        | null;
       _trainingRecordSubjects?:
         | components['schemas']['training-record.dto.detailRecordSubjectResItem'][]
-        | undefined;
+        | null;
     };
     'training-record.dto.detailRecordSubjectResItem': {
       /**
@@ -1910,9 +1888,9 @@ export interface components {
       /** @description Subject Score */
       score: number;
       /** @description Description */
-      description?: string | undefined;
+      description?: string | null;
       /** @description # */
-      _lineNumber?: number | undefined;
+      _lineNumber?: number | null;
       /** @description Operations */
       _operationsRow?: unknown;
     };
@@ -1946,57 +1924,57 @@ export interface components {
       iid?: number;
       /** @description ID */
       id: number | string;
-      departmentId: number | string | undefined;
+      departmentId: number | string | null;
       userIdOwner: number | string;
       /** @description Training Record Name */
       name: string;
       /** @description Student */
       studentId: number | string;
       /** @description Subject Count */
-      subjectCount?: number | undefined;
+      subjectCount?: number | null;
       /** @description Total Score */
-      totalScore?: number | undefined;
+      totalScore?: number | null;
       /** @description Average Score */
-      averageScore?: number | undefined;
+      averageScore?: number | null;
       /**
        * Format: date-time
        * @description Training Time
        */
       trainingTime?: Date;
       /** @description Scene Photos */
-      sceneImageIds?: (number | string)[] | undefined;
+      sceneImageIds?: (number | string)[] | null;
       /** @description Dossier Files */
-      dossierFileIds?: (number | string)[] | undefined;
+      dossierFileIds?: (number | string)[] | null;
       /** @description Description */
-      description?: string | undefined;
+      description?: string | null;
       student?: {
         /** @description ID */
         id: number | string;
         /** @description Student Name */
         name: string;
       };
-      sceneImages?: components['schemas']['a-image.dto.imageView'][] | undefined;
+      sceneImages?: components['schemas']['a-image.dto.imageView'][] | null;
       /** @description Dossier Files */
-      dossierFiles?: components['schemas']['a-file.dto.fileView'][] | undefined;
+      dossierFiles?: components['schemas']['a-file.dto.fileView'][] | null;
       /** @description Operations */
       _operationsRow?: unknown;
     };
     'a-image.dto.imageView': {
       id: number | string;
       url: string;
-      filename?: string | undefined;
-      width?: number | undefined;
-      height?: number | undefined;
-      public?: boolean | undefined;
+      filename?: string | null;
+      width?: number | null;
+      height?: number | null;
+      public?: boolean | null;
       /** @default true */
       signed?: boolean;
     };
     'a-file.dto.fileView': {
       id: number | string;
-      filename?: string | undefined;
-      contentType?: string | undefined;
-      size?: number | undefined;
-      public?: boolean | undefined;
+      filename?: string | null;
+      contentType?: string | null;
+      size?: number | null;
+      public?: boolean | null;
       /** Format: date-time */
       uploadedAt?: Date;
       downloadUrl: string;
@@ -2104,106 +2082,104 @@ export interface components {
       studentName: string;
     };
     /** @description View Student Training Record */
-    'training-record.dto.recordView_2d063d28bc7243bed02ebd8bddf1212a93c6305b_ec9d0d8932f427dae8e41a1d68e4cd45eb3fff28':
-      | {
-          /**
-           * Format: date-time
-           * @description Created At
-           */
-          createdAt: Date;
-          /**
-           * Format: date-time
-           * @description Updated At
-           */
-          updatedAt: Date;
-          /**
-           * @description Deleted
-           * @default false
-           */
-          deleted?: boolean;
-          /**
-           * @description Instance ID
-           * @default 0
-           */
-          iid?: number;
-          /** @description ID */
-          id: number | string;
-          departmentId: number | string | undefined;
-          userIdOwner: number | string;
-          /** @description Training Record Name */
-          name: string;
-          /** @description Student */
-          studentId: number | string;
-          /** @description Subject Count */
-          subjectCount?: number | undefined;
-          /** @description Total Score */
-          totalScore?: number | undefined;
-          /** @description Average Score */
-          averageScore?: number | undefined;
-          /**
-           * Format: date-time
-           * @description Training Time
-           */
-          trainingTime?: Date;
-          /** @description Scene Photos */
-          sceneImageIds?: (number | string)[] | undefined;
-          /** @description Dossier Files */
-          dossierFileIds?: (number | string)[] | undefined;
-          /** @description Description */
-          description?: string | undefined;
-          student?: {
-            /** @description ID */
-            id: number | string;
-            /** @description Student Name */
-            name: string;
-          };
-          /** @description Student Training Record Details */
-          trainingRecordSubjects: {
-            /**
-             * @description Deleted
-             * @default false
-             */
-            deleted?: boolean;
-            /** @description ID */
-            id: number | string;
-            /** @description Subject Name */
-            name: string;
-            /** @description Subject Score */
-            score: number;
-            /** @description Description */
-            description?: string | undefined;
-          }[];
-          sceneImages?: components['schemas']['a-image.dto.imageView'][] | undefined;
-          /** @description Dossier Files */
-          dossierFiles?: components['schemas']['a-file.dto.fileView'][] | undefined;
-          _trainingRecordSubjects?:
-            | components['schemas']['training-record.dto.detailRecordSubjectResItem'][]
-            | undefined;
-        }
-      | undefined;
-    /** @description Update Student Training Record */
-    'training-record.dto.recordUpdate': {
+    'training-record.dto.recordView_2d063d28bc7243bed02ebd8bddf1212a93c6305b_79ca06e0fa89c8f250537d4a0b8a8cc1e39df05a': {
+      /**
+       * Format: date-time
+       * @description Created At
+       */
+      createdAt: Date;
+      /**
+       * Format: date-time
+       * @description Updated At
+       */
+      updatedAt: Date;
+      /**
+       * @description Deleted
+       * @default false
+       */
+      deleted?: boolean;
+      /**
+       * @description Instance ID
+       * @default 0
+       */
+      iid?: number;
+      /** @description ID */
+      id: number | string;
+      departmentId: number | string | null;
+      userIdOwner: number | string;
       /** @description Training Record Name */
       name: string;
       /** @description Student */
-      studentId?: number | string | undefined;
+      studentId: number | string;
       /** @description Subject Count */
-      subjectCount?: number | undefined;
+      subjectCount?: number | null;
       /** @description Total Score */
-      totalScore?: number | undefined;
+      totalScore?: number | null;
       /** @description Average Score */
-      averageScore?: number | undefined;
+      averageScore?: number | null;
       /**
        * Format: date-time
        * @description Training Time
        */
       trainingTime?: Date;
       /** @description Scene Photos */
-      sceneImageIds?: (number | string)[] | undefined;
+      sceneImageIds?: (number | string)[] | null;
       /** @description Dossier Files */
-      dossierFileIds?: (number | string)[] | undefined;
+      dossierFileIds?: (number | string)[] | null;
       /** @description Description */
-      description?: string | undefined;
+      description?: string | null;
+      student?: {
+        /** @description ID */
+        id: number | string;
+        /** @description Student Name */
+        name: string;
+      };
+      /** @description Student Training Record Details */
+      trainingRecordSubjects: {
+        /**
+         * @description Deleted
+         * @default false
+         */
+        deleted?: boolean;
+        /** @description ID */
+        id: number | string;
+        /** @description Subject Name */
+        name: string;
+        /** @description Subject Score */
+        score: number;
+        /** @description Description */
+        description?: string | null;
+      }[];
+      sceneImages?: components['schemas']['a-image.dto.imageView'][] | null;
+      /** @description Dossier Files */
+      dossierFiles?: components['schemas']['a-file.dto.fileView'][] | null;
+      _trainingRecordSubjects?:
+        | components['schemas']['training-record.dto.detailRecordSubjectResItem'][]
+        | null;
+    } | null;
+    /** @description Update Student Training Record */
+    'training-record.dto.recordUpdate': {
+      /** @description Training Record Name */
+      name: string;
+      /** @description Student */
+      studentId?: number | string | null;
+      /** @description Subject Count */
+      subjectCount?: number | null;
+      /** @description Total Score */
+      totalScore?: number | null;
+      /** @description Average Score */
+      averageScore?: number | null;
+      /**
+       * Format: date-time
+       * @description Training Time
+       */
+      trainingTime?: Date;
+      /** @description Scene Photos */
+      sceneImageIds?: (number | string)[] | null;
+      /** @description Dossier Files */
+      dossierFileIds?: (number | string)[] | null;
+      /** @description Description */
+      description?: string | null;
       /** @description Student Training Record Details */
       trainingRecordSubjects?:
         | {
@@ -2211,20 +2187,20 @@ export interface components {
              * @description Deleted
              * @default false
              */
-            deleted?: boolean | undefined;
+            deleted?: boolean | null;
             /** @description ID */
-            id?: number | string | undefined;
+            id?: number | string | null;
             /** @description Subject Name */
             name: string;
             /** @description Subject Score */
             score: number;
             /** @description Description */
-            description?: string | undefined;
+            description?: string | null;
           }[]
-        | undefined;
+        | null;
       _trainingRecordSubjects?:
         | components['schemas']['training-record.dto.detailRecordSubjectResItem'][]
-        | undefined;
+        | null;
     };
     'training-record.dto.recordBulkDelete': {
       ids: (number | string)[];
@@ -2236,7 +2212,7 @@ export interface components {
       /** @description Mobile */
       mobile: string;
       /** @description Student Image */
-      imageId?: number | string | undefined;
+      imageId?: number | string | null;
       /**
        * Training Stage
        * @description 1=Foundation Track; 2=Progress Track; 3=Advanced Workshop
@@ -2244,7 +2220,7 @@ export interface components {
       level: 1 | 2 | 3;
       content?: {
         /** @description Description */
-        descriptionMarkdown?: string | undefined;
+        descriptionMarkdown?: string | null;
       };
       /** @description Student Training Records */
       trainingRecords?:
@@ -2252,22 +2228,22 @@ export interface components {
             /** @description Training Record Name */
             name: string;
             /** @description Subject Count */
-            subjectCount?: number | undefined;
+            subjectCount?: number | null;
             /** @description Total Score */
-            totalScore?: number | undefined;
+            totalScore?: number | null;
             /** @description Average Score */
-            averageScore?: number | undefined;
+            averageScore?: number | null;
             /**
              * Format: date-time
              * @description Training Time
              */
             trainingTime?: Date;
             /** @description Scene Photos */
-            sceneImageIds?: (number | string)[] | undefined;
+            sceneImageIds?: (number | string)[] | null;
             /** @description Dossier Files */
-            dossierFileIds?: (number | string)[] | undefined;
+            dossierFileIds?: (number | string)[] | null;
             /** @description Description */
-            description?: string | undefined;
+            description?: string | null;
             /** @description Student Training Record Details */
             trainingRecordSubjects?:
               | {
@@ -2276,44 +2252,42 @@ export interface components {
                   /** @description Subject Score */
                   score: number;
                   /** @description Description */
-                  description?: string | undefined;
+                  description?: string | null;
                 }[]
-              | undefined;
+              | null;
             sceneImages?:
               | {
-                  id?: number | string | undefined;
-                  url?: string | undefined;
-                  filename?: string | undefined;
-                  width?: number | undefined;
-                  height?: number | undefined;
-                  public?: boolean | undefined;
+                  id?: number | string | null;
+                  url?: string | null;
+                  filename?: string | null;
+                  width?: number | null;
+                  height?: number | null;
+                  public?: boolean | null;
                   /** @default true */
-                  signed?: boolean | undefined;
+                  signed?: boolean | null;
                 }[]
-              | undefined;
+              | null;
             /** @description Dossier Files */
             dossierFiles?:
               | {
-                  id?: number | string | undefined;
-                  filename?: string | undefined;
-                  contentType?: string | undefined;
-                  size?: number | undefined;
-                  public?: boolean | undefined;
+                  id?: number | string | null;
+                  filename?: string | null;
+                  contentType?: string | null;
+                  size?: number | null;
+                  public?: boolean | null;
                   /** Format: date-time */
                   uploadedAt?: Date;
-                  downloadUrl?: string | undefined;
+                  downloadUrl?: string | null;
                   /** @default true */
-                  signed?: boolean | undefined;
+                  signed?: boolean | null;
                 }[]
-              | undefined;
+              | null;
             _trainingRecordSubjects?:
               | components['schemas']['training-record.dto.detailRecordSubjectResItem'][]
-              | undefined;
+              | null;
           }[]
-        | undefined;
-      _trainingRecords?:
-        | components['schemas']['training-student.dto.detailRecordResItem'][]
-        | undefined;
+        | null;
+      _trainingRecords?: components['schemas']['training-student.dto.detailRecordResItem'][] | null;
     };
     'training-student.dto.detailRecordResItem': {
       /**
@@ -2326,53 +2300,53 @@ export interface components {
       /** @description Training Record Name */
       name: string;
       /** @description Subject Count */
-      subjectCount?: number | undefined;
+      subjectCount?: number | null;
       /** @description Total Score */
-      totalScore?: number | undefined;
+      totalScore?: number | null;
       /** @description Average Score */
-      averageScore?: number | undefined;
+      averageScore?: number | null;
       /**
        * Format: date-time
        * @description Training Time
        */
       trainingTime?: Date;
       /** @description Scene Photos */
-      sceneImageIds?: (number | string)[] | undefined;
+      sceneImageIds?: (number | string)[] | null;
       /** @description Dossier Files */
-      dossierFileIds?: (number | string)[] | undefined;
+      dossierFileIds?: (number | string)[] | null;
       /** @description Description */
-      description?: string | undefined;
+      description?: string | null;
       /** @description Student Training Record Details */
       trainingRecordSubjects?: unknown;
       sceneImages?:
         | {
-            id?: number | string | undefined;
-            url?: string | undefined;
-            filename?: string | undefined;
-            width?: number | undefined;
-            height?: number | undefined;
-            public?: boolean | undefined;
+            id?: number | string | null;
+            url?: string | null;
+            filename?: string | null;
+            width?: number | null;
+            height?: number | null;
+            public?: boolean | null;
             /** @default true */
-            signed?: boolean | undefined;
+            signed?: boolean | null;
           }[]
-        | undefined;
+        | null;
       /** @description Dossier Files */
       dossierFiles?:
         | {
-            id?: number | string | undefined;
-            filename?: string | undefined;
-            contentType?: string | undefined;
-            size?: number | undefined;
-            public?: boolean | undefined;
+            id?: number | string | null;
+            filename?: string | null;
+            contentType?: string | null;
+            size?: number | null;
+            public?: boolean | null;
             /** Format: date-time */
             uploadedAt?: Date;
-            downloadUrl?: string | undefined;
+            downloadUrl?: string | null;
             /** @default true */
-            signed?: boolean | undefined;
+            signed?: boolean | null;
           }[]
-        | undefined;
+        | null;
       /** @description # */
-      _lineNumber?: number | undefined;
+      _lineNumber?: number | null;
       /** @description Operations */
       _operationsRow?: unknown;
     };
@@ -2411,8 +2385,8 @@ export interface components {
       /** @description Mobile */
       mobile: string;
       /** @description Student Image */
-      imageId?: number | string | undefined;
-      departmentId: number | string | undefined;
+      imageId?: number | string | null;
+      departmentId: number | string | null;
       userIdOwner: number | string;
       /**
        * Training Stage
@@ -2423,20 +2397,18 @@ export interface components {
       /** @description Operations */
       _operationsRow?: unknown;
     };
-    'a-image.dto.imageView_a83c3e638bca4b30ec8675860cdc52d66f6a16d1_2d063d28bc7243bed02ebd8bddf1212a93c6305b_efb37794d7c03c65122279f90d79919f009c34e5_1816ff740d81c738ec055c7038bbd93beb9405a7_537cd6552a384183a9457fb6a920bbae337277f6':
-      | {
-          id: number | string;
-          url: string;
-          filename?: string | undefined;
-          width?: number | undefined;
-          height?: number | undefined;
-          public?: boolean | undefined;
-          /** @default true */
-          signed?: boolean;
-        }
-      | undefined;
+    'a-image.dto.imageView_a83c3e638bca4b30ec8675860cdc52d66f6a16d1_2d063d28bc7243bed02ebd8bddf1212a93c6305b_efb37794d7c03c65122279f90d79919f009c34e5_1816ff740d81c738ec055c7038bbd93beb9405a7_537cd6552a384183a9457fb6a920bbae337277f6': {
+      id: number | string;
+      url: string;
+      filename?: string | null;
+      width?: number | null;
+      height?: number | null;
+      public?: boolean | null;
+      /** @default true */
+      signed?: boolean;
+    } | null;
     /** @description Recursive Boolean predicate: use explicit leaves { field, op, value }, nonempty { and: [...] } / { or: [...] } groups, or { not: predicate }. Field-value maps such as { fieldName: value } are not supported inside where. The isNull and isNotNull operators omit value; in and notIn require nonempty value arrays. Use only fields, operators and value types admitted by this schema and respect its query limits. Omit where for no added restriction. Supplied named filters combine with where by AND. */
-    'TrainingStudentSelectQueryPredicate_54a0ebee845ee3c6d712254a18e29643b04fc4cd':
+    'TrainingStudentSelectQueryPredicate_7d2c9ea34af8c25bc11ac8e4bb21c96554fa1a09':
       | {
           /** @enum {string} */
           field: 'id';
@@ -2601,138 +2573,134 @@ export interface components {
        * Training Stage
        * @description 1=Foundation Track; 2=Progress Track; 3=Advanced Workshop
        */
-      level?: 1 | 2 | 3 | undefined;
-      count_all?: string | undefined;
-      count_imageId?: string | undefined;
+      level?: 1 | 2 | 3 | null;
+      count_all?: string | null;
+      count_imageId?: string | null;
     };
     'training-student.dto.studentAggregateRes': {
-      count_all?: string | undefined;
-      count_imageId?: string | undefined;
+      count_all?: string | null;
+      count_imageId?: string | null;
     };
     /** @description View Student */
-    'training-student.dto.studentView_2d063d28bc7243bed02ebd8bddf1212a93c6305b_4bfc0e415312532b35128df553644541d3648285':
-      | {
-          /**
-           * Format: date-time
-           * @description Created At
-           */
-          createdAt: Date;
-          /**
-           * Format: date-time
-           * @description Updated At
-           */
-          updatedAt: Date;
+    'training-student.dto.studentView_2d063d28bc7243bed02ebd8bddf1212a93c6305b_6729924489d9e4b7958fd3225e879a0916f5f51d': {
+      /**
+       * Format: date-time
+       * @description Created At
+       */
+      createdAt: Date;
+      /**
+       * Format: date-time
+       * @description Updated At
+       */
+      updatedAt: Date;
+      /**
+       * @description Deleted
+       * @default false
+       */
+      deleted?: boolean;
+      /**
+       * @description Instance ID
+       * @default 0
+       */
+      iid?: number;
+      /** @description ID */
+      id: number | string;
+      /** @description Student Name */
+      name: string;
+      /** @description Mobile */
+      mobile: string;
+      /** @description Student Image */
+      imageId?: number | string | null;
+      departmentId: number | string | null;
+      userIdOwner: number | string;
+      /**
+       * Training Stage
+       * @description 1=Foundation Track; 2=Progress Track; 3=Advanced Workshop
+       */
+      level: 1 | 2 | 3;
+      content?: {
+        /** @description Description */
+        descriptionMarkdown?: string | null;
+      };
+      /** @description Student Training Records */
+      trainingRecords: {
+        /**
+         * @description Deleted
+         * @default false
+         */
+        deleted?: boolean;
+        /** @description ID */
+        id: number | string;
+        /** @description Training Record Name */
+        name: string;
+        /** @description Subject Count */
+        subjectCount?: number | null;
+        /** @description Total Score */
+        totalScore?: number | null;
+        /** @description Average Score */
+        averageScore?: number | null;
+        /**
+         * Format: date-time
+         * @description Training Time
+         */
+        trainingTime?: Date;
+        /** @description Scene Photos */
+        sceneImageIds?: (number | string)[] | null;
+        /** @description Dossier Files */
+        dossierFileIds?: (number | string)[] | null;
+        /** @description Description */
+        description?: string | null;
+        /** @description Student Training Record Details */
+        trainingRecordSubjects: {
           /**
            * @description Deleted
            * @default false
            */
           deleted?: boolean;
-          /**
-           * @description Instance ID
-           * @default 0
-           */
-          iid?: number;
           /** @description ID */
           id: number | string;
-          /** @description Student Name */
+          /** @description Subject Name */
           name: string;
-          /** @description Mobile */
-          mobile: string;
-          /** @description Student Image */
-          imageId?: number | string | undefined;
-          departmentId: number | string | undefined;
-          userIdOwner: number | string;
-          /**
-           * Training Stage
-           * @description 1=Foundation Track; 2=Progress Track; 3=Advanced Workshop
-           */
-          level: 1 | 2 | 3;
-          content?: {
-            /** @description Description */
-            descriptionMarkdown?: string | undefined;
-          };
-          /** @description Student Training Records */
-          trainingRecords: {
-            /**
-             * @description Deleted
-             * @default false
-             */
-            deleted?: boolean;
-            /** @description ID */
-            id: number | string;
-            /** @description Training Record Name */
-            name: string;
-            /** @description Subject Count */
-            subjectCount?: number | undefined;
-            /** @description Total Score */
-            totalScore?: number | undefined;
-            /** @description Average Score */
-            averageScore?: number | undefined;
-            /**
-             * Format: date-time
-             * @description Training Time
-             */
-            trainingTime?: Date;
-            /** @description Scene Photos */
-            sceneImageIds?: (number | string)[] | undefined;
-            /** @description Dossier Files */
-            dossierFileIds?: (number | string)[] | undefined;
-            /** @description Description */
-            description?: string | undefined;
-            /** @description Student Training Record Details */
-            trainingRecordSubjects: {
-              /**
-               * @description Deleted
-               * @default false
-               */
-              deleted?: boolean;
-              /** @description ID */
-              id: number | string;
-              /** @description Subject Name */
-              name: string;
-              /** @description Subject Score */
-              score: number;
-              /** @description Description */
-              description?: string | undefined;
-            }[];
-            sceneImages?:
-              | {
-                  id?: number | string | undefined;
-                  url?: string | undefined;
-                  filename?: string | undefined;
-                  width?: number | undefined;
-                  height?: number | undefined;
-                  public?: boolean | undefined;
-                  /** @default true */
-                  signed?: boolean | undefined;
-                }[]
-              | undefined;
-            /** @description Dossier Files */
-            dossierFiles?:
-              | {
-                  id?: number | string | undefined;
-                  filename?: string | undefined;
-                  contentType?: string | undefined;
-                  size?: number | undefined;
-                  public?: boolean | undefined;
-                  /** Format: date-time */
-                  uploadedAt?: Date;
-                  downloadUrl?: string | undefined;
-                  /** @default true */
-                  signed?: boolean | undefined;
-                }[]
-              | undefined;
-            _trainingRecordSubjects?:
-              | components['schemas']['training-record.dto.detailRecordSubjectResItem'][]
-              | undefined;
-          }[];
-          image?: components['schemas']['a-image.dto.imageView_a83c3e638bca4b30ec8675860cdc52d66f6a16d1_2d063d28bc7243bed02ebd8bddf1212a93c6305b_efb37794d7c03c65122279f90d79919f009c34e5_1816ff740d81c738ec055c7038bbd93beb9405a7_537cd6552a384183a9457fb6a920bbae337277f6'];
-          _trainingRecords?:
-            | components['schemas']['training-student.dto.detailRecordResItem'][]
-            | undefined;
-          _descriptionMarkdown?: string | undefined;
-        }
-      | undefined;
+          /** @description Subject Score */
+          score: number;
+          /** @description Description */
+          description?: string | null;
+        }[];
+        sceneImages?:
+          | {
+              id?: number | string | null;
+              url?: string | null;
+              filename?: string | null;
+              width?: number | null;
+              height?: number | null;
+              public?: boolean | null;
+              /** @default true */
+              signed?: boolean | null;
+            }[]
+          | null;
+        /** @description Dossier Files */
+        dossierFiles?:
+          | {
+              id?: number | string | null;
+              filename?: string | null;
+              contentType?: string | null;
+              size?: number | null;
+              public?: boolean | null;
+              /** Format: date-time */
+              uploadedAt?: Date;
+              downloadUrl?: string | null;
+              /** @default true */
+              signed?: boolean | null;
+            }[]
+          | null;
+        _trainingRecordSubjects?:
+          | components['schemas']['training-record.dto.detailRecordSubjectResItem'][]
+          | null;
+      }[];
+      image?: components['schemas']['a-image.dto.imageView_a83c3e638bca4b30ec8675860cdc52d66f6a16d1_2d063d28bc7243bed02ebd8bddf1212a93c6305b_efb37794d7c03c65122279f90d79919f009c34e5_1816ff740d81c738ec055c7038bbd93beb9405a7_537cd6552a384183a9457fb6a920bbae337277f6'];
+      _trainingRecords?: components['schemas']['training-student.dto.detailRecordResItem'][] | null;
+      _descriptionMarkdown?: string | null;
+    } | null;
     /** @description Update Student */
     'training-student.dto.studentUpdate': {
       /** @description Student Name */
@@ -2740,7 +2708,7 @@ export interface components {
       /** @description Mobile */
       mobile: string;
       /** @description Student Image */
-      imageId?: number | string | undefined;
+      imageId?: number | string | null;
       /**
        * Training Stage
        * @description 1=Foundation Track; 2=Progress Track; 3=Advanced Workshop
@@ -2751,11 +2719,11 @@ export interface components {
          * @description Deleted
          * @default false
          */
-        deleted?: boolean | undefined;
+        deleted?: boolean | null;
         /** @description ID */
-        id?: number | string | undefined;
+        id?: number | string | null;
         /** @description Description */
-        descriptionMarkdown?: string | undefined;
+        descriptionMarkdown?: string | null;
       };
       /** @description Student Training Records */
       trainingRecords?:
@@ -2764,28 +2732,28 @@ export interface components {
              * @description Deleted
              * @default false
              */
-            deleted?: boolean | undefined;
+            deleted?: boolean | null;
             /** @description ID */
-            id?: number | string | undefined;
+            id?: number | string | null;
             /** @description Training Record Name */
             name: string;
             /** @description Subject Count */
-            subjectCount?: number | undefined;
+            subjectCount?: number | null;
             /** @description Total Score */
-            totalScore?: number | undefined;
+            totalScore?: number | null;
             /** @description Average Score */
-            averageScore?: number | undefined;
+            averageScore?: number | null;
             /**
              * Format: date-time
              * @description Training Time
              */
             trainingTime?: Date;
             /** @description Scene Photos */
-            sceneImageIds?: (number | string)[] | undefined;
+            sceneImageIds?: (number | string)[] | null;
             /** @description Dossier Files */
-            dossierFileIds?: (number | string)[] | undefined;
+            dossierFileIds?: (number | string)[] | null;
             /** @description Description */
-            description?: string | undefined;
+            description?: string | null;
             /** @description Student Training Record Details */
             trainingRecordSubjects?:
               | {
@@ -2793,97 +2761,91 @@ export interface components {
                    * @description Deleted
                    * @default false
                    */
-                  deleted?: boolean | undefined;
+                  deleted?: boolean | null;
                   /** @description ID */
-                  id?: number | string | undefined;
+                  id?: number | string | null;
                   /** @description Subject Name */
                   name: string;
                   /** @description Subject Score */
                   score: number;
                   /** @description Description */
-                  description?: string | undefined;
+                  description?: string | null;
                 }[]
-              | undefined;
+              | null;
             sceneImages?:
               | {
-                  id?: number | string | undefined;
-                  url?: string | undefined;
-                  filename?: string | undefined;
-                  width?: number | undefined;
-                  height?: number | undefined;
-                  public?: boolean | undefined;
+                  id?: number | string | null;
+                  url?: string | null;
+                  filename?: string | null;
+                  width?: number | null;
+                  height?: number | null;
+                  public?: boolean | null;
                   /** @default true */
-                  signed?: boolean | undefined;
+                  signed?: boolean | null;
                 }[]
-              | undefined;
+              | null;
             /** @description Dossier Files */
             dossierFiles?:
               | {
-                  id?: number | string | undefined;
-                  filename?: string | undefined;
-                  contentType?: string | undefined;
-                  size?: number | undefined;
-                  public?: boolean | undefined;
+                  id?: number | string | null;
+                  filename?: string | null;
+                  contentType?: string | null;
+                  size?: number | null;
+                  public?: boolean | null;
                   /** Format: date-time */
                   uploadedAt?: Date;
-                  downloadUrl?: string | undefined;
+                  downloadUrl?: string | null;
                   /** @default true */
-                  signed?: boolean | undefined;
+                  signed?: boolean | null;
                 }[]
-              | undefined;
+              | null;
             _trainingRecordSubjects?:
               | components['schemas']['training-record.dto.detailRecordSubjectResItem'][]
-              | undefined;
+              | null;
           }[]
-        | undefined;
-      _trainingRecords?:
-        | components['schemas']['training-student.dto.detailRecordResItem'][]
-        | undefined;
+        | null;
+      _trainingRecords?: components['schemas']['training-student.dto.detailRecordResItem'][] | null;
     };
-    'training-student.dto.studentSummary_2d063d28bc7243bed02ebd8bddf1212a93c6305b':
-      | {
-          /** @description ID */
-          id: number | string;
-          /** @description Student Name */
-          name: string;
-          /** @description Mobile */
-          mobile: string;
-          /**
-           * Training Stage
-           * @description 1=Foundation Track; 2=Progress Track; 3=Advanced Workshop
-           */
-          level: 1 | 2 | 3;
-          /** @description Description */
-          descriptionMarkdown: string;
-          /** @description Description */
-          descriptionHtml: string;
-          /** @description Level Title */
-          levelTitle: string;
-          /** @description Description Length */
-          descriptionLength: number;
-          /** @description Summary */
-          summaryText: string;
-        }
-      | undefined;
+    'training-student.dto.studentSummary_2d063d28bc7243bed02ebd8bddf1212a93c6305b': {
+      /** @description ID */
+      id: number | string;
+      /** @description Student Name */
+      name: string;
+      /** @description Mobile */
+      mobile: string;
+      /**
+       * Training Stage
+       * @description 1=Foundation Track; 2=Progress Track; 3=Advanced Workshop
+       */
+      level: 1 | 2 | 3;
+      /** @description Description */
+      descriptionMarkdown: string;
+      /** @description Description */
+      descriptionHtml: string;
+      /** @description Level Title */
+      levelTitle: string;
+      /** @description Description Length */
+      descriptionLength: number;
+      /** @description Summary */
+      summaryText: string;
+    } | null;
     'training-student.dto.studentDeleteBulk': {
       ids: (number | string)[];
     };
-    'a-layoutprofile.dto.layoutProfile_2d063d28bc7243bed02ebd8bddf1212a93c6305b':
-      | {
-          /** @enum {number} */
-          version: 1;
-          schemaFingerprint?: string | undefined;
-          columns: {
-            key: string;
-            visible: true | false;
-            width: 'auto' | number;
-          }[];
-        }
-      | undefined;
+    'a-layoutprofile.dto.layoutProfile_2d063d28bc7243bed02ebd8bddf1212a93c6305b': {
+      /** @enum {number} */
+      version: 1;
+      schemaFingerprint?: string | null;
+      columns: {
+        key: string;
+        visible: true | false;
+        width: 'auto' | number;
+      }[];
+    } | null;
     'a-layoutprofile.dto.layoutProfile': {
       /** @enum {number} */
       version: 1;
-      schemaFingerprint?: string | undefined;
+      schemaFingerprint?: string | null;
       columns: {
         key: string;
         visible: true | false;
@@ -2895,7 +2857,7 @@ export interface components {
       profile: {
         /** @enum {number} */
         version: 1;
-        schemaFingerprint?: string | undefined;
+        schemaFingerprint?: string | null;
         columns: {
           key: string;
           visible: true | false;
@@ -2905,11 +2867,11 @@ export interface components {
     };
     'a-file.dto.fileUploadPolicyResponse': {
       fileScene: string;
-      maxSize?: number | undefined;
-      mimeTypes?: string[] | undefined;
-      extensions?: string[] | undefined;
-      multiple?: boolean | undefined;
-      public?: boolean | undefined;
+      maxSize?: number | null;
+      mimeTypes?: string[] | null;
+      extensions?: string[] | null;
+      multiple?: boolean | null;
+      public?: boolean | null;
       directUpload: boolean;
     };
     'a-file.dto.fileUploadPolicyRequest': {
@@ -2917,46 +2879,44 @@ export interface components {
     };
     'a-file.dto.fileUploadResponse': {
       id: number | string;
-      filename?: string | undefined;
-      contentType?: string | undefined;
-      size?: number | undefined;
-      public?: boolean | undefined;
+      filename?: string | null;
+      contentType?: string | null;
+      size?: number | null;
+      public?: boolean | null;
       /** Format: date-time */
       uploadedAt?: Date;
-      url?: string | undefined;
-      signed?: boolean | undefined;
+      url?: string | null;
+      signed?: boolean | null;
     };
     'a-file.dto.fileDirectUploadResponse': {
       id: number | string;
       uploadUrl: string;
-      headers?:
-        | {
-            [key: string]: string;
-          }
-        | undefined;
+      headers?: {
+        [key: string]: string;
+      } | null;
       /** @enum {string|null} */
-      method?: 'PUT' | 'POST' | null | undefined;
-      filename?: string | undefined;
-      public?: boolean | undefined;
+      method?: 'PUT' | 'POST' | null;
+      filename?: string | null;
+      public?: boolean | null;
     };
     'a-file.dto.fileDirectUploadRequest': {
       fileScene: string;
-      filename?: string | undefined;
+      filename?: string | null;
       size: number;
       mimeType: string;
-      contentType?: string | undefined;
-      expiry?: string | undefined;
+      contentType?: string | null;
+      expiry?: string | null;
     };
     'a-file.dto.fileDirectUploadFinalizeResponse': {
       id: number | string;
-      filename?: string | undefined;
-      contentType?: string | undefined;
-      size?: number | undefined;
-      public?: boolean | undefined;
+      filename?: string | null;
+      contentType?: string | null;
+      size?: number | null;
+      public?: boolean | null;
       /** Format: date-time */
       uploadedAt?: Date;
-      url?: string | undefined;
-      signed?: boolean | undefined;
+      url?: string | null;
+      signed?: boolean | null;
     };
     'a-file.dto.fileDirectUploadFinalizeRequest': {
       fileId: number | string;
@@ -2967,9 +2927,9 @@ export interface components {
       url: string;
       size: number;
       mimeType: string;
-      filename?: string | undefined;
-      contentType?: string | undefined;
-      objectKey?: string | undefined;
+      filename?: string | null;
+      contentType?: string | null;
+      objectKey?: string | null;
     };
     'a-pay.dto.paymentSessionView': {
       id: number | string;
@@ -2995,22 +2955,20 @@ export interface components {
             /** @enum {string} */
             kind: 'embedded';
             clientToken: string;
-            publishableConfig?:
-              | {
-                  [key: string]: string;
-                }
-              | undefined;
+            publishableConfig?: {
+              [key: string]: string;
+            } | null;
           }
         | {
             /** @enum {string} */
             kind: 'pending';
-            retryAfterSeconds?: number | undefined;
+            retryAfterSeconds?: number | null;
           }
         | {
             /** @enum {string} */
             kind: 'completed';
           }
-        | undefined;
+        | null;
       amountMinor: number;
       currency: string;
     };
@@ -3038,7 +2996,7 @@ export interface components {
     };
     'cabloy-ai.dto.chatCreate': {
       ssrSiteId: string;
-      title?: string | undefined;
+      title?: string | null;
     };
     'cabloy-ai.dto.chatList': {
       ssrSiteId: string;
@@ -3062,86 +3020,67 @@ export interface components {
       text: string;
       /** Format: date-time */
       createdAt: Date;
-      resourceMutation:
-        | {
-            resource: string;
-            /** @enum {string} */
-            operation: 'create' | 'update' | 'delete';
-            ids?: (string | number)[] | undefined;
-          }
-        | undefined;
+      resourceMutation: {
+        resource: string;
+        /** @enum {string} */
+        operation: 'create' | 'update' | 'delete';
+        ids?: (string | number)[] | null;
+      } | null;
     };
     'cabloy-ai.dto.chatProposal_626802c24df1498cec99aab0854fedf90c9b6dd3': {
       id: number | string;
       runId: number | string;
       toolName: string;
-      displayLabel?: string | undefined;
+      displayLabel?: string | null;
       preview: {
         field: string;
         value: string;
       }[];
       expiresAt: number;
-      image?:
-        | {
-            /** Format: uuid */
-            draftId: string;
-            policy: {
-              imageScene: string;
-              public: boolean;
-              maxSize: number;
-              mimeTypes: ('image/png' | 'image/jpeg' | 'image/webp')[];
-              extensions: string[];
-              processing?:
-                | {
-                    enableCrop?: boolean | undefined;
-                    cropAspectRatio?: number | undefined;
-                    /** @enum {string|null} */
-                    cropShape?: 'rect' | 'round' | null | undefined;
-                    resize?:
-                      | {
-                          width?: number | undefined;
-                          height?: number | undefined;
-                          /** @enum {string|null} */
-                          fit?:
-                            | 'scale-down'
-                            | 'contain'
-                            | 'cover'
-                            | 'crop'
-                            | 'pad'
-                            | null
-                            | undefined;
-                          background?: string | undefined;
-                          /** @enum {string|null} */
-                          format?: 'auto' | 'webp' | 'jpeg' | 'png' | null | undefined;
-                          quality?: number | undefined;
-                        }
-                      | undefined;
-                  }
-                | undefined;
-              /** @enum {number} */
-              maxPixels: 16000000;
-            };
-            policyKey: string;
-            create?:
-              | {
-                  tool: string;
-                  field: string;
-                }
-              | undefined;
-            review?:
-              | {
-                  digest: string;
-                  size: number;
-                  /** @enum {string} */
-                  mimeType: 'image/png' | 'image/jpeg' | 'image/webp';
-                  width: number;
-                  height: number;
-                  /** Format: uuid */
-                  token: string;
-                }
-              | undefined;
-          }
-        | undefined;
+      image?: {
+        /** Format: uuid */
+        draftId: string;
+        policy: {
+          imageScene: string;
+          public: boolean;
+          maxSize: number;
+          mimeTypes: ('image/png' | 'image/jpeg' | 'image/webp')[];
+          extensions: string[];
+          processing?: {
+            enableCrop?: boolean | null;
+            cropAspectRatio?: number | null;
+            /** @enum {string|null} */
+            cropShape?: 'rect' | 'round' | null;
+            resize?: {
+              width?: number | null;
+              height?: number | null;
+              /** @enum {string|null} */
+              fit?: 'scale-down' | 'contain' | 'cover' | 'crop' | 'pad' | null;
+              background?: string | null;
+              /** @enum {string|null} */
+              format?: 'auto' | 'webp' | 'jpeg' | 'png' | null;
+              quality?: number | null;
+            } | null;
+          } | null;
+          /** @enum {number} */
+          maxPixels: 16000000;
+        };
+        policyKey: string;
+        create?: {
+          tool: string;
+          field: string;
+        } | null;
+        review?: {
+          digest: string;
+          size: number;
+          /** @enum {string} */
+          mimeType: 'image/png' | 'image/jpeg' | 'image/webp';
+          width: number;
+          height: number;
+          /** Format: uuid */
+          token: string;
+        } | null;
+      } | null;
     };
     'cabloy-ai.dto.chatHistoryRequest': {
       ssrSiteId: string;
@@ -3161,8 +3100,8 @@ export interface components {
         | 'aborted'
         | 'interrupted';
       deadlineAt: number;
-      finishedAt: number | undefined;
-      errorCode: string | undefined;
+      finishedAt: number | null;
+      errorCode: string | null;
       pendingProposal: components['schemas']['cabloy-ai.dto.chatProposal_626802c24df1498cec99aab0854fedf90c9b6dd3'];
     };
     'cabloy-ai.dto.chatStatusRequest': {
@@ -3181,73 +3120,56 @@ export interface components {
       id: number | string;
       runId: number | string;
       toolName: string;
-      displayLabel?: string | undefined;
+      displayLabel?: string | null;
       preview: {
         field: string;
         value: string;
       }[];
       expiresAt: number;
-      image?:
-        | {
-            /** Format: uuid */
-            draftId: string;
-            policy: {
-              imageScene: string;
-              public: boolean;
-              maxSize: number;
-              mimeTypes: ('image/png' | 'image/jpeg' | 'image/webp')[];
-              extensions: string[];
-              processing?:
-                | {
-                    enableCrop?: boolean | undefined;
-                    cropAspectRatio?: number | undefined;
-                    /** @enum {string|null} */
-                    cropShape?: 'rect' | 'round' | null | undefined;
-                    resize?:
-                      | {
-                          width?: number | undefined;
-                          height?: number | undefined;
-                          /** @enum {string|null} */
-                          fit?:
-                            | 'scale-down'
-                            | 'contain'
-                            | 'cover'
-                            | 'crop'
-                            | 'pad'
-                            | null
-                            | undefined;
-                          background?: string | undefined;
-                          /** @enum {string|null} */
-                          format?: 'auto' | 'webp' | 'jpeg' | 'png' | null | undefined;
-                          quality?: number | undefined;
-                        }
-                      | undefined;
-                  }
-                | undefined;
-              /** @enum {number} */
-              maxPixels: 16000000;
-            };
-            policyKey: string;
-            create?:
-              | {
-                  tool: string;
-                  field: string;
-                }
-              | undefined;
-            review?:
-              | {
-                  digest: string;
-                  size: number;
-                  /** @enum {string} */
-                  mimeType: 'image/png' | 'image/jpeg' | 'image/webp';
-                  width: number;
-                  height: number;
-                  /** Format: uuid */
-                  token: string;
-                }
-              | undefined;
-          }
-        | undefined;
+      image?: {
+        /** Format: uuid */
+        draftId: string;
+        policy: {
+          imageScene: string;
+          public: boolean;
+          maxSize: number;
+          mimeTypes: ('image/png' | 'image/jpeg' | 'image/webp')[];
+          extensions: string[];
+          processing?: {
+            enableCrop?: boolean | null;
+            cropAspectRatio?: number | null;
+            /** @enum {string|null} */
+            cropShape?: 'rect' | 'round' | null;
+            resize?: {
+              width?: number | null;
+              height?: number | null;
+              /** @enum {string|null} */
+              fit?: 'scale-down' | 'contain' | 'cover' | 'crop' | 'pad' | null;
+              background?: string | null;
+              /** @enum {string|null} */
+              format?: 'auto' | 'webp' | 'jpeg' | 'png' | null;
+              quality?: number | null;
+            } | null;
+          } | null;
+          /** @enum {number} */
+          maxPixels: 16000000;
+        };
+        policyKey: string;
+        create?: {
+          tool: string;
+          field: string;
+        } | null;
+        review?: {
+          digest: string;
+          size: number;
+          /** @enum {string} */
+          mimeType: 'image/png' | 'image/jpeg' | 'image/webp';
+          width: number;
+          height: number;
+          /** Format: uuid */
+          token: string;
+        } | null;
+      } | null;
     };
     'cabloy-ai.dto.chatSealImage': {
       ssrSiteId: string;
@@ -3279,7 +3201,7 @@ export interface components {
       requestKey: string;
       text: string;
       /** Format: uuid */
-      imageDraftId?: string | undefined;
+      imageDraftId?: string | null;
     };
     'mcp-auth.dto.accessTokenMineRes': {
       list: components['schemas']['mcp-auth.dto.accessToken'][];
@@ -3343,12 +3265,7 @@ export interface components {
       tools: components['schemas']['mcp-auth.dto.mcpScopeTool'][];
       allowed: boolean;
       /** @enum {string|null} */
-      reason?:
-        | 'outside_requested_scope'
-        | 'outside_client_scope'
-        | 'tools_unavailable'
-        | null
-        | undefined;
+      reason?: 'outside_requested_scope' | 'outside_client_scope' | 'tools_unavailable' | null;
     };
     'mcp-auth.dto.mcpScopeTool': {
       name: string;
@@ -3366,7 +3283,7 @@ export interface components {
     'mcp-auth.dto.authorizationDecision': {
       request: string;
       allow: boolean;
-      scope?: ('mcp:all' | 'mcp:read') | string | undefined;
+      scope?: ('mcp:all' | 'mcp:read') | string | null;
     };
     'mcp-auth.dto.authorizationGrantMineRes': {
       list: components['schemas']['mcp-auth.dto.authorizationGrant'][];
@@ -3461,6 +3378,61 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  AuthMock_authorize: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            code: string;
+            message: string;
+            data?: unknown;
+          };
+        };
+      };
+    };
+  };
+  AuthMock_authorizePost: {
+    parameters: {
+      query: {
+        redirect_uri: string;
+        state: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          username: string;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            code: string;
+            message: string;
+            data?: unknown;
+          };
+        };
+      };
+    };
+  };
   Captcha_create: {
     parameters: {
       query?: never;
@@ -3501,7 +3473,7 @@ export interface operations {
     requestBody: {
       content: {
         'application/json': {
-          id?: string | undefined;
+          id?: string | null;
           scene: string;
           payload?: unknown;
         };
@@ -3557,7 +3529,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        publicPath: ((string | undefined) | undefined) | undefined;
+        publicPath: ((string | undefined) | null) | undefined;
       };
       cookie?: never;
     };
@@ -3901,9 +3873,9 @@ export interface operations {
     parameters: {
       query: {
         imageId: number | string;
-        variantName?: string | undefined;
+        variantName?: string | null;
         transformOptions?: components['schemas']['a-image.dto.imageTransformOptions_2d063d28bc7243bed02ebd8bddf1212a93c6305b'];
-        token?: string | undefined;
+        token?: string | null;
       };
       header?: never;
       path?: never;
@@ -4278,7 +4250,7 @@ export interface operations {
       path: {
         module: string;
         providerName: string;
-        clientName: ((string | undefined) | undefined) | undefined;
+        clientName: ((string | undefined) | null) | undefined;
       };
       cookie?: never;
     };
@@ -4286,8 +4258,8 @@ export interface operations {
       content: {
         'application/json': {
           redirect: string;
-          legalVersion?: string | undefined;
-          browserProof?: string | undefined;
+          legalVersion?: string | null;
+          browserProof?: string | null;
         };
       };
     };
@@ -4309,13 +4281,13 @@ export interface operations {
   HomeUserPassport_associate: {
     parameters: {
       query?: {
-        redirect?: string | undefined;
+        redirect?: string | null;
       };
       header?: never;
       path: {
         module: string;
         providerName: string;
-        clientName: ((string | undefined) | undefined) | undefined;
+        clientName: ((string | undefined) | null) | undefined;
       };
       cookie?: never;
     };
@@ -4339,13 +4311,13 @@ export interface operations {
   HomeUserPassport_migrate: {
     parameters: {
       query?: {
-        redirect?: string | undefined;
+        redirect?: string | null;
       };
       header?: never;
       path: {
         module: string;
         providerName: string;
-        clientName: ((string | undefined) | undefined) | undefined;
+        clientName: ((string | undefined) | null) | undefined;
       };
       cookie?: never;
     };
@@ -4427,7 +4399,7 @@ export interface operations {
   HomeUserPassport_createTempAuthToken: {
     parameters: {
       query?: {
-        path?: string | undefined;
+        path?: string | null;
       };
       header?: never;
       path?: never;
@@ -4453,9 +4425,9 @@ export interface operations {
   TrainingRecord_select: {
     parameters: {
       query?: {
-        createdAt?: string | undefined;
-        name?: string | undefined;
-        studentId?: string | undefined;
+        createdAt?: string | null;
+        name?: string | null;
+        studentId?: string | null;
         /** @description Recursive Boolean predicate: use explicit leaves { field, op, value }, nonempty { and: [...] } / { or: [...] } groups, or { not: predicate }. Field-value maps such as { fieldName: value } are not supported inside where. The isNull and isNotNull operators omit value; in and notIn require nonempty value arrays. Use only fields, operators and value types admitted by this schema and respect its query limits. Omit where for no added restriction. Supplied named filters combine with where by AND. */
         where?: components['schemas']['TrainingRecordSelectQueryPredicate_c98d2500213d354338d42ca1caeedb367a4ba2b5'];
         orders?:
@@ -4465,9 +4437,9 @@ export interface operations {
               /** @enum {string} */
               direction: 'asc' | 'desc';
             }[]
-          | undefined;
-        pageNo?: number | undefined;
-        pageSize?: number | undefined;
+          | null;
+        pageNo?: number | null;
+        pageSize?: number | null;
       };
       header?: never;
       path?: never;
@@ -4561,7 +4533,7 @@ export interface operations {
           'application/json': {
             code: string;
             message: string;
-            data?: components['schemas']['training-record.dto.recordView_2d063d28bc7243bed02ebd8bddf1212a93c6305b_ec9d0d8932f427dae8e41a1d68e4cd45eb3fff28'];
+            data?: components['schemas']['training-record.dto.recordView_2d063d28bc7243bed02ebd8bddf1212a93c6305b_79ca06e0fa89c8f250537d4a0b8a8cc1e39df05a'];
           };
         };
       };
@@ -4587,7 +4559,7 @@ export interface operations {
           'application/json': {
             code: string;
             message: string;
-            data: undefined;
+            data: null;
           };
         };
       };
@@ -4617,7 +4589,7 @@ export interface operations {
           'application/json': {
             code: string;
             message: string;
-            data: undefined;
+            data: null;
           };
         };
       };
@@ -4645,7 +4617,7 @@ export interface operations {
           'application/json': {
             code: string;
             message: string;
-            data: undefined;
+            data: null;
           };
         };
       };
@@ -4655,12 +4627,12 @@ export interface operations {
   TrainingStudent_select: {
     parameters: {
       query?: {
-        createdAt?: string | undefined;
-        name?: string | undefined;
+        createdAt?: string | null;
+        name?: string | null;
         /** @description 1=Foundation Track; 2=Progress Track; 3=Advanced Workshop */
-        level?: 1 | 2 | 3 | undefined;
+        level?: 1 | 2 | 3 | null;
         /** @description Recursive Boolean predicate: use explicit leaves { field, op, value }, nonempty { and: [...] } / { or: [...] } groups, or { not: predicate }. Field-value maps such as { fieldName: value } are not supported inside where. The isNull and isNotNull operators omit value; in and notIn require nonempty value arrays. Use only fields, operators and value types admitted by this schema and respect its query limits. Omit where for no added restriction. Supplied named filters combine with where by AND. */
-        where?: components['schemas']['TrainingStudentSelectQueryPredicate_54a0ebee845ee3c6d712254a18e29643b04fc4cd'];
+        where?: components['schemas']['TrainingStudentSelectQueryPredicate_7d2c9ea34af8c25bc11ac8e4bb21c96554fa1a09'];
         orders?:
           | {
               /** @enum {string} */
@@ -4668,9 +4640,9 @@ export interface operations {
               /** @enum {string} */
               direction: 'asc' | 'desc';
             }[]
-          | undefined;
-        pageNo?: number | undefined;
-        pageSize?: number | undefined;
+          | null;
+        pageNo?: number | null;
+        pageSize?: number | null;
       };
       header?: never;
       path?: never;
@@ -4724,14 +4696,14 @@ export interface operations {
   TrainingStudent_group: {
     parameters: {
       query?: {
-        createdAt?: string | undefined;
-        name?: string | undefined;
+        createdAt?: string | null;
+        name?: string | null;
         /** @description 1=Foundation Track; 2=Progress Track; 3=Advanced Workshop */
-        level?: 1 | 2 | 3 | undefined;
+        level?: 1 | 2 | 3 | null;
         /** @description Recursive Boolean predicate: use explicit leaves { field, op, value }, nonempty { and: [...] } / { or: [...] } groups, or { not: predicate }. Field-value maps such as { fieldName: value } are not supported inside where. The isNull and isNotNull operators omit value; in and notIn require nonempty value arrays. Use only fields, operators and value types admitted by this schema and respect its query limits. Omit where for no added restriction. Supplied named filters combine with where by AND. */
-        where?: components['schemas']['TrainingStudentSelectQueryPredicate_54a0ebee845ee3c6d712254a18e29643b04fc4cd'];
+        where?: components['schemas']['TrainingStudentSelectQueryPredicate_7d2c9ea34af8c25bc11ac8e4bb21c96554fa1a09'];
         aggrs?: {
-          count?: ('*' | 'imageId')[] | undefined;
+          count?: ('*' | 'imageId')[] | null;
         };
         groups?: 'level'[];
       };
@@ -4759,14 +4731,14 @@ export interface operations {
   TrainingStudent_aggregate: {
     parameters: {
       query?: {
-        createdAt?: string | undefined;
-        name?: string | undefined;
+        createdAt?: string | null;
+        name?: string | null;
         /** @description 1=Foundation Track; 2=Progress Track; 3=Advanced Workshop */
-        level?: 1 | 2 | 3 | undefined;
+        level?: 1 | 2 | 3 | null;
         /** @description Recursive Boolean predicate: use explicit leaves { field, op, value }, nonempty { and: [...] } / { or: [...] } groups, or { not: predicate }. Field-value maps such as { fieldName: value } are not supported inside where. The isNull and isNotNull operators omit value; in and notIn require nonempty value arrays. Use only fields, operators and value types admitted by this schema and respect its query limits. Omit where for no added restriction. Supplied named filters combine with where by AND. */
-        where?: components['schemas']['TrainingStudentSelectQueryPredicate_54a0ebee845ee3c6d712254a18e29643b04fc4cd'];
+        where?: components['schemas']['TrainingStudentSelectQueryPredicate_7d2c9ea34af8c25bc11ac8e4bb21c96554fa1a09'];
         aggrs?: {
-          count?: ('*' | 'imageId')[] | undefined;
+          count?: ('*' | 'imageId')[] | null;
         };
       };
       header?: never;
@@ -4809,7 +4781,7 @@ export interface operations {
           'application/json': {
             code: string;
             message: string;
-            data?: components['schemas']['training-student.dto.studentView_2d063d28bc7243bed02ebd8bddf1212a93c6305b_4bfc0e415312532b35128df553644541d3648285'];
+            data?: components['schemas']['training-student.dto.studentView_2d063d28bc7243bed02ebd8bddf1212a93c6305b_6729924489d9e4b7958fd3225e879a0916f5f51d'];
           };
         };
       };
@@ -4835,7 +4807,7 @@ export interface operations {
           'application/json': {
             code: string;
             message: string;
-            data: undefined;
+            data: null;
           };
         };
       };
@@ -4865,7 +4837,7 @@ export interface operations {
           'application/json': {
             code: string;
             message: string;
-            data: undefined;
+            data: null;
           };
         };
       };
@@ -4917,7 +4889,7 @@ export interface operations {
           'application/json': {
             code: string;
             message: string;
-            data: undefined;
+            data: null;
           };
         };
       };
@@ -4945,7 +4917,7 @@ export interface operations {
           'application/json': {
             code: string;
             message: string;
-            data: undefined;
+            data: null;
           };
         };
       };
@@ -5180,7 +5152,7 @@ export interface operations {
     parameters: {
       query: {
         fileId: number | string;
-        token?: string | undefined;
+        token?: string | null;
       };
       header?: never;
       path?: never;
@@ -5615,7 +5587,7 @@ export interface operations {
           'application/json': {
             code: string;
             message: string;
-            data: undefined;
+            data: null;
           };
         };
       };
@@ -6067,28 +6039,5 @@ export interface operations {
       };
     };
     authToken: true;
-  };
-  CabloyMcpAccessTokenTest_read: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            code: string;
-            message: string;
-            data: string[];
-          };
-        };
-      };
-    };
   };
 }
