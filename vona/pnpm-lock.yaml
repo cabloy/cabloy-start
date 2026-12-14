@@ -869,8 +869,8 @@ importers:
         specifier: ^5.0.5
         version: 5.0.5
       zova-module-rest-resource:
-        specifier: ^5.1.64
-        version: 5.1.64
+        specifier: ^5.1.65
+        version: 5.1.65
 
   .zova-rest/cabloy-start-web:
     dependencies:
@@ -1013,8 +1013,8 @@ importers:
         specifier: ^5.0.5
         version: 5.0.5
       zova-module-rest-resource:
-        specifier: ^5.1.64
-        version: 5.1.64
+        specifier: ^5.1.65
+        version: 5.1.65
 
   .zova-rest/cabloy-store-admin:
     dependencies:
@@ -1963,7 +1963,7 @@ importers:
         specifier: ^5.0.7
         version: link:modules/a-markdown
       vona-module-a-rbac:
-        specifier: ^5.0.40
+        specifier: ^5.0.41
         version: link:modules/a-rbac
       vona-module-a-socket:
         specifier: workspace:^
@@ -3373,20 +3373,32 @@ importers:
   src/suite-vendor/cabloy-ai:
     dependencies:
       vona-module-cabloy-ai:
-        specifier: ^5.0.10
+        specifier: ^5.0.11
         version: link:modules/cabloy-ai
 
   src/suite-vendor/cabloy-ai/modules/cabloy-ai:
     dependencies:
+      '@ai-sdk/alibaba':
+        specifier: 2.0.90
+        version: 2.0.90(@cabloy/zod@4.3.8)
       '@ai-sdk/anthropic':
         specifier: 4.0.105
         version: 4.0.105(@cabloy/zod@4.3.8)
+      '@ai-sdk/deepseek':
+        specifier: 3.0.86
+        version: 3.0.86(@cabloy/zod@4.3.8)
+      '@ai-sdk/google':
+        specifier: 4.0.120
+        version: 4.0.120(@cabloy/zod@4.3.8)
       '@ai-sdk/openai':
         specifier: 4.0.118
         version: 4.0.118(@cabloy/zod@4.3.8)
       '@ai-sdk/openai-compatible':
         specifier: 3.0.92
         version: 3.0.92(@cabloy/zod@4.3.8)
+      '@ai-sdk/xai':
+        specifier: 5.0.45
+        version: 5.0.45(@cabloy/zod@4.3.8)
       ai:
         specifier: 7.0.173
         version: 7.0.173(@cabloy/zod@4.3.8)
@@ -3620,14 +3632,32 @@ importers:
 
 packages:
 
+  '@ai-sdk/alibaba@2.0.90':
+    resolution: {integrity: sha512-5ogjM08UXY4pnjDX9WgATTRw1uMq0ySMyeBFGeciGfVwyP4GFPOHoNU2IUGNXmWeiqaLJ07tuOlzDiB7Ozmf3Q==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      zod: ^3.25.76 || ^4.1.8
+
   '@ai-sdk/anthropic@4.0.105':
     resolution: {integrity: sha512-i6kmv6y+FGTBxOPtLRrb5I+92WcFFGubhd33CD0JeaSyFOnLJ8my4a9olkAgyR9fACHMzxFBmoEHd0uO4i72bA==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
 
+  '@ai-sdk/deepseek@3.0.86':
+    resolution: {integrity: sha512-QtkTSY1ugev+ZP8uFwqD2334w+FfdheWcr7qxZ/jI50gQbLCc4tE0KSD+d8WxPdqzBnqNBkTcFqVaiOJAB7orQ==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      zod: ^3.25.76 || ^4.1.8
+
   '@ai-sdk/gateway@4.0.146':
     resolution: {integrity: sha512-rJ5NQSyjnpo6HSBEYc9Ff6k1EROUuB7KeAfHYVbVDsk68ynY0Eb8JeWflZKXlT6NhYgqyCiBDxE5blXWACXMKQ==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      zod: ^3.25.76 || ^4.1.8
+
+  '@ai-sdk/google@4.0.120':
+    resolution: {integrity: sha512-x3xxRbHtL076DKGMECyQeA9768KLVtpg4bQ9dE+NbRajVY/DqiBbnXfTdWGYqcl3DQ+oVXo3JXlgMJT3jEBFFQ==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
@@ -3653,6 +3683,12 @@ packages:
   '@ai-sdk/provider@4.0.38':
     resolution: {integrity: sha512-GElz70UUCuDFFyD6m6aQJFgRY0HEABQzB5otzgkrisYaF5mnss7o0upAmbBTSD6KWiM9h7lZm1ls2c7xzHR8CA==}
     engines: {node: '>=22'}
+
+  '@ai-sdk/xai@5.0.45':
+    resolution: {integrity: sha512-6ZPt65wnDbboC8Aseu4OdVYrO1mvM7QIoEefWQ7+TP/s6GhQxurn56kGsBmVkvQ2FXWG+/ZLl6fEG7nQZOo07Q==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      zod: ^3.25.76 || ^4.1.8
 
   '@apimatic/authentication-adapters@0.5.14':
     resolution: {integrity: sha512-V7nhHShPrU8LfjKKHoVJNS50SveSL77CexVuS4aeQyXx99HwdQVJwl2MK0KAYM6/b2ufQbJ7Eee2fzQT0TVXSQ==}
@@ -9331,8 +9367,8 @@ packages:
   zova-module-rest-resource@5.1.48:
     resolution: {integrity: sha512-UIM3Ft9iPjOiobnJgo0Pm+LVVaCz466n1l+DL6iOXbE2UoZ0uYfdygqdm31m2sP+XPLFiT4PCY8wPQQ1tzlFIg==}
 
-  zova-module-rest-resource@5.1.64:
-    resolution: {integrity: sha512-0ofPXx9fhAsEPVw5M9x+QZFFuoPotcuy58D45u5MjPnU2GUu29yQK4NLsWPxOVKMtOYmFycM//guwA672bYD8g==}
+  zova-module-rest-resource@5.1.65:
+    resolution: {integrity: sha512-zmPCGzHJY8evO4lm/085g4dklSWDAOUZ18cfPrzsx1azAM6TuH42y91fdeIrFATqPSj14NdyoyaEv2nhY6sj1Q==}
 
   zova-suite-a-zova@5.1.154:
     resolution: {integrity: sha512-ii1qFxaBNc4PpNSj+sKgiH0Ryefr4KE0Gb5M8o2Df0hoe8//3uM7QK02GyQDKAK+bu6Q+7mwBZFW8hcD8TrEYw==}
@@ -9351,7 +9387,19 @@ packages:
 
 snapshots:
 
+  '@ai-sdk/alibaba@2.0.90(@cabloy/zod@4.3.8)':
+    dependencies:
+      '@ai-sdk/provider': 4.0.38
+      '@ai-sdk/provider-utils': 5.0.81(@cabloy/zod@4.3.8)
+      zod: '@cabloy/zod@4.3.8'
+
   '@ai-sdk/anthropic@4.0.105(@cabloy/zod@4.3.8)':
+    dependencies:
+      '@ai-sdk/provider': 4.0.38
+      '@ai-sdk/provider-utils': 5.0.81(@cabloy/zod@4.3.8)
+      zod: '@cabloy/zod@4.3.8'
+
+  '@ai-sdk/deepseek@3.0.86(@cabloy/zod@4.3.8)':
     dependencies:
       '@ai-sdk/provider': 4.0.38
       '@ai-sdk/provider-utils': 5.0.81(@cabloy/zod@4.3.8)
@@ -9362,6 +9410,12 @@ snapshots:
       '@ai-sdk/provider': 4.0.38
       '@ai-sdk/provider-utils': 5.0.81(@cabloy/zod@4.3.8)
       '@vercel/oidc': 3.2.0
+      zod: '@cabloy/zod@4.3.8'
+
+  '@ai-sdk/google@4.0.120(@cabloy/zod@4.3.8)':
+    dependencies:
+      '@ai-sdk/provider': 4.0.38
+      '@ai-sdk/provider-utils': 5.0.81(@cabloy/zod@4.3.8)
       zod: '@cabloy/zod@4.3.8'
 
   '@ai-sdk/openai-compatible@3.0.92(@cabloy/zod@4.3.8)':
@@ -9387,6 +9441,12 @@ snapshots:
   '@ai-sdk/provider@4.0.38':
     dependencies:
       json-schema: 0.4.0
+
+  '@ai-sdk/xai@5.0.45(@cabloy/zod@4.3.8)':
+    dependencies:
+      '@ai-sdk/provider': 4.0.38
+      '@ai-sdk/provider-utils': 5.0.81(@cabloy/zod@4.3.8)
+      zod: '@cabloy/zod@4.3.8'
 
   '@apimatic/authentication-adapters@0.5.14':
     dependencies:
@@ -15690,7 +15750,7 @@ snapshots:
 
   zova-module-rest-resource@5.1.48: {}
 
-  zova-module-rest-resource@5.1.64: {}
+  zova-module-rest-resource@5.1.65: {}
 
   zova-suite-a-zova@5.1.154(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)(vue@3.5.38(typescript@5.9.3)):
     dependencies:
