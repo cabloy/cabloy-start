@@ -145,8 +145,8 @@ export class RenderTabs extends BeanRenderBase {
     if (item.folder) return {};
     if (item.external) {
       return {
-        href: item.link,
-        target: item.target,
+        href: item.link ?? undefined,
+        target: item.target ?? undefined,
         to: undefined,
       };
     }

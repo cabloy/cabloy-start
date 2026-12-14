@@ -26,7 +26,6 @@ export interface IModelOptionsChat extends IDecoratorModelOptions {}
 
 type ConversationId = number | string;
 type ChatProposal = NonNullable<ApiSchemaCabloyAiDtoChatHistory['pendingProposal']>;
-type ChatImageProposal = NonNullable<ChatProposal['image']>;
 type ImageReview = ApiApiCabloyAiChatsealImageRequestBody['review'];
 
 interface LocalImage {
@@ -165,7 +164,7 @@ export class ModelChat extends BeanModelBase {
     return this._ambiguousImageProposals.has(String(proposal.id));
   }
 
-  private _reviewedImage(image?: ChatImageProposal) {
+  private _reviewedImage(image: ChatProposal['image']) {
     const local = this._imageReview;
     if (
       local &&
@@ -405,7 +404,10 @@ export class ModelChat extends BeanModelBase {
           mutation.resource,
         );
         if (!this._isCurrentAccount(account)) return;
-        await modelResource.invalidateResourceMutation(mutation.operation, mutation.ids);
+        await modelResource.invalidateResourceMutation(
+          mutation.operation,
+          mutation.ids ?? undefined,
+        );
         if (!this._isCurrentAccount(account)) return;
         seen.add(messageKey);
         this.$logger.debug('ai.chat.resource mutation invalidated');

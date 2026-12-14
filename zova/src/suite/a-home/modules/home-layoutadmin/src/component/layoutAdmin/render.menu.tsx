@@ -1,4 +1,5 @@
 import type { VNode } from 'vue';
+import type { IIconRecord } from 'zova-module-a-icon';
 
 import { VDivider } from 'vuetify/components';
 import { VList, VListSubheader } from 'vuetify/components';
@@ -24,13 +25,14 @@ export class RenderMenu extends BeanRenderBase {
     if (item.separator) {
       return <VDivider></VDivider>;
     }
+    const link = item.link ?? undefined;
     let to: any;
     if (!item.external) {
       to = {};
-      if (this.$router.isRouterName(item.link)) {
-        to.name = item.link;
+      if (this.$router.isRouterName(link)) {
+        to.name = link;
       } else {
-        to.path = item.link;
+        to.path = link;
       }
       if (item.meta?.params && to.name) {
         to.params = item.meta?.params;
@@ -39,11 +41,11 @@ export class RenderMenu extends BeanRenderBase {
     }
     return (
       <ZItemLink
-        key={item.title}
+        key={item.title ?? item.name}
         title={titleLocale}
-        description={item.description}
-        icon={item.icon as any}
-        href={item.external ? item.link : undefined}
+        description={item.description ?? undefined}
+        icon={(item.icon ?? undefined) as keyof IIconRecord | undefined}
+        href={item.external ? link : undefined}
         to={to}
       ></ZItemLink>
     );

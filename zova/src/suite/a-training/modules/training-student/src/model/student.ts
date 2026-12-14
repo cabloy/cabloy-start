@@ -31,7 +31,7 @@ export class ModelStudent extends BeanModelBase {
       id,
       action: 'deleteForce',
       mutationFn: async () => {
-        await (this.scope.api.trainingStudent.deleteForce({ params: { id } }) as Promise<void>);
+        await this.scope.api.trainingStudent.deleteForce({ params: { id } });
       },
     });
   }

@@ -28,11 +28,66 @@ test('preserves no-crop record policy and its own resize settings', () => {
   });
 });
 
-test('does not invent processing for scenes without a processing policy', () => {
-  assert.deepEqual(resolveImageProcessing(undefined, {}, labels), {
-    crop: undefined,
-    resize: undefined,
-  });
+test('does not invent processing for absent or null policies', () => {
+  const expected = { crop: undefined, resize: undefined };
+  assert.deepEqual(resolveImageProcessing(undefined, {}, labels), expected);
+  assert.deepEqual(resolveImageProcessing(null, {}, labels), expected);
+  assert.deepEqual(
+    resolveImageProcessing({ enableCrop: null, resize: null }, {}, labels),
+    expected,
+  );
+});
+
+test('omits null scene options and preserves zero, empty strings, and defined overrides', () => {
+  assert.deepEqual(
+    resolveImageProcessing(
+      {
+        enableCrop: true,
+        cropAspectRatio: 0,
+        cropShape: null,
+        resize: { width: null, height: 0, fit: null, background: '', format: null, quality: 0 },
+      },
+      { resize: { height: undefined, format: 'webp' } },
+      labels,
+    ),
+    {
+      crop: { labels, aspectRatio: 0, shape: undefined },
+      resize: { height: 0, background: '', format: 'webp', quality: 0 },
+    },
+  );
+});
+
+test('keeps an explicitly present resize policy even when no options survive', () => {
+  const expected = { crop: undefined, resize: {} };
+  assert.deepEqual(resolveImageProcessing({ resize: {} }, {}, labels), expected);
+  assert.deepEqual(
+    resolveImageProcessing(
+      {
+        resize: {
+          width: null,
+          height: null,
+          fit: null,
+          background: null,
+          format: null,
+          quality: null,
+        },
+      },
+      {},
+      labels,
+    ),
+    expected,
+  );
+});
+
+test('falls back to default crop options when scene crop fields are null', () => {
+  assert.deepEqual(
+    resolveImageProcessing(
+      { enableCrop: true, cropAspectRatio: null, cropShape: null },
+      {},
+      labels,
+    ),
+    { crop: { labels, aspectRatio: undefined, shape: undefined }, resize: undefined },
+  );
 });
 
 test('supports standalone uploader crop opt-out and resize overrides', () => {
