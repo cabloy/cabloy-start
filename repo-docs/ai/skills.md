@@ -4,13 +4,33 @@ Skills are the procedural layer of Cabloy’s AI development model.
 
 ## Using a Skill
 
-Root Cabloy skill bundles are authored in `repo-agent-governance/skills/` and rendered to configured Claude Code, Codex, and Cursor adapter locations. Codex and Cursor skill discovery must be confirmed by a version-pinned external smoke check before being presented as supported client behavior. Use the invocation UI and syntax of the active agent; for example, in Claude Code:
+Root Cabloy skill bundles are authored in `repo-agent-governance/skills/` and rendered to the configured locations for Claude Code, Codex, Cursor, and WorkBuddy. Check discovery in the active client version and use that client's invocation UI and syntax.
+
+### Claude Code
+
+Invoke the skill by name with a slash command:
 
 ```text
 /cabloy-spec-generation <business description>
 ```
 
-The AI guides you through the task-specific confirmation and next steps. See [Generate a Cabloy Suite Specification](/ai/playbook-spec-generation) for the complete planning experience. See [Agent Governance](/ai/agent-governance) for adapter and capability details.
+### Codex
+
+Open the repository in Codex so it can discover Cabloy's generated skills in `.agents/skills/`.
+
+- **CLI:** Run [`/skills`](https://learn.chatgpt.com/docs/developer-commands?surface=cli) to browse and select a skill, or type `$` in the prompt and select it.
+- **Desktop app:** Type `/` to see enabled skills in the [command menu](https://learn.chatgpt.com/docs/reference/slash-commands), or type `$` in the composer and select a skill.
+- **IDE extension:** Type `$` in the prompt and select a skill. See [Build skills](https://learn.chatgpt.com/docs/build-skills) for Codex skill discovery and invocation.
+
+For example, select `cabloy-spec-generation` with `$`, then add the task description:
+
+```text
+$cabloy-spec-generation <business description>
+```
+
+In the CLI, `/skills` opens the picker; you do not need a separate `/cabloy-spec-generation` command.
+
+In either client, the selected skill guides you through the task-specific confirmations and next steps. See [Generate a Cabloy Suite Specification](/ai/playbook-spec-generation) for the complete planning experience. See [Agent Governance](/ai/agent-governance) for adapter and capability details.
 
 ## What a skill should do here
 
@@ -48,7 +68,7 @@ For edition-aware skills, use [Cabloy Editions: For AI Development](/editions/ov
 
 ## Current root workflow skills
 
-The repository currently authors these cross-stack and monorepo-wide workflows in `repo-agent-governance/skills/` and renders them to root platform adapters; Codex and Cursor discovery remains subject to external client validation:
+The repository currently authors these cross-stack and monorepo-wide workflows in `repo-agent-governance/skills/` and renders them to root platform adapters:
 
 - `cabloy-workflow` for choosing the correct Cabloy work path before implementation
 - `cabloy-domain-planning` for confirming providerId, suite, and capability names; a naming-only detour from specification generation returns there without scaffolding
@@ -60,7 +80,7 @@ The repository currently authors these cross-stack and monorepo-wide workflows i
 - `cabloy-backend-scaffold` for selecting the CLI-first Vona path to create or extend backend modules, beans, CRUD resources, DTOs, persistence, and tests, then checking contract, migration, metadata, and verification follow-up; see [Backend CLI](/backend/cli) and [CRUD Workflow](/backend/crud-workflow)
 - `cabloy-frontend-scaffold` for selecting the Zova CLI create, refactor, metadata, or OpenAPI path for pages, components, APIs, models, routes, and SSR-aware frontend work, then checking routing, state/contracts, hydration, UI, and verification follow-up; see [Frontend CLI](/frontend/cli) and [Page Guide](/frontend/page-guide)
 - `cabloy-master-detail` for generator-first parent-owned detail and recursive nested-detail scaffolding, including aggregate-versus-standalone choices and nested `detail*` DTO naming and placement rules; see [Master-Detail Workflow](/backend/master-detail-workflow) and [Master-Detail Source Reading Map](/backend/master-detail-source-reading-map)
-- `cabloy-worktree-environment` for explicitly invoked, confirmation-gated setup of deterministic, secret-safe Vona and Zova local environment overrides for an existing linked worktree. It does not allocate ports or isolate every external service; see [Parallel Worktree Environment](/fullstack/parallel-worktree-environment)
+- `cabloy-worktree-environment` for confirmation-gated Vona and Zova local overrides: a clear request to change the current primary checkout's local development ports can start a preview without a slash command. Isolation for an existing linked worktree still requires an explicit request for that setup. Neither path reserves ports; see [Parallel Worktree Environment](/fullstack/parallel-worktree-environment)
 - `cabloy-zova-source-reading` for Zova-native source reading and runtime tracing through controllers, beans, IoC, reactivity, routing, and SSR before offering approximate Vue comparisons; see [Reading Zova for Vue Developers](/frontend/reading-zova-for-vue-developers) and [Zova Source Reading Map](/frontend/zova-source-reading-map)
 
 The specification workflows show the same boundary: [AI Spec-Driven Development](/ai/ai-spec-driven-development) explains the public Traceable Spec Delivery method, while [Generate a Cabloy Suite Specification](/ai/playbook-spec-generation) and [Execute an Approved Cabloy Specification Increment](/ai/playbook-spec-execution) explain its operational paths. The skills retain branching, confirmation gates, specialist routing, and evidence protocol; suite-local records remain the authority for a specific increment.

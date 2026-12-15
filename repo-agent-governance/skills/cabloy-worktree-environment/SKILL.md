@@ -1,203 +1,112 @@
 ---
 name: cabloy-worktree-environment
-description: This skill must be used only when the user explicitly invokes /cabloy-worktree-environment or explicitly asks to perform the named Cabloy worktree-environment setup. It prepares a confirmation-gated, worktree-local Vona and Zova runtime environment for a linked Cabloy Basic or Cabloy Start Git worktree using Git metadata and fixed port baselines only. Do not use it merely because a request mentions worktrees, parallel work, ports, development, tests, or E2E; route those requests to cabloy-workflow for read-only guidance instead.
+description: Use for /cabloy-worktree-environment, explicit requests for the named worktree-environment setup, or clear requests to preview or change the current Cabloy Basic or Cabloy Start primary checkout's local Vona/Zova development ports, even without naming the skill. For a generic request to change a service port, invoke only if prior context establishes that local development scope; otherwise ask which runtime the user means. Do not use it for production, containers, tests, E2E, or to bypass a busy shared resource. Linked-worktree isolation still requires explicit invocation or a request for the named setup. Preview first; write only after confirmation of the exact proposal.
 ---
 
 # Cabloy Worktree Environment
 
-Use this skill only for explicit, user-controlled setup of the standard local runtime environment in an already-created linked Git worktree.
+Use the primary branch to move the existing local development runtime to a new port tuple without changing its identity. A clear request to change the current project's local development ports can start a preview without a slash command. For a generic request to change a service port, proceed only if prior context already identifies the current checkout's local development runtime; otherwise ask which runtime the user means before previewing. Do not infer local development solely because the request was made in this repository.
 
-## Goals
-
-1. validate that the current checkout is a linked Cabloy Basic or Cabloy Start worktree before any write
-2. generate a deterministic, secret-safe core environment tuple from Git worktree metadata and fixed port baselines
-3. never read, parse, source, expand, display, log, or send `.env*` file contents to the model
-4. write only a new or empty `vona/env/.env.local` and `zova/env/.env.local` in the current worktree after explicit confirmation
-5. keep Admin and Web as alternative runtime commands that share one generated Zova configuration
-6. keep `npm run init` a separate, opt-in decision
+Use the linked branch only after explicit invocation or a request for the named setup. If checkout validation finds a linked worktree after a natural-language port request, do not turn it into linked setup or propose a new `APP_NAME`; explain the scope and stop. Neither branch is for production, container ports, bypassing a busy shared resource, starting a second runtime in the same checkout, or configuring isolated `npm run test` or `npm run test:e2e` runs.
 
 ## Step 1: Validate the current checkout and edition
 
-Before proposing configuration values or writing files:
+Before proposing values or writing files:
 
-1. resolve the current absolute Git top-level directory
-2. run `git worktree list --porcelain -z` and parse its NUL-delimited records without shell word splitting
-3. verify that the current root is registered
-4. compare absolute `git-dir` and `git-common-dir`; equal paths identify the primary checkout, which this skill must reject
-5. detect exactly one edition marker at the resolved root
-6. verify that `vona/env/`, `zova/env/`, and the required root scripts exist
+1. Resolve the current absolute Git top-level directory.
+2. Run `git worktree list --porcelain -z` and parse its NUL-delimited records without shell word splitting. Require the current root to be registered.
+3. Compare absolute `git-dir` and `git-common-dir`. Equal paths identify the primary checkout (ordinal `0`), regardless of branch name. Otherwise, assign ordinals to linked worktrees in list order starting at `1`.
+4. Detect exactly one edition marker at the resolved root: `__CABLOY_BASIC__` for Cabloy Basic or `__CABLOY_START__` for Cabloy Start.
+5. Verify that `vona/env/`, `zova/env/`, and the required root scripts exist. Both editions use `npm run dev`, `npm run dev:zova:admin` or `npm run dev:zova:web`, and `npm run test:e2e` when separately needed. Only the linked branch offers `npm run init`; verify that script there.
 
-Interpretation:
+Stop without edits if the root is unregistered, the edition is missing or ambiguous, or the required directories or scripts are unavailable. Work only in the validated checkout. Read [Parallel Worktree Environment](../../../repo-docs/fullstack/parallel-worktree-environment.md) as the canonical shared recipe.
 
-| Marker                  | Edition      | Managed E2E command |
-| ----------------------- | ------------ | ------------------- |
-| `__CABLOY_BASIC__` only | Cabloy Basic | `npm run test:e2e`  |
-| `__CABLOY_START__` only | Cabloy Start | `npm run test:e2e`  |
+## Step 2: Propose a port batch
 
-Stop without edits when both markers are present, neither marker is present, the checkout is primary/unregistered, required environment directories are missing, or the selected edition's required scripts are unavailable.
+The only permitted targets are `vona/env/.env.local` and `zova/env/.env.local` at the validated root. Do not ask for, read into model context, print, log, source, or expand any `.env*` contents. Only the primary-checkout helper below may read the two targets privately. Never change committed `.env` defaults or inspect, create, or change any flavor-, mode-, app-mode-, or runtime-specific `.env.*.local` file. Do not inspect sibling configuration, process environment, listener tables, process command lines, or external services.
 
-Read [Parallel Worktree Environment](../../../repo-docs/fullstack/parallel-worktree-environment.md) as the canonical shared recipe. Edition detection chooses command names and labels; it does not change the two-file environment model. Never change committed defaults, including `vona/env/.env` and `zova/env/.env`.
+Propose the complete tuple without asking the user to select processes or the Admin/Web flavor. Use batch `0` for the first proposal. The fixed baselines in Vona, Zova dev, and Zova HMR order are `7102`, `9000`, and `24679`.
 
-## Step 2: Generate the standard environment recommendation
+### Primary checkout: change local development ports only
 
-After validation, immediately generate the standard core tuple. Do not ask which processes the user intends to run and do not ask them to select Admin or Web.
+From the validated root, run the canonical helper using the repository's Node version. Existing non-empty targets are allowed; do not inspect their contents or substitute shell parsing or direct edits for the helper. If the helper is missing, stop without editing.
 
-For user-facing summaries, write exactly:
-
-> Environment isolation: Vona development + Zova development
-
-Admin and Web use this same Zova environment. The user may later run either frontend command, but must not run both concurrently in one worktree. Use another linked worktree for concurrent development of the other flavor. Do not create a flavor-specific local override.
-
-### Secret-safe input boundary
-
-Recommendation generation uses Git worktree metadata and the fixed constants below only. It must not inspect any `.env`, `.env.local`, `.env.*.local`, sibling worktree configuration, process environment, listener table, `lsof` output, process command line, or external service. Do not use `Read`, `cat`, `grep`, `source`, `dotenv`, `printenv`, `env`, or diagnostics that expose env-file content for this workflow.
-
-This means the proposal is deterministic convenience, not a live port reservation. If an application later reports a port collision, the user may say **“Try another batch”** before setup or create another linked worktree; the actual application bind remains authoritative.
-
-### Deterministic proposal
-
-Treat the primary checkout as ordinal `0`. From the validated `git worktree list --porcelain -z` order, assign each linked worktree the next ordinal: the first linked worktree is `1`, the second is `2`, and so on. Let `batch` be `0` for the first proposal, and increase it only when the user says **“Try another batch”**.
-
-Use one shared offset for every generated listener:
-
-```text
-offset = linkedWorktreeOrdinal + batch
+```bash
+node repo-agent-governance/tools/worktree-environment/local-ports.mjs preview
 ```
 
-Use these fixed baseline ports, which match the committed Cabloy defaults:
+If the user explicitly supplied all three current numbers, pass them in Vona, Zova dev, and Zova HMR order as `preview --current <vona> <zova-dev> <zova-hmr>`. Each starting port comes from the existing local literal if present, then from the supplied number or fixed default for that missing key. Show the starting values with the helper's source labels (`local-literal`, `user-supplied`, or `default`), not as detected effective runtime ports. The first proposal adds `1` to each starting value. If the user says a fallback is wrong, request only the three numbers, never file content, and generate a fresh preview.
 
-| Setting               | Baseline | Recommended value |
-| --------------------- | -------: | ----------------- |
-| `SERVER_LISTEN_PORT`  |   `7102` | `7102 + offset`   |
-| `DEV_SERVER_PORT`     |   `9000` | `9000 + offset`   |
-| `DEV_SERVER_HMR_PORT` |  `24679` | `24679 + offset`  |
+When the user asks to **try another batch**, run `node repo-agent-governance/tools/worktree-environment/local-ports.mjs next <token>` using the latest helper token. This adds exactly `+1` to all three proposed ports. Keep the new token for the confirmation step; do not display it or ask the user to copy it. `preview` and `next` do not write the targets.
 
-Set `APP_NAME` to the basename of the validated current worktree root. Do not inspect other worktrees’ configurations or append an env-derived suffix. Stop if that basename is empty or cannot be used as an application name without altering it; ask the user to rename/recreate the linked worktree instead.
+If the helper returns a non-empty `overlap`, explain which ports match a registered linked worktree's default candidate tuple. Offer the next batch, without asking for confirmation of the overlapping one or automatically skipping batches. This is not a live collision check or reservation.
 
-Always recommend both local files:
+Leave `APP_NAME` unchanged in both applications. Do not infer it from the directory or include it in the preview. Port changes do not isolate development data or Redis namespaces.
+
+### Linked worktree: configure isolated local development
+
+Check both targets before proposing: run an independent `git check-ignore -v -- "$target"` for each from the validated root. Require success with a matching ignore rule, not a negation. Use only filesystem metadata: require each target to be absent or an empty regular file, not a symlink, with its parent resolving to the expected path. If either target is non-empty, stop without reading or changing either file. This also applies to non-empty files previously generated by the skill.
+
+Each proposed port is its fixed baseline `+ linked ordinal + batch`. Do not accept user-substituted baselines. When the user asks to **try another batch**, increment the batch by one without writing. Set `APP_NAME` in both files to the basename of the validated worktree root. If it cannot be used unchanged as an application name, stop and ask the user to rename or recreate the linked worktree.
+
+A unique `APP_NAME` separates ordinary framework-managed development database names and Redis key prefixes. It does not isolate explicitly named databases, unprefixed Redis keys, mail, payment, webhooks, object storage, or other external services. These require separate design.
+
+### Shared batch and file rules
+
+All listener ports must be distinct integers from `1` through `65535`. Stop if a batch is out of range rather than wrap or silently substitute another number. For each batch, derive `API_BASE_URL` as `http://localhost:<proposed SERVER_LISTEN_PORT>`. An earlier confirmation does not apply to a different tuple.
+
+Preview both files, containing only the assignments below. Omit both `APP_NAME` lines in the primary checkout.
 
 ```dotenv
 # vona/env/.env.local
-APP_NAME = <worktree-basename>
-SERVER_LISTEN_PORT = <7102 + offset>
+APP_NAME = <linked-worktree-basename>
+SERVER_LISTEN_PORT = <proposed Vona port>
 ```
 
 ```dotenv
 # zova/env/.env.local
-APP_NAME = <worktree-basename>
-API_BASE_URL = http://localhost:<recommended SERVER_LISTEN_PORT>
-DEV_SERVER_PORT = <9000 + offset>
-DEV_SERVER_HMR_PORT = <24679 + offset>
+APP_NAME = <linked-worktree-basename>
+API_BASE_URL = http://localhost:<proposed Vona port>
+DEV_SERVER_PORT = <proposed Zova development port>
+DEV_SERVER_HMR_PORT = <proposed Zova HMR port>
 ```
 
-All generated listener ports must be integers from `1` through `65535` and distinct within the tuple. If a batch would exceed that range, stop and require a different linked-worktree arrangement.
-
-When the user says **“Try another batch”**, set `batch = batch + 1`, recompute the entire tuple, and show it again. Every recommended listener advances by exactly `+1`, and `API_BASE_URL` is regenerated from the new Vona port. Do not write during a batch change. This deterministic setup does not accept user-substituted values.
-
-A unique `APP_NAME` separates ordinary framework-managed test database names and framework Redis prefixes. It does not isolate explicitly named databases, unprefixed custom Redis keys, mail, payment, webhooks, object storage, or other external services. Require a separate explicit design before claiming that any of those resources are isolated.
+Admin and Web share this Zova configuration. Do not run both frontend development commands concurrently in one checkout; use another linked worktree for concurrent development of the other flavor.
 
 ## Step 3: Preview and confirm the write
 
-Before making any edit:
+1. Use a successful, non-overlapping helper proposal in the primary checkout. In a linked worktree, verify the root, edition, ordinal, port tuple, and both targets as in Steps 1–2.
+2. Report the validated root, edition, ordinal, batch, and exact port tuple and API URL. Use `Development port change: Vona development + Zova development` for the primary checkout and say that `APP_NAME` will not change. Use `Environment isolation: Vona development + Zova development` for a linked worktree and show its generated `APP_NAME`.
+3. Preview only the assignments to be written, separately for each target. In a primary checkout these are a patch preview, not a replacement of the files. Ask for explicit affirmative confirmation of that exact proposal. Do not treat silence, skill invocation, or a request for another batch as confirmation.
 
-1. show `Environment isolation: Vona development + Zova development`, the worktree ordinal, batch, and exact non-secret identity/port tuple
-2. show a file-by-file preview containing only the managed assignments that will be written to both broad local files
-3. run one independent `git check-ignore -v -- "$target"` command for each target and require each command to succeed with a matching ignore rule
-4. recheck current root, linked-worktree identity, edition, ordinal, generated port range, tuple uniqueness, and both target states
-5. ask for a final affirmative confirmation that includes the proposed identity and port tuple
+## Step 4: Apply only the confirmed proposal
 
-Do not treat silence as confirmation.
+### Primary checkout
 
-## Step 4: Apply only safe broad local overrides
+After confirmation, apply the exact displayed ports with the latest token from that proposal:
 
-The only files this skill may create or change are:
+```bash
+node repo-agent-governance/tools/worktree-environment/local-ports.mjs apply <token> <confirmed-vona> <confirmed-zova-dev> <confirmed-zova-hmr>
+```
 
-- `vona/env/.env.local`
-- `zova/env/.env.local`
+The helper rechecks checkout and worktree membership, both ignore rules and target snapshots, the exact tuple, and overlap. It updates only the four previewed values (appending missing assignments), preserves unrelated content and `APP_NAME`, and verifies the writes privately. Do not read the files to verify independently.
 
-To preserve the no-env-content-disclosure boundary, inspect only each target's existence and whether it is empty; do not read its contents. If either target already exists and is non-empty, stop without reading or modifying either file. Explain that this skill deliberately will not access a pre-existing local environment file because it may contain secrets; the user must manage it outside this workflow or use a fresh linked worktree.
+For `proposal-unavailable`, `checkout-changed`, or `target-changed` during `next` or `apply`, discard the old proposal. Revalidate and generate a fresh preview if safe, then obtain fresh confirmation before any write. Never carry the old confirmation forward. For other failures, stop and explain the diagnostic code and, when provided, the fixed target and managed key. Do not ask for secret-bearing context or fall back to direct edits. Ambiguous syntax, duplicate or nonliteral ports, and an existing API URL other than literal `http://localhost:<port>` require separate handling. If the helper reports `rollback-incomplete` or an unspecified failure during apply, do not claim that neither file changed.
 
-Only after final confirmation:
+### Linked worktree
 
-1. immediately re-run one independent `git check-ignore -v -- "$target"` command for each target and abort unless each succeeds with a matching ignore rule
-2. confirm both targets are absent or empty without reading their content
-3. snapshot only each target's existence and empty-file state
-4. write the exact previewed Vona assignments to `vona/env/.env.local`
-5. write the exact previewed Zova assignments to `zova/env/.env.local`
-6. do not create, modify, remove, inspect, or recommend flavor-, mode-, app-mode-, or runtime-specific `.env.*.local` files
+Immediately before writing, repeat the checks in Steps 1–3, including independent ignore checks and metadata-only checks of both target states. If any prerequisite fails or the proposal no longer matches, stop without editing. Snapshot only each target's existence and empty-file state.
 
-Never:
+Write the exact previewed Vona assignments, then the exact previewed Zova assignments. If either write fails, restore each changed target to its prior state: remove a target created by this write or restore an originally empty target to empty. Report the path and operation stage, not environment-file contents.
 
-- edit another worktree
-- read, parse, source, expand, display, or log existing environment-file content
-- edit committed `.env` defaults
-- add mock, preview, or other runtime-specific listener settings through this workflow
-- claim that a deterministic recommendation has allocated or reserved a port
-- generate values or write configuration merely to bypass a busy shared resource
+## Step 5: Verify and report
 
-If a write cannot complete, restore each already changed target to its exact prior state: remove a newly created target or restore an originally empty target to an empty file. Report only the path and operation stage; never include environment-file content in the failure output.
+In the primary checkout, use the helper's success result. In a linked worktree, verify only newly written assignments: the generated `APP_NAME` matches in both files, the API URL uses the generated Vona port, and the listener ports are distinct. Check that the target paths and edition commands remain valid. End with `git status --short`, not `git diff`.
 
-## Step 5: Revalidate and offer initialization separately
+Report the files changed, the generated non-secret tuple, and what remains shared. If higher-priority configuration overrides the local tuple, the actual runtime may use different values; do not inspect those layers or claim successful port binding. Do not start or stop services or run tests as an automatic follow-up.
 
-After writing, verify only the known assignments that this skill generated and wrote, without re-reading any pre-existing local content. Confirm:
-
-- the generated Vona and Zova `APP_NAME` values match
-- `API_BASE_URL` targets the generated Vona port
-- `SERVER_LISTEN_PORT`, `DEV_SERVER_PORT`, and `DEV_SERVER_HMR_PORT` are distinct
-- both target paths and edition commands remain valid
-
-Report only the files changed, the generated non-secret tuple, and external resources that remain shared.
-
-Then ask exactly:
+For the primary checkout, stop here; do not offer or run initialization. Only after successful linked-worktree setup, ask exactly:
 
 > The local environment overrides are configured. Do you want to run `npm run init` now?
 
-Do not run it without an affirmative answer. Explain that `npm run init` is not an environment allocator: it installs dependencies and runs generation/build-related work. In this linked worktree, it preserves the tracked base `APP_NAME` defaults in `vona/env/.env` and `zova/env/.env`; the generated broad `.env.local` files remain the worktree-specific identity source. Primary-checkout and non-Git project initialization may still establish base `APP_NAME` from the project directory.
-
-## Verification
-
-Use focused checks appropriate to the detected edition:
-
-```bash
-git worktree list --porcelain -z
-git rev-parse --path-format=absolute --show-toplevel
-git rev-parse --path-format=absolute --git-dir
-git rev-parse --path-format=absolute --git-common-dir
-for target in vona/env/.env.local zova/env/.env.local; do
-  git check-ignore -v -- "$target" || exit 1
-done
-```
-
-Run one frontend command, not both:
-
-```bash
-npm run dev
-npm run dev:zova:admin
-# or
-npm run dev:zova:web
-npm run test
-```
-
-Run the edition-appropriate managed E2E command:
-
-```bash
-# Cabloy Basic or Cabloy Start
-npm run test:e2e
-```
-
-Finish with a metadata-only status check. Do not use `git diff`, because it can print environment-file content:
-
-```bash
-git status --short
-```
-
-## Response pattern
-
-When this skill completes a stage, report:
-
-1. validated worktree root and detected edition
-2. `Environment isolation: Vona development + Zova development`
-3. worktree ordinal, batch, and generated non-secret identity/ports
-4. both exact broad local files proposed or changed
-5. the privacy boundary and external resources that still require separate isolation
-6. the separate `npm run init` question only after successful local setup
+Do not run it without a separate affirmative answer. Explain that it installs dependencies and runs generation/build-related work; it does not allocate an environment. In a linked worktree it preserves the tracked base `APP_NAME` defaults; the generated broad overrides supply the worktree identity.

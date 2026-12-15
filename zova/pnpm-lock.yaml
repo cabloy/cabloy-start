@@ -588,7 +588,7 @@ importers:
         specifier: ^2.1.3
         version: 2.1.3(supports-color@10.2.2)(vite@8.4.2(@types/node@22.20.2)(esbuild@0.25.12)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.42(typescript@5.9.3))(vuetify@4.2.1)
       zova-openapi:
-        specifier: ^1.1.17
+        specifier: ^1.1.18
         version: link:packages-utils/zova-openapi
       zova-vite:
         specifier: workspace:^
@@ -609,7 +609,7 @@ importers:
         specifier: ^7.6.2
         version: 7.8.5
       zova-cli-set-front:
-        specifier: ^1.2.130
+        specifier: ^1.2.131
         version: link:../cli-set-front
     devDependencies:
       clean-package:
@@ -715,7 +715,7 @@ importers:
         specifier: ^2.8.3
         version: 2.9.1
       zova-openapi:
-        specifier: ^1.1.17
+        specifier: ^1.1.18
         version: link:../../packages-utils/zova-openapi
       zova-vite:
         specifier: ^1.1.58
@@ -1030,7 +1030,7 @@ importers:
         specifier: ^5.1.109
         version: link:../zova-core
       zova-suite-a-zova:
-        specifier: ^5.1.205
+        specifier: ^5.1.206
         version: link:../../src/suite-vendor/a-zova
     devDependencies:
       clean-package:
@@ -1293,7 +1293,7 @@ importers:
         specifier: ^5.1.46
         version: link:modules/a-zod
       zova-module-a-zova:
-        specifier: ^5.1.130
+        specifier: ^5.1.131
         version: link:modules/a-zova
 
   src/suite-vendor/a-zova/modules/a-api:
@@ -1645,7 +1645,7 @@ importers:
         specifier: ^6.1.3
         version: 6.1.3
       zova-openapi:
-        specifier: ^1.1.17
+        specifier: ^1.1.18
         version: link:../../../../../packages-utils/zova-openapi
 
   src/suite/a-demo:
