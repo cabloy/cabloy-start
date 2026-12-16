@@ -5,6 +5,8 @@ description: Use this skill whenever the user asks to implement, execute, delive
 
 # Cabloy Spec Execution
 
+Route requests to run or resume a whole suite or multiple WBS tasks in succession to `cabloy-spec-execution-all`. If delegated by that coordinator, stay here and execute only the assigned ID. Return the proposed progress row, evidence and blocker details to the coordinator, which owns shared progress, chart and Git writes. Apply the remaining steps to that one task.
+
 Use this skill as the control plane for delivering an already-approved suite specification. It turns one bounded WBS item into an implementation, verification, evidence, and progress handoff without becoming a second product authority.
 
 ## Goals
@@ -89,7 +91,7 @@ Before implementation, present a concise dossier containing:
 
 Classify targets as observed existing, proposed new, or explicitly approved new. An explicitly approved new site/flavor tuple may be created before target source exists when framework constraints and collisions were checked, the concrete design was explicitly approved, and its governing ADR is `Accepted`. Cite the design, planned paths/manifests, and creation prerequisites. A new wrapper remains a planned addition until created and observed; do not run it prematurely. Shared integration still needs an observed owner. Proposed/unchecked values and controlling TODOs remain gated.
 
-Require explicit dossier approval before source changes, meaningful verification, or evidence/status updates. Generation approval, design/ADR acceptance, and this execution approval are separate; silence is not approval.
+Require explicit dossier approval before source changes, meaningful verification, or evidence/status updates. Generation approval, design/ADR acceptance, and this execution approval are separate; silence is not approval. When this skill is invoked by `cabloy-spec-execution-all`, an approved batch dossier may supply the execution approval for the named WBS while the task-local readiness gates and scope boundary remain mandatory. The delegated task still returns to the orchestrator for diff review and commit attribution.
 
 Reuse an already explicitly approved dossier when the target, scope, authority, dependencies, safety conditions and permitted operations remain valid. Check current revision/worktree attribution and evidence applicability; a revision change alone calls for an impact check, not automatic reapproval. Do not request the same approval again merely because a skill handoff, session continuation or implementation substep occurred. Refresh affected parts and seek renewed approval only when a material change, newly observed risk or the approval's own conditions require it. Existing approval never expands to another task or an unapproved external/destructive operation.
 
@@ -126,6 +128,8 @@ After confirmation, route the smallest coherent implementation unit:
 Keep the specialist’s CLI-first and follow-up rules. Never hand-edit generated consumers. Do not automatically implement adjacent WBS items, choose unconfirmed routes/flavors, change requirements, commit/push, or invoke the next phase.
 
 ## Step 7: Verify narrowly, then expand as required
+
+Local evidence can independently establish `verified` for development, integration and release acceptance when it covers all required checks, environments and proof. Require CI only where the user or governing project records explicitly mandate it. Cite that requirement when blocked. A remote, a workflow file or past CI evidence alone cannot impose it. Report missing coverage precisely and reconcile known failures. Acceptance never authorizes a push, publication or deployment.
 
 Start with the narrowest meaningful check, then follow linked ATP/release gates. Run only commands observed in the active repository and approved by the dossier. An approved task may first add a planned wrapper to its durable manifest; inspect the resulting command and paired outputs before running it. Do not substitute an existing Basic wrapper for a new/Start tuple.
 
@@ -167,7 +171,7 @@ Report:
 6. one next proof/action only;
 7. separate authority-audit, chart-model/freshness, and human approval/evidence results; applicable refreshed charts and README language, or the precise incomplete-input omission.
 
-Do not automatically modify the next WBS item or claim release closure from feature-level verification.
+Do not automatically modify the next WBS item or claim release closure from feature-level verification. In delegated continuous execution, return the handoff to the orchestrator. The orchestrator may select the next approved dependency-ready WBS only after re-reading progress and the worktree.
 
 ## Prohibited autonomous operations
 
@@ -180,5 +184,5 @@ Unless a separate explicit workflow and confirmation authorizes them, do not:
 - clean, reset, stash, checkout, or discard the working tree;
 - reinstall dependencies as a first response to drift;
 - scaffold broad source outside the approved WBS boundary;
-- commit or push;
+- commit or push in standalone mode. A delegated continuous-execution dossier may authorize the main Agent to create a local English commit after it reviews the Subagent diff and evidence. The Subagent itself never commits or pushes;
 - mark implementation or verification complete without observed, traceable proof.

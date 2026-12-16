@@ -118,6 +118,8 @@ Before defining ATPs, separate applicable, already-verified system capabilities 
 
 ## 8. Preserve Cabloy boundaries
 
+Design development, integration and release ATPs to accept traceable local evidence by default, including in repositories without remotes. Specify the required outcomes, commands, environment coverage and retained proof. Make CI mandatory only for an explicit user or project requirement and cite its source and scope. Historical jobs, workflow files and configured remotes imply no such requirement. Revise an existing mandatory gate only through approved planning maintenance, preserving prior evidence and status.
+
 - Follow the repository documentation boundary. Keep suite business planning and acceptance records in `repo-specs/`; link to canonical suite usage/configuration guides rather than duplicating them in specs/runbooks.
 - Reuse persistence and identity ownership. An independent site does not create a separate tenant, identity, authorization, persistence, or domain-rule authority.
 - Treat the active Vona instance as tenant by default. Authorization and scope are server-authoritative, not menus or browser filters.
@@ -146,6 +148,8 @@ Planning creation alone initializes delivery as `not-started`, `deferred`, or sp
 
 ## 10. Finish with a bounded execution handoff
 
+Check that each predecessor can close with evidence available at its own stage. Assign genuinely cross-task acceptance to an integration WBS with explicit dependencies. A required predecessor ATP that needs its successor creates a delivery deadlock even if the WBS graph is acyclic. Surface the conflict and resolve it through the owning planning records before dispatch. Preserve mandatory security, CI, integration and release gates. Include all required edges in task-level Dependencies when overriding phase defaults.
+
 Report edition/mode/path, files changed, omissions, unresolved decisions, approval domains, actual audit results, chart eligibility/freshness/language, and evidence limitations. Identify one candidate WBS increment or finite phase and its dependencies, acceptance proof, and controlling gates.
 
-The next implementation entry is `cabloy-spec-execution`, which still requires explicit target/dossier approval. Do not jump directly from generation to broad backend/frontend scaffolding, execute an adjacent task, or claim release closure.
+Use `cabloy-spec-execution` for an individual increment. For requested continuous delivery, hand the suite or range to `cabloy-spec-execution-all` to enumerate the finite batch and obtain any missing execution approval. Neither handoff authorizes adjacent work or release closure.
