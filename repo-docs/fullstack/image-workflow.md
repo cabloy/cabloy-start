@@ -1,6 +1,6 @@
 # Fullstack Image Workflow
 
-This page explains the fullstack image workflow in Cabloy Basic with a practical, contract-chain path.
+The image field contract applies to Cabloy Basic and Cabloy Start. The Student and Record examples below use Cabloy Basic renderer keys.
 
 In this page, **resolved relation field** means the DTO-side field such as `image` or `sceneImages` that carries `DtoImageView` data for frontend preview and display.
 
@@ -64,14 +64,31 @@ A practical image workflow usually looks like this:
 3. the backend image scene defines upload policy such as MIME type, size, and multiple-image rules
 4. the backend DTO resolves image IDs into `DtoImageView` or `DtoImageView[]` through `a-image:resolveView` or `a-image:resolveViews`
 5. the shared contract exposes both the stored ID field and the resolved relation field to frontend consumers
-6. frontend `basic-image:formFieldImage` binds the stored ID field while reusing the resolved relation field for preview cards and dialogs
-7. frontend `basic-image:image` uses the same resolved relation field to render thumbnails in list pages
+6. the edition's image form-field renderer binds the stored ID field and uses the resolved relation for preview cards and dialogs
+7. the edition's image table-cell renderer uses the same resolved relation to render list thumbnails
 
 This is not only a forward chain and not only a reverse chain.
 
 Instead, it is one concrete business thread where backend contract truth, shared metadata, and frontend resource consumption cooperate.
 
 For the broader decision model, read [Contract Loop Playbook](/fullstack/contract-loop-playbook).
+
+## Add a business image field
+
+1. Upload through `a-image` using a registered `imageScene`. Persist the completed upload's Cabloy `id` as a `TableIdentity`, or persist an array of IDs for multiple images. Keep file bytes, base64, and `data:image/...` values out of business create/update payloads and storage. Delivery URLs belong to the resolved image view and may expire.
+2. Detect the edition from the repository-root marker and confirm the renderer keys in the active Zova image module. Use `ZovaRender.field(...)` for create/edit and readonly detail forms, and `ZovaRender.cell(...)` for list thumbnails. Set the registered `imageScene` on the form field and configure both renderers with the same `relationName`.
+3. Pair the ID field with `DtoImageView` or `DtoImageView[]` in the detail and list-row response DTOs. Use `a-image:resolveView` or `a-image:resolveViews` with the registered scene and enable `@Core.serializer()` on the read actions that rely on these transforms. Regenerate the frontend contract consumers after backend changes.
+
+| Repository marker  | Form field for edit and readonly view | Table cell for list thumbnails |
+| ------------------ | ------------------------------------- | ------------------------------ |
+| `__CABLOY_BASIC__` | `basic-image:formFieldImage`          | `basic-image:image`            |
+| `__CABLOY_START__` | `start-image:formFieldImage`          | `start-image:image`            |
+
+For an explicitly external-URL business field, follow its declared contract and use an image renderer for visual display. The image table cell's URL fallback supports URL-backed display and does not change the storage contract for Cabloy-managed images.
+
+### Verify the image field
+
+Exercise one upload, save, and reload flow using the existing resource tests and pages. Check that the business write and persisted value use the ID returned by the completed upload, and that detail and list responses supply the matching resolved relation. After reloading, check that edit shows the image and upload control, view shows a readonly image, and the list shows a loaded thumbnail that opens the preview. For a multi-image field, check that IDs and previews stay aligned across the array.
 
 ## Specimen A: single image on Student
 
@@ -88,17 +105,6 @@ The Student entity stores one image identity field and points to the built-in im
   ZovaRender.field('basic-image:formFieldImage', {
     imageScene: 'training-student:studentImage',
     relationName: 'image',
-    accept: ['image/png', 'image/jpeg', 'image/webp'],
-    maxSize: 2 * 1024 * 1024,
-    enableCrop: true,
-    cropAspectRatio: 1,
-    resize: {
-      width: 512,
-      height: 512,
-      fit: 'cover',
-      format: 'jpeg',
-      quality: 90,
-    },
   }),
   ZovaRender.cell('basic-image:image', { relationName: 'image' }),
   v.tableIdentity(),
@@ -113,10 +119,22 @@ This already defines two important truths:
 
 ### Backend image scene
 
-The Student image scene defines the upload policy:
+The Student image scene defines the upload policy and client processing guidance:
 
 ```typescript
 @ImageScene({
+  public: true,
+  processing: {
+    enableCrop: true,
+    cropAspectRatio: 1,
+    resize: {
+      width: 512,
+      height: 512,
+      fit: 'cover',
+      format: 'jpeg',
+      quality: 90,
+    },
+  },
   upload: {
     maxSize: 2 * 1024 * 1024,
     mimeTypes: ['image/png', 'image/jpeg', 'image/webp'],
@@ -174,19 +192,8 @@ The Record entity stores an array of image IDs and points to the same built-in r
   v.optional(),
   ZovaRender.field('basic-image:formFieldImage', {
     imageScene: 'training-record:sceneImage',
-    multiple: true,
-    maxCount: 9,
+    maxCount: 3,
     relationName: 'sceneImages',
-    accept: ['image/png', 'image/jpeg', 'image/webp'],
-    maxSize: 2 * 1024 * 1024,
-    enableCrop: false,
-    resize: {
-      width: 1280,
-      height: 1280,
-      fit: 'contain',
-      format: 'jpeg',
-      quality: 90,
-    },
   }),
   ZovaRender.cell('basic-image:image', { relationName: 'sceneImages' }),
   v.array(v.tableIdentity()),
@@ -196,10 +203,21 @@ sceneImageIds?: TableIdentity[];
 
 ### Backend image scene
 
-The matching scene enables multi-image upload policy:
+The matching scene enables multiple uploads and defines client processing guidance:
 
 ```typescript
 @ImageScene({
+  public: false,
+  processing: {
+    enableCrop: false,
+    resize: {
+      width: 1280,
+      height: 1280,
+      fit: 'contain',
+      format: 'jpeg',
+      quality: 90,
+    },
+  },
   upload: {
     maxSize: 2 * 1024 * 1024,
     mimeTypes: ['image/png', 'image/jpeg', 'image/webp'],

@@ -127,6 +127,8 @@ When refining generated entity fields, choose form and table controls from busin
 - add `ZovaRender.cell(...)` when that field also needs specialized table presentation
 - reuse a shared renderer first, configure it with field-level options next, and create a custom renderer only when the shared surface cannot express the required behavior; follow `cabloy-resource-field-update` for the edition-aware renderer branch
 
+For a Cabloy-managed image field, persist the completed upload's image ID (`TableIdentity` or `TableIdentity[]`). Select the form and table-cell keys for the edition detected in Step 1 and confirm their registrations in the active checkout before authoring `ZovaRender.field(...)` and `ZovaRender.cell(...)`. Expose the matching `DtoImageView` relation in serializer-enabled view and list responses. See [Fullstack Image Workflow](../../../repo-docs/fullstack/image-workflow.md#add-a-business-image-field).
+
 ## Step 5: Apply backend follow-up logic deliberately
 
 Backend scaffolding is rarely complete after file generation alone. Treat this follow-up review as mandatory.
