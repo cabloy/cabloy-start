@@ -1,6 +1,6 @@
 ---
 name: cabloy-spec-generation
-description: Use this skill to create or maintain Cabloy suite specifications under repo-specs, including PRD, SRS, PDP/WBS, acceptance planning, progress, and suite ADRs. It supports a complete new baseline, incremental maintenance, and explicitly lightweight planning. Route unresolved naming through cabloy-domain-planning and return here; hand approved bounded implementation to cabloy-spec-execution, not directly to broad scaffolding.
+description: Use this skill to create or maintain Cabloy suite specifications under repo-specs, including PRD, SRS, PDP/WBS, acceptance planning, progress, and suite ADRs. It supports a complete new baseline, incremental maintenance, and explicitly lightweight planning. Route unresolved naming through cabloy-domain-planning and return here; hand approved bounded implementation to cabloy-spec-execution-task, not directly to broad scaffolding.
 ---
 
 # Cabloy Repository Specs
@@ -10,6 +10,7 @@ Create or maintain repository-native planning authority. Planning is not source 
 Read before substantial generation or revision:
 
 - `references/repo-aware-discovery.md`: edition, source discovery, and observed versus new target semantics;
+- `references/git-workflow.md`: shared Git discovery, baseline and scoped local commit procedure;
 - `references/repo-specs-document-set.md`: authority and proportionate document architecture;
 - `references/canonical-spec-input.md`: canonical declarations, parser compatibility, and the three quality gates;
 - `references/traceability-and-status-rules.md`: stable IDs, evidence, and authority-first updates.
@@ -23,7 +24,7 @@ Inspect the root, working tree, edition markers, root `package.json`, existing `
 - Both markers: stop; the checkout is invalid or ambiguous.
 - Neither: inspect the owning package and nearby structure, then ask before edition-sensitive planning.
 
-Cite inspected paths. Keep repository facts separate from user inputs, target design, and evidence. Never read or expose `.env*` contents to recommend worktree identity or ports.
+Cite inspected paths. Keep repository facts separate from user inputs, target design, and evidence. Inspect Git read-only using the shared procedure. Preview and discussion requests stay read-only. Never read or expose `.env*` contents to recommend worktree identity or ports.
 
 ## 2. Choose one planning mode
 
@@ -71,6 +72,8 @@ Ask only for missing inputs in a compact clarification pass:
 
 Label recommendations as proposals. A request for comprehensiveness is not permission to invent security or business decisions.
 
+Plan ordinary acceptance against the database selected by the project's applicable configuration. Define the required business outcome in plain language, such as preventing two people from borrowing the same copy at once. Leave the choice of transaction or concurrency mechanism to implementation when it can meet the approved outcome on the required database targets. Name a database-specific acceptance target only when an explicit user or project requirement or a verified compatibility difference makes it material. Ask for a decision only when an unresolved choice changes the business outcome or required coverage, and explain that impact in plain language.
+
 ### Planning convergence
 
 For the next bounded increment, keep a finite blocker/exit checklist in the existing owning records, not a new planning hierarchy. Name each material unresolved decision, why it blocks this increment, its decision owner and closure condition; separate deferrable details and future increments. Batch related decisions into a compact review rather than mechanically splitting preparation, review and reconfirmation into separate rounds.
@@ -85,15 +88,19 @@ Stop refining when the selected increment's material contracts, dependencies, sc
 
 Before writing, present the edition/root, mode, identity/path, intended ownership, outcomes/scope, site strategy/target tuple classification, affected records, justified omissions/extensions, unresolved gates, and initial status/evidence policy. Include planned chart eligibility and README language.
 
+Include the Git state, any required local initialization and baseline, and the planned scoped specification commit in the same confirmation. Use existing approval if it already covers those operations. If only the edits are approved, leave them in the worktree and report the Git operations separately.
+
 Keep three approvals separate:
 
-1. **Generation approval** authorizes the named planning edits only.
+1. **Generation approval** authorizes the named planning edits and any local Git operations included in the approved scope.
 2. **Design/ADR approval** explicitly approves a durable decision; record `Accepted` only for the decision actually accepted. A tuple design approval is not source-existence proof.
-3. **Execution approval** belongs to a bounded WBS dossier in `cabloy-spec-execution`.
+3. **Execution approval** belongs to a bounded WBS dossier in `cabloy-spec-execution-task`.
 
 Do not treat silence, strategy selection, naming confirmation, or generation approval as another approval. Drafts retain `Proposed` ADRs and controlling `TODO(confirm)` gates.
 
 ## 7. Write authority first
+
+Before writing approved records, prepare the approved Git baseline if needed. In an existing repository, reconcile the target paths with the working-tree snapshot. Resolve overlapping edits before writing affected files. If a Git issue only prevents initialization or a commit, finish the approved edits whose attribution is clear and report the pending Git operation.
 
 For a complete new baseline, create:
 
@@ -148,8 +155,10 @@ Planning creation alone initializes delivery as `not-started`, `deferred`, or sp
 
 ## 10. Finish with a bounded execution handoff
 
+After the applicable checks pass, make the approved local specification commit using the shared Git procedure. Include only reviewed changes to the approved planning records and applicable derived charts. Use an English message such as `docs(spec): update billing suite specification`. Keep Git local and report the commit SHA or the reason the edits remain uncommitted. ADR acceptance, WBS execution approval and ATP proof retain their own requirements.
+
 Check that each predecessor can close with evidence available at its own stage. Assign genuinely cross-task acceptance to an integration WBS with explicit dependencies. A required predecessor ATP that needs its successor creates a delivery deadlock even if the WBS graph is acyclic. Surface the conflict and resolve it through the owning planning records before dispatch. Preserve mandatory security, CI, integration and release gates. Include all required edges in task-level Dependencies when overriding phase defaults.
 
 Report edition/mode/path, files changed, omissions, unresolved decisions, approval domains, actual audit results, chart eligibility/freshness/language, and evidence limitations. Identify one candidate WBS increment or finite phase and its dependencies, acceptance proof, and controlling gates.
 
-Use `cabloy-spec-execution` for an individual increment. For requested continuous delivery, hand the suite or range to `cabloy-spec-execution-all` to enumerate the finite batch and obtain any missing execution approval. Neither handoff authorizes adjacent work or release closure.
+Use `cabloy-spec-execution-task` for an individual increment. For requested continuous delivery, hand the suite or range to `cabloy-spec-execution-batch` to enumerate the finite batch and obtain any missing execution approval. Neither handoff authorizes adjacent work or release closure.

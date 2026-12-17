@@ -4,7 +4,7 @@ This guide explains the fastest way to start a Cabloy fullstack project.
 
 ## Create a project with AI
 
-Open a coding assistant with terminal access in the directory where you want to create your project. Copy the prompt for your edition and replace the example project name. The prompts point to this guide so the prerequisite checks and setup steps stay in one place. Not sure which edition to choose? See [Cabloy Editions](/editions/overview).
+Open a coding assistant, use the following prompt for your edition to create a cabloy project. Not sure which edition to choose? See [Cabloy Editions](/editions/overview).
 
 ### Prompt for Cabloy Basic
 
@@ -20,11 +20,16 @@ Follow https://cabloy.com/fullstack/quickstart.html to set up a Cabloy Start pro
 
 To set up the project manually, start with [Prerequisites](#_1-prerequisites) and then [Create a new project](#_2-create-a-new-project).
 
-### Prompt for your first business example
+## Build a library management system with spec-driven development
 
-Once your project is running, open your coding assistant in the project root and try this prompt:
+Use the two prompts below to take a library management system from a feature list to a working application.
+
+### Step 1. Generate the specification
+
+Paste the following prompt to turn the feature list into requirements, implementation tasks, and acceptance criteria.
 
 ```text
+/cabloy-spec-generation
 I’d like to develop a library management system with the features outlined below. Please use this outline as a starting point to analyze the requirements and put together a practical plan.
 1. Administrators
    - View, add, edit, and delete books.
@@ -42,7 +47,15 @@ I’d like to develop a library management system with the features outlined bel
    - Borrowing records track borrowing and return details, along with their review and approval information.
 4. MCP and AI chat
    - Regular users can use MCP and AI chat to browse the book catalog, view book details, check their own borrowing records, and request to borrow or return books.
-   - Administrators can use MCP and AI chat to view borrowing records for all users and review and approve requests to borrow or return books.
+   - Administrators can use MCP and AI chat to view, add, edit, and delete books, view borrowing records for all users, and review and approve requests to borrow or return books.
+```
+
+### Step 2. Implement and verify the system
+
+Send the following prompt to have your assistant carry out the development tasks.
+
+```text
+/cabloy-spec-execution-batch library management
 ```
 
 ## 1. Prerequisites
@@ -211,18 +224,24 @@ Cabloy implements this approach through **Traceable Spec Delivery**:
 PRD → SRS → WBS → ATP → Evidence
 ```
 
-For suite-level work, describe the business capability you want to plan in Claude Code:
+For suite-level work, describe the business capability you want to plan:
 
 ```text
 /cabloy-spec-generation <business description>
 ```
 
-Once a bounded WBS increment is approved, execute it with:
+To implement and verify all remaining tasks, use its suite name.
 
 ```text
-/cabloy-spec-execution <WBS-ID>
+/cabloy-spec-execution-batch <Suite Name>
 ```
 
-These Skills guide planning, specialist implementation, verification, evidence, and progress handoff; they do not replace the suite records that own product, technical, delivery, acceptance, and evidence authority.
+To execute a single approved task, use its work breakdown structure (WBS) ID.
+
+```text
+/cabloy-spec-execution-task <WBS-ID>
+```
+
+See the [library management example](#build-a-library-management-system-with-spec-driven-development) for both prompts in context.
 
 Start with [AI Spec-Driven Development](/ai/ai-spec-driven-development), then continue with [Generate a Cabloy Suite Specification](/ai/playbook-spec-generation) and [Execute an Approved Cabloy Specification Increment](/ai/playbook-spec-execution).
