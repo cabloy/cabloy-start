@@ -312,10 +312,22 @@ export class RenderPageChat extends BeanRenderBase {
                       class="mt-3"
                       data-testid="ai-chat-error"
                     >
-                      {model.imageError ||
-                        model.error ||
-                        model.mutationError ||
-                        locale.ConversationHistoryLoadFailed()}
+                      <div>
+                        {model.error ||
+                          model.imageError ||
+                          model.mutationError ||
+                          locale.ConversationHistoryLoadFailed()}
+                      </div>
+                      {model.hasConfigurationError && (
+                        <a
+                          class="text-decoration-underline"
+                          href="https://cabloy.com/ai/ai-providers-and-models.html#configure-a-deployment"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {locale.ChatConfigurationGuide()}
+                        </a>
+                      )}
                     </VAlert>
                   )}
                   <div

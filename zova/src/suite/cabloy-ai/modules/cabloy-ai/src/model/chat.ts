@@ -16,11 +16,16 @@ import type {
 } from '../api/openapi/schemas.ts';
 import type {
   ChatAgentProgress,
+  ChatConfigurationError,
   ChatSendCommand,
   ChatStreamMessage,
 } from '../lib/aiStreamAdapter.ts';
 
-import { createAiStreamAdapter } from '../lib/aiStreamAdapter.ts';
+import {
+  ChatSendRejectedError,
+  createAiStreamAdapter,
+  isChatConfigurationError,
+} from '../lib/aiStreamAdapter.ts';
 
 export interface IModelOptionsChat extends IDecoratorModelOptions {}
 
@@ -97,11 +102,12 @@ export class ModelChat extends BeanModelBase {
     | 'RequestFailed'
     | 'RequestAborted'
     | 'RequestInterrupted'
-    | 'RequestPending';
+    | 'RequestPending'
+    | ChatConfigurationError;
 
   private _command?: LocalChatSendCommand;
   private _abort?: AbortController;
-  private _task?: Promise<void>;
+  private _task?: Promise<ChatSendCommand | undefined>;
   private _adapter?: ReturnType<typeof createAiStreamAdapter>;
   private _composer?: ServiceComposer;
   private _revision = 0;
@@ -132,6 +138,10 @@ export class ModelChat extends BeanModelBase {
 
   get error(): string | undefined {
     return this._error ? this.scope.locale[this._error]() : undefined;
+  }
+
+  get hasConfigurationError() {
+    return this._error !== undefined && isChatConfigurationError(this._error);
   }
 
   get imageError() {
@@ -923,7 +933,7 @@ export class ModelChat extends BeanModelBase {
     }
   }
 
-  send(text: string): Promise<void> | undefined {
+  send(text: string): Promise<ChatSendCommand | undefined> | undefined {
     text = text.trim();
     if (
       !this._available ||
@@ -949,7 +959,7 @@ export class ModelChat extends BeanModelBase {
     return this._start({ ...draft, conversationId: this.selectedId });
   }
 
-  private async _createAndSend(draft: Omit<LocalChatSendCommand, 'conversationId'>): Promise<void> {
+  private async _createAndSend(draft: Omit<LocalChatSendCommand, 'conversationId'>) {
     const creation = this.create(true);
     const revision = this._revision;
     let conversationId: ConversationId | undefined;
@@ -961,7 +971,7 @@ export class ModelChat extends BeanModelBase {
       }
     }
     if (!this._current(revision) || conversationId === undefined) return;
-    await this._start({ ...draft, conversationId });
+    return this._start({ ...draft, conversationId });
   }
 
   /** A network-ambiguous attempt keeps the same durable request key on retry. */
@@ -980,6 +990,8 @@ export class ModelChat extends BeanModelBase {
 
   private _start(command: LocalChatSendCommand) {
     const revision = ++this._revision;
+    // A rejection of a retry alone cannot settle an earlier ambiguous attempt.
+    const retrying = this._command?.requestKey === command.requestKey;
     this._command = command;
     this._error = undefined;
     this._streamMessage = undefined;
@@ -987,15 +999,21 @@ export class ModelChat extends BeanModelBase {
     this.streaming = true;
     this.unsettled = true;
     this._abort = markRaw(new AbortController());
-    this._task = this._send(command, this._abort, revision);
+    this._task = this._send(command, this._abort, revision, retrying);
     return this._task;
   }
 
-  private async _send(command: ChatSendCommand, abort: AbortController, revision: number) {
+  private async _send(
+    command: ChatSendCommand,
+    abort: AbortController,
+    revision: number,
+    retrying: boolean,
+  ): Promise<ChatSendCommand | undefined> {
     this.$logger.debug('ai.chat.stream started');
     let frame: number | undefined;
     let latestMessage: ChatStreamMessage | undefined;
     let completed = false;
+    let rejection: ChatConfigurationError | undefined;
     const publish = () => {
       frame = undefined;
       const message = latestMessage;
@@ -1021,7 +1039,14 @@ export class ModelChat extends BeanModelBase {
       publish();
       completed = this._streamMessage?.metadata?.status === 'completed';
     } catch (error) {
-      if (this._current(revision) && !abort.signal.aborted) {
+      if (
+        this._current(revision) &&
+        !abort.signal.aborted &&
+        error instanceof ChatSendRejectedError
+      ) {
+        rejection = error.reason;
+        this.$logger.debug(`ai.chat.stream.rejected reason=${rejection}`);
+      } else if (this._current(revision) && !abort.signal.aborted) {
         // Never retain SDK/provider messages or response bodies.
         const names = [
           'TypeError',
@@ -1040,27 +1065,37 @@ export class ModelChat extends BeanModelBase {
       if (frame !== undefined) cancelAnimationFrame(frame);
       if (this._current(revision)) {
         this.streaming = false;
-        // Bridge to authoritative history only after a successful, unaborted finish.
-        if (!completed || abort.signal.aborted) this._streamMessage = undefined;
-        const answer = this._streamMessage;
-        // A completed proposal can be replayed as metadata, but never as a live answer.
-        const answeredRunId = answer?.parts.some(part => part.type === 'text' && part.text.trim())
-          ? answer.metadata?.runId
-          : undefined;
-        try {
-          await this.refresh(revision, answeredRunId);
-        } catch {
-          if (this._current(revision)) {
-            this._streamMessage = undefined;
-            this._error = 'SavedStateUnconfirmed';
-          }
-        }
-        if (this._current(revision)) {
+        if (rejection && !retrying) {
+          this._streamMessage = undefined;
+          this._submittedImageDraftId = undefined;
+          this._command = undefined;
+          this.unsettled = false;
+          this._error = rejection;
           this._abort = undefined;
-          this.$logger.debug('ai.chat.stream reconciled');
+        } else {
+          // Bridge to authoritative history only after a successful, unaborted finish.
+          if (!completed || abort.signal.aborted) this._streamMessage = undefined;
+          const answer = this._streamMessage;
+          // A completed proposal can be replayed as metadata, but never as a live answer.
+          const answeredRunId = answer?.parts.some(part => part.type === 'text' && part.text.trim())
+            ? answer.metadata?.runId
+            : undefined;
+          try {
+            await this.refresh(revision, answeredRunId);
+          } catch {
+            if (this._current(revision)) {
+              this._streamMessage = undefined;
+              this._error = 'SavedStateUnconfirmed';
+            }
+          }
+          if (this._current(revision)) {
+            this._abort = undefined;
+            this.$logger.debug('ai.chat.stream reconciled');
+          }
         }
       }
     }
+    if (this._current(revision) && rejection && !retrying) return command;
   }
 
   async stop() {
