@@ -12,4 +12,7 @@ export default {
   Url: 'URL',
   SiteWeb: 'Web',
   SiteAdmin: 'Admin',
+  SiteAccount: 'Personal center',
+  SiteMcp: 'MCP',
+  SiteAiChat: 'AI chat',
 };

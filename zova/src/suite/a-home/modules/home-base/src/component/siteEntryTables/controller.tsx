@@ -1,65 +1,76 @@
-import { VCard, VCardText, VCardTitle, VCol, VRow, VTable } from 'vuetify/components';
+import { VCard, VCardText, VCardTitle, VCol, VRow } from 'vuetify/components';
 import { BeanControllerBase } from 'zova';
 import { Controller } from 'zova-module-a-bean';
 
-interface SiteEntry {
-  site: 'Web' | 'Admin';
-  href: string;
+interface SitePage {
+  label: 'Home' | 'Account' | 'Mcp' | 'AiChat';
+  path: string;
 }
 
-const siteEntries: SiteEntry[] = [
-  { site: 'Web', href: 'http://localhost:7102/' },
-  { site: 'Admin', href: 'http://localhost:7102/admin/' },
+const sitePages: SitePage[] = [
+  { label: 'Home', path: '/' },
+  { label: 'Account', path: '/home/user/account' },
+  { label: 'Mcp', path: '/cabloy/mcp/quickStart' },
+  { label: 'AiChat', path: '/cabloy/ai/chat' },
 ];
 
 @Controller()
 export class ControllerSiteEntryTables extends BeanControllerBase {
   protected render() {
     const locale = this.scope.locale;
-    const siteLabels = {
-      Web: locale.SiteWeb(),
-      Admin: locale.SiteAdmin(),
-    };
-    const tables = [
-      { title: locale.VonaIntegratedSsr(), entries: siteEntries },
-      {
-        title: locale.ZovaStandaloneSsr(),
-        entries: siteEntries.map(entry => ({
-          ...entry,
-          href: entry.href.replace(':7102', ':9000'),
-        })),
-      },
+    const sites = [
+      { title: locale.SiteWeb(), basePath: '' },
+      { title: locale.SiteAdmin(), basePath: '/admin' },
     ];
+    const groups = [
+      { title: locale.VonaIntegratedSsr(), origin: 'http://localhost:7102' },
+      { title: locale.ZovaStandaloneSsr(), origin: 'http://localhost:9000' },
+    ];
+    const pageLabels = {
+      Home: locale.Home(),
+      Account: locale.SiteAccount(),
+      Mcp: locale.SiteMcp(),
+      AiChat: locale.SiteAiChat(),
+    };
 
     return (
       <VRow>
-        {tables.map(table => (
-          <VCol cols={12} md={6}>
-            <VCard class="h-100" variant="flat">
-              <VCardTitle>{table.title}</VCardTitle>
+        {groups.map(group => (
+          <VCol key={group.origin} cols={12}>
+            <VCard tag="section" variant="flat" border>
+              <VCardTitle tag="h2">{group.title}</VCardTitle>
               <VCardText>
-                <div class="overflow-x-auto">
-                  <VTable class="w-100">
-                    <thead>
-                      <tr>
-                        <th scope="col">{locale.SsrSite()}</th>
-                        <th scope="col">{locale.Url()}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {table.entries.map(entry => (
-                        <tr>
-                          <th scope="row">{siteLabels[entry.site]}</th>
-                          <td>
-                            <a href={entry.href} rel="noreferrer">
-                              {entry.href}
-                            </a>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </VTable>
-                </div>
+                <VRow>
+                  {sites.map(site => (
+                    <VCol key={site.basePath} cols={12} md={6}>
+                      <section class="border rounded pa-4">
+                        <h3 class="text-subtitle-1 font-weight-bold mb-2">{site.title}</h3>
+                        <ul class="d-flex flex-column ga-2">
+                          {sitePages.map(page => {
+                            const href = `${group.origin}${site.basePath}${page.path}`;
+                            return (
+                              <li key={page.path}>
+                                <a
+                                  class="text-primary text-decoration-none"
+                                  href={href}
+                                  rel="noreferrer"
+                                >
+                                  {pageLabels[page.label]}{' '}
+                                  <span
+                                    class="text-medium-emphasis"
+                                    style={{ overflowWrap: 'anywhere' }}
+                                  >
+                                    ({href})
+                                  </span>
+                                </a>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </section>
+                    </VCol>
+                  ))}
+                </VRow>
               </VCardText>
             </VCard>
           </VCol>
