@@ -580,19 +580,17 @@ async function expectHeaderPopupBounds(popup: Locator, width: number) {
 async function expectSiteEntryTables(page: Page, integratedTitle: string, standaloneTitle: string) {
   await expect(page.getByText(integratedTitle, { exact: true })).toBeVisible();
   await expect(page.getByText(standaloneTitle, { exact: true })).toBeVisible();
-  await expect(
-    page.getByRole('link', { name: 'http://localhost:7102/', exact: true }),
-  ).toHaveAttribute('href', 'http://localhost:7102/');
-  await expect(
-    page.getByRole('link', { name: 'http://localhost:7102/admin/', exact: true }),
-  ).toHaveAttribute('href', 'http://localhost:7102/admin/');
-  await expect(
-    page.getByRole('link', { name: 'http://localhost:9000/', exact: true }),
-  ).toHaveAttribute('href', 'http://localhost:9000/');
-  await expect(
-    page.getByRole('link', { name: 'http://localhost:9000/admin/', exact: true }),
-  ).toHaveAttribute('href', 'http://localhost:9000/admin/');
-  await expect(page.locator('a[href^="http://localhost:"]')).toHaveCount(4);
+
+  const origins = ['http://localhost:7102', 'http://localhost:9000'];
+  const sitePaths = ['', '/admin'];
+  const pagePaths = ['/', '/home/user/account', '/cabloy/mcp/quickStart', '/cabloy/ai/chat'];
+  const expectedUrls = origins.flatMap(origin =>
+    sitePaths.flatMap(sitePath => pagePaths.map(pagePath => `${origin}${sitePath}${pagePath}`)),
+  );
+  for (const url of expectedUrls) {
+    await expect(page.locator(`a[href="${url}"]`)).toHaveCount(1);
+  }
+  await expect(page.locator('a[href^="http://localhost:"]')).toHaveCount(expectedUrls.length);
   await expect(page.getByText(/Commerce/)).toHaveCount(0);
 }
 
