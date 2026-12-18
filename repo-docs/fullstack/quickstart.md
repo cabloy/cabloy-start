@@ -50,6 +50,8 @@ I’d like to develop a library management system with the features outlined bel
    - Administrators can use MCP and AI chat to view, add, edit, and delete books, view borrowing records for all users, and review and approve requests to borrow or return books.
 ```
 
+AI also generates a Gantt chart and a burndown chart automatically, so you can [track development progress](/ai/playbook-spec-generation#track-development-progress) at any time.
+
 ### Step 2. Implement and verify the system
 
 Send the following prompt to have your assistant carry out the development tasks.
@@ -57,6 +59,8 @@ Send the following prompt to have your assistant carry out the development tasks
 ```text
 /cabloy-spec-execution-batch library management
 ```
+
+Once the batch is complete, use `cabloy-spec-generation` to add or change requirements, then use `cabloy-spec-execution-batch` to start the next development iteration.
 
 ## 1. Prerequisites
 
