@@ -2187,7 +2187,7 @@ importers:
   src/suite-vendor/a-file:
     dependencies:
       vona-module-a-file:
-        specifier: ^5.0.8
+        specifier: ^5.0.9
         version: link:modules/a-file
       vona-module-file-cloudflare:
         specifier: ^5.0.5
