@@ -1,6 +1,6 @@
 {
   "name": "vona-module-a-image",
-  "version": "5.0.11",
+  "version": "5.0.12",
   "description": "",
   "keywords": [
     "Vona Module"
@@ -47,7 +47,7 @@
   },
   "title": "a-image",
   "vonaModule": {
-    "fileVersion": 1,
+    "fileVersion": 2,
     "dependencies": {
       "a-index": "5.0.0",
       "a-orm": "5.0.0",
