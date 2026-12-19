@@ -15,8 +15,11 @@ import { $QueryEnsureLoaded } from 'zova-module-a-model';
 import { ZButton } from 'zova-module-start-button';
 import { createCompoundFormFieldState, renderCompoundFormField } from 'zova-module-start-form';
 
+import type { ApiApiFilegetUploadPolicyResponseBody } from '../../api/file.ts';
+import type { IFileSelectionRules } from '../../lib/fileSelection.ts';
 import type { IFilePreviewItem } from '../../types/file.ts';
 
+import { resolveFileSelectionRules, validateFileSelection } from '../../lib/fileSelection.ts';
 import {
   formatFileDate,
   formatFileSize,
@@ -48,12 +51,6 @@ export interface ControllerFormFieldFileProps extends IFormFieldComponentOptions
   options?: IResourceFormFieldFileOptions;
 }
 
-interface IUploadPolicyState {
-  acceptAttr?: string;
-  multiple: boolean;
-  pending: boolean;
-}
-
 @Controller()
 export class ControllerFormFieldFile extends BeanControllerBase {
   static $propsDefault = {
@@ -65,7 +62,7 @@ export class ControllerFormFieldFile extends BeanControllerBase {
   static $componentOptions: IComponentOptions = { inheritAttrs: false, deepExtendDefault: true };
 
   fileInputRef?: HTMLInputElement;
-  errorMessage?: string;
+  uploadErrors: string[] = [];
   isUploading = false;
   currentValue?: TableIdentity | TableIdentity[] | string;
   currentOptions: IResourceFormFieldFileOptions = {};
@@ -90,13 +87,15 @@ export class ControllerFormFieldFile extends BeanControllerBase {
           this.$$formField = $$formField;
           this.currentValue = propsBucket.value as TableIdentity | TableIdentity[] | string;
           this.currentOptions = (propsBucket.options ?? {}) as IResourceFormFieldFileOptions;
-          const policyState = this._getUploadPolicyState(this.currentOptions);
+          const query = this._getUploadPolicyQuery(this.currentOptions);
+          const policy = query?.data;
+          const multiple = this._getEffectiveMultiple(this.currentOptions, policy);
+          const accept = resolveFileSelectionRules(this.currentOptions, policy).accept;
           const items = this._getPreviewItems(this.currentValue);
-          const maxCount = this._getMaxCount(this.currentOptions);
+          const maxCount = this._getMaxCount(this.currentOptions, multiple);
           const readonly = !!propsBucket.readonly;
           return renderCompoundFormField(renderContext, $$formField, {
             state: this._compoundFormFieldState,
-            localErrorMessage: this.errorMessage,
             renderControl: ({ disabled, readonly: fieldReadonly }) => {
               if (readonly) {
                 return (
@@ -109,9 +108,9 @@ export class ControllerFormFieldFile extends BeanControllerBase {
                   </div>
                 );
               }
-              const uploadDisabled =
-                disabled || fieldReadonly || this.isUploading || policyState.pending;
-              const showChooser = policyState.multiple || items.length < maxCount;
+              const policyPending =
+                !!query && policy === undefined && (query.isPending || query.isFetching);
+              const uploadDisabled = disabled || fieldReadonly || this.isUploading || policyPending;
               return (
                 <div class="d-flex flex-column ga-3">
                   <ClientOnly>
@@ -121,8 +120,8 @@ export class ControllerFormFieldFile extends BeanControllerBase {
                       }}
                       class="d-none"
                       type="file"
-                      accept={policyState.acceptAttr}
-                      multiple={policyState.multiple}
+                      accept={accept}
+                      multiple={multiple}
                       onClick={event => {
                         event.stopPropagation();
                       }}
@@ -132,17 +131,16 @@ export class ControllerFormFieldFile extends BeanControllerBase {
                     />
                   </ClientOnly>
                   <div class="d-flex flex-wrap align-center ga-3">
-                    {showChooser && (
+                    {(!multiple || items.length < maxCount) && (
                       <VBtn
                         color="primary"
                         disabled={uploadDisabled}
                         nativeOnClick={() => {
                           if (uploadDisabled) return;
-                          this._applyInputPolicy(policyState);
                           this.fileInputRef?.click();
                         }}
                       >
-                        {this._getUploadButtonText(items.length, policyState.multiple)}
+                        {this._getUploadButtonText(items.length, multiple)}
                       </VBtn>
                     )}
                     {this.isUploading && (
@@ -161,6 +159,13 @@ export class ControllerFormFieldFile extends BeanControllerBase {
                       </span>
                     )}
                   </div>
+                  {this.uploadErrors.length > 0 && (
+                    <ul class="text-error text-body-small ml-4" role="alert">
+                      {this.uploadErrors.map((message, index) => (
+                        <li key={index}>{message}</li>
+                      ))}
+                    </ul>
+                  )}
                   {items.map((item, index) =>
                     this._renderPreview(
                       item,
@@ -234,49 +239,26 @@ export class ControllerFormFieldFile extends BeanControllerBase {
     return this.$$modelFile.getUploadPolicy(options?.fileScene);
   }
 
-  private _getUploadPolicyState(options?: IResourceFormFieldFileOptions): IUploadPolicyState {
-    const query = this._getUploadPolicyQuery(options);
-    const policy = query?.data;
-    return {
-      acceptAttr: this._getAcceptAttr(options, policy),
-      multiple: this._getEffectiveMultiple(options, policy),
-      pending: query ? query.data === undefined && !!(query.isPending || query.isFetching) : false,
-    };
-  }
-
-  private _getCachedUploadPolicy(options?: IResourceFormFieldFileOptions) {
-    return this._getUploadPolicyQuery(options)?.data;
-  }
-
-  private async _waitForUploadPolicy(options?: IResourceFormFieldFileOptions) {
-    await $QueryEnsureLoaded(() => this._getUploadPolicyQuery(options));
-  }
-
   private _getEffectiveMultiple(
-    options?: IResourceFormFieldFileOptions,
-    policy = this._getCachedUploadPolicy(options),
+    options: IResourceFormFieldFileOptions,
+    policy?: ApiApiFilegetUploadPolicyResponseBody,
   ) {
-    return !!(options?.multiple ?? policy?.multiple);
-  }
-
-  private _applyInputPolicy(policyState: IUploadPolicyState) {
-    if (!this.fileInputRef) return;
-    this.fileInputRef.accept = policyState.acceptAttr ?? '';
-    this.fileInputRef.multiple = policyState.multiple;
+    return !!(options.multiple ?? policy?.multiple);
   }
 
   private async _handleFileChange(event: Event, disableNotifyChanged?: boolean) {
     const input = event.target as HTMLInputElement;
     const files = Array.from(input.files ?? []);
     input.value = '';
-    if (!files.length) return;
-    this.errorMessage = undefined;
+    if (!files.length || this.isUploading) return;
+    this.uploadErrors = [];
+    const options = this.currentOptions;
     this.isUploading = true;
     try {
-      const options = this.currentOptions;
-      const fileScene = this._getFileScene(options);
-      await this._waitForUploadPolicy(options);
-      const policy = this._getCachedUploadPolicy(options);
+      const fileScene = options.fileScene;
+      if (!fileScene) throw new Error('should specify file upload scene');
+      const query = await $QueryEnsureLoaded(() => this._getUploadPolicyQuery(options));
+      const policy = query?.data;
       const multiple = this._getEffectiveMultiple(options, policy);
       const currentIds = this._normalizeFileIds(this.currentValue);
       const filesToUpload = multiple ? files : files.slice(0, 1);
@@ -285,38 +267,45 @@ export class ControllerFormFieldFile extends BeanControllerBase {
         ? currentIds.length + filesToUpload.length
         : filesToUpload.length;
       if (nextCountCandidate > maxCount) {
-        this.errorMessage = this.scope.locale.TooManyFiles(maxCount);
+        this.uploadErrors = [this.scope.locale.TooManyFiles(maxCount)];
         return;
       }
-      const uploadedItems: IFilePreviewItem[] = [];
+      const rules = resolveFileSelectionRules(options, policy);
+      const uploadedIds: TableIdentity[] = [];
       for (const file of filesToUpload) {
-        const message = this._validateFile(file, options);
+        const message = this._validateFile(file, rules);
         if (message) {
-          this.errorMessage = message;
+          this.uploadErrors.push(`${file.name}: ${message}`);
           continue;
         }
-        const uploaded = await this._uploadFile(fileScene, file, policy?.directUpload ?? false);
-        const item: IFilePreviewItem = {
-          id: uploaded.id as TableIdentity,
-          filename: uploaded.filename ?? undefined,
-          contentType: uploaded.contentType ?? undefined,
-          size: uploaded.size ?? undefined,
-          uploadedAt: uploaded.uploadedAt,
-          downloadUrl: uploaded.url ?? undefined,
-          public: uploaded.public ?? undefined,
-          signed: uploaded.signed ?? undefined,
-        };
-        this.uploadedPreviewMap[String(item.id)] = item;
-        uploadedItems.push(item);
+        try {
+          const uploaded = await this._uploadFile(fileScene, file, policy?.directUpload ?? false);
+          const item: IFilePreviewItem = {
+            id: uploaded.id as TableIdentity,
+            filename: uploaded.filename ?? undefined,
+            contentType: uploaded.contentType ?? undefined,
+            size: uploaded.size ?? undefined,
+            uploadedAt: uploaded.uploadedAt,
+            downloadUrl: uploaded.url ?? undefined,
+            public: uploaded.public ?? undefined,
+            signed: uploaded.signed ?? undefined,
+          };
+          this.uploadedPreviewMap[String(item.id)] = item;
+          uploadedIds.push(item.id);
+        } catch (error) {
+          this.$logger.debug('file.upload.itemFailed');
+          this.uploadErrors.push(`${file.name}: ${this._getUploadErrorMessage(error)}`);
+        }
       }
-      if (!uploadedItems.length) return;
-      const nextIds = multiple
-        ? [...currentIds, ...uploadedItems.map(item => item.id)]
-        : [uploadedItems[uploadedItems.length - 1].id];
+      if (!uploadedIds.length) return;
+      const nextIds = multiple ? [...currentIds, ...uploadedIds] : uploadedIds;
       this._setFieldValue(nextIds, disableNotifyChanged, multiple);
-      this.errorMessage = undefined;
-    } catch (err: any) {
-      this.errorMessage = err?.message ?? this.scope.locale.FileUploadFailed();
+      if (!multiple) {
+        for (const id of currentIds) delete this.uploadedPreviewMap[String(id)];
+      }
+    } catch (error) {
+      this.$logger.debug('file.upload.batchFailed');
+      this.uploadErrors.push(this._getUploadErrorMessage(error));
     } finally {
       this.isUploading = false;
     }
@@ -339,19 +328,22 @@ export class ControllerFormFieldFile extends BeanControllerBase {
     return await this.scope.api.file.finalizeDirectUpload({ fileId: response.id });
   }
 
-  private _getFileScene(options: IResourceFormFieldFileOptions) {
-    if (!options.fileScene) throw new Error('should specify file upload scene');
-    return options.fileScene;
+  private _getUploadErrorMessage(error: unknown) {
+    if (error instanceof Error && error.message) return error.message;
+    return this.scope.locale.FileUploadFailed();
   }
 
   private _removeItem(fileId: TableIdentity, disableNotifyChanged?: boolean) {
-    const multiple = this._getEffectiveMultiple(this.currentOptions);
+    if (this.isUploading) return;
+    const multiple = this._getEffectiveMultiple(
+      this.currentOptions,
+      this._getUploadPolicyQuery(this.currentOptions)?.data,
+    );
     const fileIds = this._normalizeFileIds(this.currentValue).filter(
       id => String(id) !== String(fileId),
     );
     delete this.uploadedPreviewMap[String(fileId)];
     this._setFieldValue(fileIds, disableNotifyChanged, multiple);
-    this.errorMessage = undefined;
   }
 
   private _setFieldValue(
@@ -413,10 +405,7 @@ export class ControllerFormFieldFile extends BeanControllerBase {
     return value ? [value as TableIdentity] : [];
   }
 
-  private _getMaxCount(
-    options: IResourceFormFieldFileOptions,
-    multiple = this._getEffectiveMultiple(options),
-  ) {
+  private _getMaxCount(options: IResourceFormFieldFileOptions, multiple: boolean) {
     return multiple ? Math.max(options.maxCount ?? 1, 1) : 1;
   }
 
@@ -426,57 +415,16 @@ export class ControllerFormFieldFile extends BeanControllerBase {
     return this.scope.locale.ReplaceFile();
   }
 
-  private _getAcceptAttr(
-    options?: IResourceFormFieldFileOptions,
-    policy = this._getCachedUploadPolicy(options),
-  ) {
-    if (!options) return undefined;
-    if (typeof options.accept === 'string') return options.accept;
-    if (options.accept?.length) return options.accept.join(',');
-    const values = [
-      ...(options.mimeTypes ?? policy?.mimeTypes ?? []),
-      ...(options.extensions ?? policy?.extensions ?? []),
-    ];
-    return values.length ? values.join(',') : undefined;
-  }
-
-  private _validateFile(file: File, options: IResourceFormFieldFileOptions) {
-    const tokens = this._collectAcceptTokens(options);
-    if (tokens.length && !this._matchesAccept(file, tokens))
-      return this.scope.locale.InvalidFileType();
-    const maxSize = options.maxSize ?? this._getCachedUploadPolicy(options)?.maxSize;
-    if (typeof maxSize === 'number' && file.size > maxSize)
-      return this.scope.locale.FileTooLarge(formatFileSize(maxSize));
-    if (typeof options.minSize === 'number' && file.size < options.minSize)
-      return this.scope.locale.FileTooSmall(formatFileSize(options.minSize));
+  private _validateFile(file: File, rules: IFileSelectionRules) {
+    switch (validateFileSelection(file, rules)) {
+      case 'type':
+        return this.scope.locale.InvalidFileType();
+      case 'maxSize':
+        return this.scope.locale.FileTooLarge(formatFileSize(rules.maxSize));
+      case 'minSize':
+        return this.scope.locale.FileTooSmall(formatFileSize(rules.minSize));
+    }
     return undefined;
-  }
-
-  private _collectAcceptTokens(options: IResourceFormFieldFileOptions) {
-    const accept = options.accept
-      ? Array.isArray(options.accept)
-        ? options.accept
-        : options.accept.split(',')
-      : [];
-    const policy = this._getCachedUploadPolicy(options);
-    return [
-      ...accept,
-      ...(options.mimeTypes ?? policy?.mimeTypes ?? []),
-      ...(options.extensions ?? policy?.extensions ?? []),
-    ]
-      .map(item => item.trim().toLowerCase())
-      .filter(Boolean);
-  }
-
-  private _matchesAccept(file: File, tokens: string[]) {
-    const mimeType = file.type.toLowerCase();
-    const extensionIndex = file.name.lastIndexOf('.');
-    const extension = extensionIndex === -1 ? '' : file.name.slice(extensionIndex).toLowerCase();
-    return tokens.some(token => {
-      if (token.startsWith('.')) return extension === token;
-      if (token.endsWith('/*')) return mimeType.startsWith(token.slice(0, -1));
-      return mimeType === token;
-    });
   }
 
   private async _openDownloadUrl(downloadUrl: string) {
