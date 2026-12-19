@@ -116,8 +116,12 @@ export class ControllerFormFieldImage extends BeanControllerBase {
                 onBeforeUpload={(fileCount, policy) => {
                   return this._validateUploadCount(fileCount, policy.multiple);
                 }}
-                onUploadedBatch={(uploaded, policy) => {
-                  this._handleUploaded(uploaded, propsBucket.disableNotifyChanged, policy.multiple);
+                onUploaded={uploaded => {
+                  this._handleUploaded(
+                    uploaded,
+                    propsBucket.disableNotifyChanged,
+                    this._getEffectiveMultiple(this.currentOptions),
+                  );
                 }}
                 onError={error => {
                   this.errorMessage = error.message;
@@ -129,7 +133,7 @@ export class ControllerFormFieldImage extends BeanControllerBase {
                   const maxCount = this._getMaxCount(this.currentOptions, multiple);
                   const uploadDisabled =
                     disabled || fieldReadonly || state.isUploading || state.policy.pending;
-                  const showChooser = multiple || items.length < maxCount;
+                  const showChooser = !multiple || items.length < maxCount;
                   return (
                     <div class="d-flex flex-column ga-3">
                       <div class="d-flex flex-wrap align-center ga-3">
@@ -214,8 +218,7 @@ export class ControllerFormFieldImage extends BeanControllerBase {
   ) {
     const previewUrl = item.url ? this._resolvePreviewUrl(item.url) : undefined;
     const passportCode = this._getDeliveryPassportCode();
-    const src =
-      previewUrl && passportCode ? this._resolvePreviewUrl(previewUrl, passportCode) : undefined;
+    const src = previewUrl ? this._resolvePreviewUrl(previewUrl, passportCode) : undefined;
     return (
       <VCard key={`${item.id}-${index}`} variant="tonal">
         <div class="bg-surface-variant" style={{ aspectRatio: '1 / 1' }}>
@@ -295,26 +298,19 @@ export class ControllerFormFieldImage extends BeanControllerBase {
   }
 
   private _handleUploaded(
-    uploaded: IImageUploaderResult[],
+    uploaded: IImageUploaderResult,
     disableNotifyChanged: boolean | undefined,
     multiple: boolean,
   ) {
     const currentIds = this._normalizeValueToImageIds(this.currentValue, multiple);
     const maxCount = this._getMaxCount(this.currentOptions, multiple);
-    const uploadedItems = uploaded.map(item => this._createPreviewItem(item));
-    const nextCountCandidate = multiple
-      ? currentIds.length + uploadedItems.length
-      : uploadedItems.length;
-    if (nextCountCandidate > maxCount) {
+    if (multiple && currentIds.length >= maxCount) {
       this.errorMessage = this.scope.locale.TooManyImages(maxCount);
       return;
     }
-    for (const item of uploadedItems) {
-      this.uploadedPreviewMap[String(item.id)] = item;
-    }
-    const nextIds = multiple
-      ? [...currentIds, ...uploadedItems.map(item => item.id)]
-      : [uploadedItems[uploadedItems.length - 1].id];
+    const item = this._createPreviewItem(uploaded);
+    this.uploadedPreviewMap[String(item.id)] = item;
+    const nextIds = multiple ? [...currentIds, item.id] : [item.id];
     this.errorMessage = undefined;
     this._setFieldValue(nextIds, disableNotifyChanged, multiple);
   }

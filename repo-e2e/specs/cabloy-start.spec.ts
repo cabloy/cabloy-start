@@ -5082,7 +5082,7 @@ test(
 );
 
 test(
-  'image field consumes scene processing policy before upload',
+  'image field applies scene processing and allows replacing an uploaded image',
   { tag: ['@admin', '@flow'] },
   async ({ page }) => {
     await loginAsAdmin(page);
@@ -5113,9 +5113,8 @@ test(
       context.fillRect(0, 0, canvas.width, canvas.height);
       return canvas.toDataURL('image/png').split(',')[1]!;
     });
-    const input = page
-      .getByRole('group', { name: 'Student Image', exact: true })
-      .locator('input[type="file"]');
+    const field = page.getByRole('group', { name: 'Student Image', exact: true });
+    const input = field.locator('input[type="file"]');
     await expect(input).toHaveCount(1);
     await expect(input).toBeEnabled();
     await input.setInputFiles({
@@ -5129,6 +5128,35 @@ test(
     await expect(cropDialog).toBeHidden();
     await expect(input).toBeEnabled();
     expect(uploads).toEqual([]);
+
+    const filenames = ['first-image.jpg', 'replacement-image.jpg'];
+    let uploadCount = 0;
+    await page.route('**/api/image/upload', async route => {
+      const filename = filenames[uploadCount++];
+      await route.fulfill({
+        json: {
+          code: 0,
+          data: { id: uploadCount, filename, url: `data:image/png;base64,${png}` },
+        },
+      });
+    });
+
+    const replaceButton = field.getByRole('button', { name: 'Replace Image', exact: true });
+    for (const filename of filenames) {
+      await input.setInputFiles({
+        name: 'scene-processing.png',
+        mimeType: 'image/png',
+        buffer: Buffer.from(png, 'base64'),
+      });
+      await expect(cropDialog).toBeVisible();
+      await cropDialog.getByRole('button', { name: 'Apply Crop', exact: true }).click();
+      const preview = field.getByRole('img', { name: filename, exact: true });
+      await expect(preview).toBeVisible();
+      await expect(preview).toHaveJSProperty('naturalWidth', 640);
+      await expect(replaceButton).toBeEnabled();
+    }
+    await expect(field.getByRole('img', { name: filenames[0], exact: true })).toHaveCount(0);
+    expect(uploads).toEqual(['POST', 'POST']);
   },
 );
 

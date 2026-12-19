@@ -54,7 +54,7 @@ export class TableCellImage extends BeanBase implements ITableCellRender {
     if (!previewUrl) return item.filename ?? fallbackValue;
     const size = options.size ?? 40;
     const passportCode = this._getDeliveryPassportCode();
-    const src = passportCode ? this._resolvePreviewUrl(previewUrl, passportCode) : undefined;
+    const src = this._resolvePreviewUrl(previewUrl, passportCode);
     const title = buildImagePreviewTitle(
       renderContext.$celScope.property?.title ?? renderContext.$celScope.name,
       preview.count,
