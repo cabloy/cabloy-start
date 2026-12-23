@@ -213,9 +213,13 @@ If the emitted contract is wrong, regeneration will only spread the mistake.
 
 ### Stage 3: Module ownership and generation
 
-Regenerate the frontend consumer path deliberately.
+Before running either OpenAPI command, locate the actual Zova consumer module that owns the affected operations. Check the module directory and manifest, the active application composition, and the module's existing OpenAPI operation selection when present. Do not infer the consumer from the Vona module name.
 
-Configure module ownership when needed:
+- **Existing affected consumer:** initialize its OpenAPI configuration only if needed, select the actual affected operations, and regenerate.
+- **Required consumer not yet present:** retain the emitted OpenAPI proof separately and record the missing consumer as a blocker to synchronization. If the approved scope includes that consumer, use the existing Zova scaffold workflow to create and compose it first; otherwise hand off the prerequisite. For WBS work, give the prerequisite a dependency path that does not itself wait for regeneration.
+- **No affected Zova consumer:** retain producer proof and report that no frontend generation applies. Do not fabricate generated artifacts or claim a verified consumer handoff.
+
+Configure an existing module for OpenAPI generation when needed:
 
 ```bash
 npm run zova :openapi:config <module-name>
@@ -227,7 +231,7 @@ For AI development, both Cabloy Basic and Cabloy Start should default to managed
 npm run contract:generate:isolated -- <module-name>
 ```
 
-This isolated path reuses the existing Zova generator and module ownership checks, but starts Vona in an isolated test run without Playwright. Its claim-backed test resources are cleaned after success and retained on failure; generated SDK files remain shared workspace output, so serialize concurrent generation and do not assume rollback.
+This isolated path reuses the existing Zova generator and module ownership checks, but starts Vona in an isolated test run without Playwright. On an ordinary generator/test-child failure it retains selected logs in the ignored `vona/.vona-test-diagnostics/<runId>/` archive while cleaning claim-backed disposable resources; startup, shutdown, interruption, or cleanup uncertainty retains the claim-backed resources. Generated SDK files remain shared workspace output, so serialize concurrent generation and do not assume rollback.
 
 Use the direct command only as a deliberate exception when a specific development or external Swagger source is required:
 

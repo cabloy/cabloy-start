@@ -1,6 +1,6 @@
 ---
 name: cabloy-zova-source-reading
-description: Use this skill when the user wants to read, trace, or explain Zova frontend source code rather than scaffold new code: where a page/component/model/behavior/SSR flow is implemented, how a runtime path works internally, why a plain controller field is reactive, how Zova differs from generic Vue 3 habits, or which files to read first. Trigger for requests about Zova source reading, runtime tracing, Vue-vs-Zova explanation, controller/bean/IoC mental models, or the Zova-native way to understand frontend behavior. Do not use it for normal frontend scaffolding or backend/frontend contract regeneration.
+description: 'Use this skill when the user wants to read, trace, or explain Zova frontend source code rather than scaffold new code: where a page/component/model/behavior/SSR flow is implemented, how a runtime path works internally, why a plain controller field is reactive, how Zova differs from generic Vue 3 habits, or which files to read first. Trigger for requests about Zova source reading, runtime tracing, Vue-vs-Zova explanation, controller/bean/IoC mental models, or the Zova-native way to understand frontend behavior. Do not use it for normal frontend scaffolding or backend/frontend contract regeneration.'
 ---
 
 # Cabloy Zova Source Reading
@@ -25,10 +25,7 @@ Check the repository root for these marker files:
 
 Interpretation:
 
-- only `__CABLOY_BASIC__` present → this is Cabloy Basic
-- only `__CABLOY_START__` present → this is Cabloy Start
-- both markers present → treat the repository as ambiguous or invalid and stop before making edition-specific assumptions
-- neither marker present → inspect the owning package scripts and nearby repository structure, then ask before making an edition-specific assumption
+[Shared edition detection](../cabloy-workflow/references/shared-boundaries.md#edition-detection) applies before making edition-specific assumptions.
 
 This matters most when the analysis becomes UI-sensitive, SSR-site-sensitive, flavor-sensitive, or module-set-sensitive.
 

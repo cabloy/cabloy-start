@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 const output = execFileSync('npm', ['pack', '--json', '--dry-run', '--ignore-scripts'], {
   encoding: 'utf8',
@@ -10,6 +10,14 @@ const files = new Set(packageInfo.files.map(entry => entry.path));
 const managedAdapters = JSON.parse(
   readFileSync('repo-agent-governance/managed-assets.json', 'utf8'),
 ).assets.map(asset => asset.target);
+const transcriptFixtures = readdirSync('repo-agent-governance/evals/transcripts')
+  .filter(path => path.endsWith('.json'))
+  .sort()
+  .map(path => `repo-agent-governance/evals/transcripts/${path}`);
+const modelFixtures = readdirSync('repo-agent-governance/evals/model-responses')
+  .filter(path => path.endsWith('.json'))
+  .sort()
+  .map(path => `repo-agent-governance/evals/model-responses/${path}`);
 const required = [
   'scripts/bootstrapAgentGovernance.mjs',
   'scripts/init.ts',
@@ -21,6 +29,32 @@ const required = [
   'repo-agent-governance/tools/spec-audit/audit.mjs',
   'repo-agent-governance/tools/evidence-paths/sanitize.mjs',
   'repo-agent-governance/tools/worktree-environment/local-ports.mjs',
+  'repo-agent-governance/tools/skill-audit/audit.mjs',
+  'repo-agent-governance/tools/skill-audit/eval-runner.mjs',
+  'repo-agent-governance/tools/skill-audit/model-eval.mjs',
+  'repo-agent-governance/tools/skill-audit/manual-model-eval.mjs',
+  'repo-agent-governance/tools/skill-audit/model-replay.mjs',
+  'repo-agent-governance/tools/skill-audit/routing-probe-replay.mjs',
+  'repo-agent-governance/tools/skill-audit/routing-signal-audit.mjs',
+  'repo-agent-governance/model-eval-baseline.json',
+  'repo-agent-governance/tools/skill-audit/eval-fixtures.mjs',
+  'repo-agent-governance/tools/skill-audit/governance-report.mjs',
+  'repo-agent-governance/tools/skill-audit/context-report.mjs',
+  'repo-agent-governance/tools/skill-audit/command-report.mjs',
+  'repo-agent-governance/tools/skill-audit/governance-gate.mjs',
+  'repo-agent-governance/tools/skill-audit/governance-summary.mjs',
+  'repo-agent-governance/context-allowlist.json',
+  'repo-agent-governance/command-allowlist.json',
+  'repo-agent-governance/command-baseline.json',
+  'repo-agent-governance/evals/commands/command-context.json',
+  'repo-agent-governance/evals/commands/command-semantic.json',
+  'repo-agent-governance/evals/routing-probes.json',
+  'repo-agent-governance/context-baseline.json',
+  'repo-agent-governance/baseline-changes.json',
+  'repo-agent-governance/skills/cabloy-workflow/references/shared-boundaries.md',
+  'repo-agent-governance/skills/cabloy-workflow/references/routing.json',
+  ...transcriptFixtures,
+  ...modelFixtures,
   'repo-agent-governance/tools/spec-charts/spec-parser.mjs',
   'repo-agent-governance/tools/spec-charts/generate-implementation-charts.mjs',
   'repo-agent-governance/tools/spec-execution/next-wbs.mjs',

@@ -1,6 +1,6 @@
 ---
 name: cabloy-resource-field-update
-description: Use this skill whenever the user wants to update a field on an existing Cabloy backend resource: add a new persisted field, refine validation, add enum-like constraints, attach or change ZovaRender.field / ZovaRender.cell metadata, decide whether vonaModule.fileVersion should change, or demonstrate a custom frontend renderer for a backend field. Trigger when the request is specifically about modifying an existing resource field thread rather than creating a new CRUD/resource thread. Prefer it for backend-first field-update work that may branch into renderer-aware frontend follow-up. Do not use it for initial backend scaffolding, generic frontend scaffolding, or stale generated contract diagnosis.
+description: 'Use this skill whenever the user wants to update a field on an existing Cabloy backend resource: add a new persisted field, refine validation, add enum-like constraints, attach or change ZovaRender.field / ZovaRender.cell metadata, decide whether vonaModule.fileVersion should change, or demonstrate a custom frontend renderer for a backend field. Trigger when the request is specifically about modifying an existing resource field thread rather than creating a new CRUD/resource thread. Prefer it for backend-first field-update work that may branch into renderer-aware frontend follow-up. Do not use it for initial backend scaffolding, generic frontend scaffolding, or stale generated contract diagnosis.'
 ---
 
 # Cabloy Resource Field Update
@@ -38,10 +38,7 @@ Check the repository root for these marker files:
 
 Interpretation:
 
-- only `__CABLOY_BASIC__` present → this is Cabloy Basic
-- only `__CABLOY_START__` present → this is Cabloy Start
-- both markers present → treat the repository as ambiguous or invalid and stop before making edition-specific assumptions
-- neither marker present → inspect the owning package scripts and nearby repository structure, then ask before making an edition-specific assumption
+[Shared edition detection](../cabloy-workflow/references/shared-boundaries.md#edition-detection) applies before making edition-specific assumptions.
 
 Then confirm the request is about an **existing** resource field.
 

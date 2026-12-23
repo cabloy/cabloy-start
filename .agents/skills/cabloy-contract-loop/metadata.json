@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "skill": "cabloy-contract-loop",
+  "version": "1.2.1",
+  "owner": "repo-agent-governance",
+  "lastReviewed": "2026-12-23",
+  "reviewIntervalDays": 180,
+  "editionScope": ["basic", "start"],
+  "riskLevel": "high",
+  "writeScope": "source",
+  "handoffTargets": ["cabloy-backend-scaffold", "cabloy-frontend-scaffold"]
+}

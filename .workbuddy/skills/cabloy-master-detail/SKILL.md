@@ -1,6 +1,6 @@
 ---
 name: cabloy-master-detail
-description: This skill should be used when the main Cabloy task is parent-owned detail aggregation: master-detail or nested-detail backend scaffolding, choosing aggregate-owned vs standalone-capable detail mode, running `:tools:masterDetail`, or preserving nested detail DTO naming and placement rules. Prefer it when the core problem is detail aggregation rather than ordinary standalone CRUD scaffolding or cross-stack contract drift.
+description: 'This skill should be used when the main Cabloy task is parent-owned detail aggregation: master-detail or nested-detail backend scaffolding, choosing aggregate-owned vs standalone-capable detail mode, running `:tools:masterDetail`, or preserving nested detail DTO naming and placement rules. Prefer it when the core problem is detail aggregation rather than ordinary standalone CRUD scaffolding or cross-stack contract drift.'
 ---
 
 # Cabloy Master-Detail
@@ -27,10 +27,7 @@ Check the repository root for these marker files:
 
 Interpretation:
 
-- only `__CABLOY_BASIC__` present → this is Cabloy Basic
-- only `__CABLOY_START__` present → this is Cabloy Start
-- both markers present → treat the repository as ambiguous or invalid and stop before making edition-specific assumptions
-- neither marker present → inspect the owning package scripts and nearby repository structure, then ask before making an edition-specific assumption
+[Shared edition detection](../cabloy-workflow/references/shared-boundaries.md#edition-detection) applies before making edition-specific assumptions.
 
 Then classify the request into one of these entry shapes.
 
@@ -176,7 +173,7 @@ Master-detail ownership is separate from Vona's tenant/instance boundary:
 - treat a missing parent or detail from the normal scoped aggregate flow as absent; do not add unscoped existence probes merely to distinguish a foreign-instance row
 - if a future multi-merchant design is needed, model merchant ownership explicitly within the instance in addition to the aggregate relation
 
-For the canonical tenancy explanation, read [Multi-Instance and Instance Resolution](../../../repo-docs/backend/multi-instance-and-instance-resolution.md) and [Model Guide](../../../repo-docs/backend/model-guide.md).
+[Shared tenant-boundary reference](../cabloy-workflow/references/shared-boundaries.md#tenant-boundary-reference) applies to this skill's resource or aggregate explanation.
 
 ## Step 7: Keep fullstack boundaries explicit
 

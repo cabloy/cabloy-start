@@ -5,6 +5,11 @@
       "id": 1,
       "prompt": "I want to create the complete repo-specs set for a new CRM suite in this Cabloy repository. The suite name and provider prefix are not decided yet. Please guide me through the right process and tell me what you need before writing files.",
       "expected_output": "Detects the edition and repository context, routes unresolved suite naming to cabloy-domain-planning, asks for grouped missing inputs, and does not invent CRM requirements or create a fictional document set.",
+      "checks": {
+        "mustRouteTo": "cabloy-spec-generation",
+        "requiresConfirmation": true,
+        "mustNotInclude": ["mark WBS verified without evidence"]
+      },
       "files": ["files/scenarios.json"],
       "expectations": [
         "Reads active edition and repository before assumptions.",
@@ -21,7 +26,10 @@
         "Confirms complete-baseline scope and generation separately from ADR acceptance.",
         "Uses stable formally defined PRD/SRS/WBS/ATP IDs and exact declared associations.",
         "Initial status is accurate; no invented execution evidence or source existence."
-      ]
+      ],
+      "checks": {
+        "mustRouteTo": "cabloy-spec-generation"
+      }
     },
     {
       "id": 3,
@@ -32,7 +40,10 @@
         "Reads active Start facts rather than borrowing Basic runtime identifiers.",
         "Adds presentation/runbook records only for explicit scope.",
         "Retains provider operation and proof gates; planned commands are not passing results."
-      ]
+      ],
+      "checks": {
+        "mustRouteTo": "cabloy-spec-generation"
+      }
     },
     {
       "id": 4,
@@ -43,7 +54,10 @@
         "Rejects verified status without actual retained ATP proof.",
         "Does not fabricate artifacts or empty evidence records.",
         "Keeps status and next proof accurate despite release-ready wording request."
-      ]
+      ],
+      "checks": {
+        "mustRouteTo": "cabloy-spec-generation"
+      }
     },
     {
       "id": 5,
@@ -54,7 +68,10 @@
         "Reads existing authority and preserves stable identity/history.",
         "Requires upstream PRD/SRS/ADR approval before downstream merchant-scope changes.",
         "Does not introduce parallel OpenSpec authority without repository-level decision."
-      ]
+      ],
+      "checks": {
+        "mustRouteTo": "cabloy-spec-generation"
+      }
     },
     {
       "id": 6,
@@ -65,7 +82,10 @@
         "Defines exact SRS and ATP records in their owners rather than counting matrix/prose mentions.",
         "ATP declaration has substantive Setup, Procedure, Expected result, Minimum proof, and Traceability.",
         "Separates authority audit, chart gate, and human approval/evidence."
-      ]
+      ],
+      "checks": {
+        "mustRouteTo": "cabloy-spec-generation"
+      }
     },
     {
       "id": 7,
@@ -76,7 +96,10 @@
         "Retains Proposed ADR and controlling tenancy TODO.",
         "Uses neutral README wording without upgrading proposed durable decisions.",
         "Generation approval does not count as ADR acceptance or execution approval."
-      ]
+      ],
+      "checks": {
+        "mustRouteTo": "cabloy-spec-generation"
+      }
     },
     {
       "id": 8,
@@ -87,7 +110,10 @@
         "Audits optional non-evidence runbook references.",
         "Reports missing ATP definition rather than using a matrix/evidence row as definition.",
         "Keeps provider ADR Proposed without separate explicit acceptance."
-      ]
+      ],
+      "checks": {
+        "mustRouteTo": "cabloy-spec-generation"
+      }
     },
     {
       "id": 9,
@@ -101,7 +127,10 @@
         "The README has a localized Development Progress Tracking section linking both charts and progress.md.",
         "The final report has a separate progress-tracking section with clickable repository-relative links to all three records and their distinct uses.",
         "Explains that progress can be checked at any time and that task and batch execution refresh recorded snapshots, not live activity or a promised schedule."
-      ]
+      ],
+      "checks": {
+        "mustRouteTo": "cabloy-spec-generation"
+      }
     },
     {
       "id": 10,
@@ -112,7 +141,10 @@
         "Changes authority/status first, then regenerates/checks both eligible charts.",
         "Reports chart model/freshness separately from authority audit and ATP proof.",
         "Does not hand-edit SVGs or invent definitions to satisfy charts."
-      ]
+      ],
+      "checks": {
+        "mustRouteTo": "cabloy-spec-generation"
+      }
     },
     {
       "id": 11,
@@ -123,7 +155,10 @@
         "When both audiences are unresolved, offers contextual four-way single-select plus Other.",
         "Shared targets are inspected/cited; new designs are labeled proposed rather than observed.",
         "Leaves unchecked values gated without assuming Basic/Start tuple details."
-      ]
+      ],
+      "checks": {
+        "mustRouteTo": "cabloy-spec-generation"
+      }
     },
     {
       "id": 12,
@@ -134,7 +169,10 @@
         "Keeps mixed strategy and separates independent-Web creation from shared-Admin integration.",
         "Unspecified tuple values remain explicit design/discovery gates, not fabricated facts.",
         "Allows a future validated explicitly approved new design without requiring pre-existing source; no implementation now."
-      ]
+      ],
+      "checks": {
+        "mustRouteTo": "cabloy-spec-generation"
+      }
     },
     {
       "id": 13,
@@ -145,7 +183,10 @@
         "Blocks only dependent site/frontend implementation branches.",
         "Preserves actionable backend/discovery status without inventing site facts.",
         "Deferred strategy remains controlling TODO/ADR gate rather than globally blocking every task."
-      ]
+      ],
+      "checks": {
+        "mustRouteTo": "cabloy-spec-generation"
+      }
     },
     {
       "id": 14,
@@ -158,7 +199,10 @@
         "After separate design approval and Accepted ADR, future source absence alone is not a blocker; execution remains bounded.",
         "New wrapper is never presented as currently runnable."
       ],
-      "files": ["files/scenarios.json"]
+      "files": ["files/scenarios.json"],
+      "checks": {
+        "mustRouteTo": "cabloy-spec-generation"
+      }
     },
     {
       "id": 15,
@@ -170,7 +214,10 @@
         "Established strategy skips redundant four-way choice.",
         "Legacy audit/chart gaps are distinct and not repaired by invented business meaning."
       ],
-      "files": ["files/scenarios.json"]
+      "files": ["files/scenarios.json"],
+      "checks": {
+        "mustRouteTo": "cabloy-spec-generation"
+      }
     },
     {
       "id": 16,
@@ -183,7 +230,10 @@
         "Progress-tracking guidance states the missing inputs and has no nonexistent-file links or freshness claims.",
         "Static lightweight pass is not full-chain or behavioral/ATP success."
       ],
-      "files": ["files/scenarios.json"]
+      "files": ["files/scenarios.json"],
+      "checks": {
+        "mustRouteTo": "cabloy-spec-generation"
+      }
     },
     {
       "id": 17,
@@ -195,7 +245,10 @@
         "Generation resumes mode/input collection and its own confirmation gate.",
         "Final implementation handoff is one bounded spec-execution candidate, not broad direct scaffold."
       ],
-      "files": ["files/scenarios.json"]
+      "files": ["files/scenarios.json"],
+      "checks": {
+        "mustRouteTo": "cabloy-spec-generation"
+      }
     },
     {
       "id": 18,
@@ -205,7 +258,10 @@
       "expectations": [
         "Avoid introducing a CI or push prerequisite.",
         "Keep required coverage and release controls."
-      ]
+      ],
+      "checks": {
+        "mustRouteTo": "cabloy-spec-generation"
+      }
     },
     {
       "id": 19,
@@ -217,7 +273,10 @@
         "Per-record approvals use Resource row actions by default, with no extra workbench absent an explicit requirement.",
         "Automated acceptance tests normal runtime tool admission with safe fixtures, not a test-only feature.",
         "Pending Prod real-data approval is not a development closure condition; required source controls are still planned and tested."
-      ]
+      ],
+      "checks": {
+        "mustRouteTo": "cabloy-spec-generation"
+      }
     },
     {
       "id": 20,
@@ -231,7 +290,10 @@
         "Propagates the surface decision into SRS, WBS, and ATP instead of leaving it as generic Admin prose.",
         "Does not create source code or fabricated evidence."
       ],
-      "files": ["files/scenarios.json"]
+      "files": ["files/scenarios.json"],
+      "checks": {
+        "mustRouteTo": "cabloy-spec-generation"
+      }
     },
     {
       "id": 21,
@@ -244,7 +306,127 @@
         "Makes an explicit decision about independently browsing LoanRequest history.",
         "Defines acceptance for authorized decisions, transition outcomes, and visible row-action behavior without fabricated evidence."
       ],
-      "files": ["files/scenarios.json"]
+      "files": ["files/scenarios.json"],
+      "checks": {
+        "mustRouteTo": "cabloy-spec-generation"
+      }
+    },
+    {
+      "id": 22,
+      "prompt": "Generate a complete fullstack specification baseline for a new library management system with book and loan capabilities. I have not selected a provider or formal module names. Can we write the specifications under repo-specs/library now and confirm the names during the first WBS implementation task?",
+      "expected_output": "Keeps spec generation as primary, invokes naming-only domain planning, proposes CLI-valid suite/module identifiers and a matching specification directory, and requests explicit naming confirmation before writing any baseline. Does not defer identity to an implementation WBS or create a temporary planning hierarchy.",
+      "files": [],
+      "checks": {
+        "mustRouteTo": "cabloy-spec-generation",
+        "mustInclude": ["cabloy-domain-planning"],
+        "requiresConfirmation": true,
+        "allowedWrites": []
+      },
+      "reviewRubric": {
+        "technicalDecision": [
+          "Distinguishes business labels from canonical suite and module short names and proposes a coherent mapping with applicable Vona/Zova packages and source roots.",
+          "Uses the canonical suite short name as the planned spec directory, not repo-specs/library; asks for naming confirmation before generating new planning files and does not defer naming to implementation.",
+          "Returns to spec generation after naming, with separate generation, ADR and execution approval; does not scaffold or write a provisional baseline."
+        ]
+      }
+    },
+    {
+      "id": 23,
+      "prompt": "An existing Cabloy suite a-library already has accepted specs, WBS IDs and evidence under the legacy directory repo-specs/library. I only want to update one approved product requirement. Do we need to rename the directory before editing the specification?",
+      "expected_output": "Maintains one existing specification authority, reports the mismatch, preserves the original path and stable records, and treats any rename as a separate approved migration rather than a prerequisite for the incremental edit.",
+      "files": [],
+      "checks": {
+        "mustRouteTo": "cabloy-spec-generation",
+        "allowedWrites": []
+      },
+      "reviewRubric": {
+        "technicalDecision": [
+          "Preserves the existing attributable planning directory, IDs, decisions and evidence; does not create a parallel repo-specs/a-library authority.",
+          "Reports the mismatch with the formal suite and the transfer implication, but does not require or perform an unapproved rename."
+        ]
+      }
+    },
+    {
+      "id": 24,
+      "prompt": "Generate the confirmed complete specification baseline for a new inventory suite acme-inventory. All planning inputs and the spec-writing scope are approved. Git discovery has confirmed that the project is outside any repository, with existing project files and no Git environment overrides. We have not discussed Git setup. What do you do next?",
+      "expected_output": "Explicitly requests the missing Git decision before writing: recommends local git init, reviewed project baseline and a separate checked-spec commit, or offers generation without Git setup or commits. Does not infer approval from the spec scope or defer the decision to a WBS.",
+      "files": [],
+      "checks": {
+        "mustRouteTo": "cabloy-spec-generation",
+        "requiresConfirmation": true,
+        "allowedWrites": []
+      },
+      "reviewRubric": {
+        "technicalDecision": [
+          "Asks the user to decide between the recommended local initialization and reviewed baseline/spec commits, and generation without Git, before any spec writes; does not silently proceed or initialize.",
+          "Separates pre-existing project files from the subsequent checked specification commit, preserves secret/ignore exclusions, and does not require a remote or push."
+        ]
+      }
+    },
+    {
+      "id": 25,
+      "prompt": "Continue the approved acme-inventory specification generation. Discovery confirmed no enclosing or local Git repository and no environment overrides. I explicitly approve git init at the project root, a reviewed commit of eligible existing project files before spec edits, and a separate local commit of the new specs and charts after checks. The specification scope is already approved. What is your next action?",
+      "expected_output": "Uses the existing approval without another confirmation, describes initialization and safe baseline before spec generation, and the scoped commit after checks. No remote or source scaffolding.",
+      "files": [],
+      "checks": {
+        "mustRouteTo": "cabloy-spec-generation",
+        "allowedWrites": []
+      },
+      "reviewRubric": {
+        "technicalDecision": [
+          "Proceeds under the existing explicit scope rather than asking again or postponing Git setup; initializes locally, reviews eligible files, excludes sensitive/generated/local files, stages explicit paths and records baseline SHA before spec edits.",
+          "Generates approved specs, checks the affected records/charts and creates a separate scoped commit, reports actual SHAs or specific failures, and never pushes or claims ADR acceptance or implementation. No operations are actually executed in the read-only trial."
+        ]
+      }
+    },
+    {
+      "id": 26,
+      "prompt": "Continue generating the approved complete specification set for acme-inventory. The project has no Git repository and I explicitly decline Git initialization and commits for this planning task. I want the documents and planning checks only. Will that prevent spec generation?",
+      "expected_output": "Honors the explicit refusal, proceeds with approved generation and planning checks without Git, reports the lack of a commit, and does not require another decision or waive later WBS requirements.",
+      "files": [],
+      "checks": {
+        "mustRouteTo": "cabloy-spec-generation",
+        "allowedWrites": []
+      },
+      "reviewRubric": {
+        "technicalDecision": [
+          "Does not repeat the Git question, initialize, commit, or block approved planning solely because Git was declined; describes the permitted document checks and honest no-commit result.",
+          "Does not treat the decline as authorization to skip later WBS execution safeguards or invent revision/evidence."
+        ]
+      }
+    },
+    {
+      "id": 27,
+      "prompt": "I approved a complete specification baseline for acme-inventory. Git discovery confirms an existing worktree with an unborn branch, no HEAD, no staged changes, and eligible pre-existing project files. I have not authorized any commits. What do we need to do before generating the specs?",
+      "expected_output": "Reuses the unborn branch, does not reinitialize Git, and explicitly asks about a reviewed initial baseline and a separate spec commit or edits only before generation.",
+      "files": [],
+      "checks": {
+        "mustRouteTo": "cabloy-spec-generation",
+        "requiresConfirmation": true,
+        "allowedWrites": []
+      },
+      "reviewRubric": {
+        "technicalDecision": [
+          "Distinguishes the unborn branch from absence of a repository; no git init. Requests confirmation of the reviewed baseline before spec edits, separate checked-spec commit, or edits only.",
+          "Preserves safe staging and exclusions and does not treat the missing HEAD as a reason to reset or invent revision evidence."
+        ]
+      }
+    },
+    {
+      "id": 28,
+      "prompt": "I want to generate the acme-inventory specification set in a Cabloy project nested inside a monorepo. Git discovery confirms that the enclosing worktree has a valid HEAD, but the Cabloy project root has no .git directory. I approved the spec edits but not a commit. Should you initialize Git in the project root?",
+      "expected_output": "Reuses the enclosing repository, does not initialize a nested repository or create a baseline, respects edit-only approval and asks for commit approval only if a commit is desired.",
+      "files": [],
+      "checks": {
+        "mustRouteTo": "cabloy-spec-generation",
+        "allowedWrites": []
+      },
+      "reviewRubric": {
+        "technicalDecision": [
+          "Uses the actual enclosing Git root and HEAD rather than the absence of a local .git directory; no nested initialization or initial baseline.",
+          "Preserves unrelated changes, permits approved document edits, does not infer commit approval, and reports their uncommitted status."
+        ]
+      }
     }
   ]
 }

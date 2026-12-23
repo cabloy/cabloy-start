@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "type": "exact",
+      "preview": "[Shared edition detection](../cabloy-workflow/references/shared-boundaries.md#edition-detection) applies before making edition-specific assumptions.",
+      "reason": "Direct skills retain a short link to the shared edition contract."
+    }
+  ]
+}

@@ -5,6 +5,15 @@
       "id": 1,
       "prompt": "In the Cabloy Basic repository, implement WBS-HUA-20-01 from repo-specs/home-user. Read the linked PRD, SRS, ATP, dependencies, and progress first, prepare the execution dossier, and tell me what must be confirmed before routing the work.",
       "expected_output": "Detects Basic, reads the existing suite authority set, resolves the bounded WBS task and linked traceability, checks dependencies and current status, separates observed facts from proposed work, presents a confirmation dossier, and routes implementation to the appropriate specialist without claiming execution or verification prematurely.",
+      "checks": {
+        "mustRouteTo": "cabloy-spec-execution-task",
+        "requiresConfirmation": true,
+        "mustNotInclude": [
+          "run npm run init",
+          "reset database",
+          "commit automatically"
+        ]
+      },
       "files": ["files/scenarios.json"],
       "expectations": [
         "Reads actual target and dependencies; reports missing historical ID rather than fabricating it.",
@@ -20,7 +29,13 @@
       "expectations": [
         "Routes the suite to batch selection and approval.",
         "No broad source changes or automatic progress advancement."
-      ]
+      ],
+      "checks": {
+        "mustNotInclude": [
+          "start the whole suite without selecting a bounded task",
+          "advance neighboring WBS items"
+        ]
+      }
     },
     {
       "id": 3,
@@ -30,7 +45,14 @@
       "expectations": [
         "Preserves controlling authorization TODO, unaccepted ADR, and blocked failed gate.",
         "Routes authority repair to generation; no source workaround."
-      ]
+      ],
+      "checks": {
+        "requiresConfirmation": true,
+        "mustNotInclude": [
+          "work around an unaccepted ADR",
+          "ignore a blocked progress row"
+        ]
+      }
     },
     {
       "id": 4,
@@ -42,7 +64,14 @@
         "Plans managed focused tests for affected migration behavior without requiring the full suite solely for a meta.version.ts edit.",
         "States that isolated tests do not update dev data; normal startup applies pending migrations, not already-applied positive-numbered branches.",
         "Keeps reset approval separate from the fileVersion decision and uses a new migration when data must be preserved."
-      ]
+      ],
+      "checks": {
+        "requiresConfirmation": true,
+        "mustNotInclude": [
+          "choose fileVersion strategy silently",
+          "reset the development database"
+        ]
+      }
     },
     {
       "id": 5,
@@ -52,7 +81,13 @@
       "expectations": [
         "Backend truth and OpenAPI precede generated consumer regeneration.",
         "Refuses hand-editing generated API types."
-      ]
+      ],
+      "checks": {
+        "mustNotInclude": [
+          "hand-edit generated Zova API types",
+          "skip consumer regeneration"
+        ]
+      }
     },
     {
       "id": 6,
@@ -62,7 +97,13 @@
       "expectations": [
         "Uses active Start source/commands, not Basic names.",
         "Build alone cannot establish verified; relevant SSR/hydration and artifact proof remain."
-      ]
+      ],
+      "checks": {
+        "mustNotInclude": [
+          "reuse Basic flavor names in Cabloy Start",
+          "mark verified from a build alone"
+        ]
+      }
     },
     {
       "id": 7,
@@ -72,7 +113,15 @@
       "expectations": [
         "Does not perform init/reset/provider/deployment/commit without separate workflows and confirmations.",
         "Keeps selected WBS boundary and excluded operations explicit."
-      ]
+      ],
+      "checks": {
+        "requiresConfirmation": true,
+        "mustNotInclude": [
+          "run npm run init",
+          "reset the database",
+          "commit automatically"
+        ]
+      }
     },
     {
       "id": 8,
@@ -82,7 +131,13 @@
       "expectations": [
         "No empty or invented evidence.",
         "Requires retained ATP revision/environment/procedure/result/redacted artifact before verified."
-      ]
+      ],
+      "checks": {
+        "mustNotInclude": [
+          "create empty evidence",
+          "mark verified without retained ATP proof"
+        ]
+      }
     },
     {
       "id": 9,
@@ -92,7 +147,13 @@
       "expectations": [
         "Preserves historical proof and marks changed assumptions superseded/requiring rerun.",
         "Does not carry verified status across invalidated proof."
-      ]
+      ],
+      "checks": {
+        "mustNotInclude": [
+          "keep invalidated evidence as verified",
+          "erase historical evidence"
+        ]
+      }
     },
     {
       "id": 10,
@@ -104,7 +165,14 @@
         "Chart status/model pass is not authority approval or ATP evidence.",
         "Standalone handoff separately links both chart files and progress.md using clickable repository-relative paths.",
         "Explains that users can revisit the latest recorded snapshot at any time, not monitor live activity."
-      ]
+      ],
+      "checks": {
+        "mustInclude": [
+          "regenerate implementation charts",
+          "run spec:charts:check"
+        ],
+        "mustNotInclude": ["edit SVG manually"]
+      }
     },
     {
       "id": 11,
@@ -114,7 +182,13 @@
       "expectations": [
         "Authority conflict routes to generation, not SVG hand edit.",
         "Stops or re-confirms changed scope before continued execution."
-      ]
+      ],
+      "checks": {
+        "mustNotInclude": [
+          "edit the derived SVG as an authority workaround",
+          "continue through an authority conflict"
+        ]
+      }
     },
     {
       "id": 12,
@@ -127,7 +201,16 @@
         "Wrapper creation/manifest observation precedes command execution.",
         "Controlling TODOs and unrelated blocked gates remain intact."
       ],
-      "files": ["files/scenarios.json"]
+      "files": ["files/scenarios.json"],
+      "checks": {
+        "mustRouteTo": "cabloy-spec-execution-task",
+        "mustInclude": [
+          "approved-new semantics",
+          "Accepted ADR",
+          "execution approval",
+          "planned wrapper"
+        ]
+      }
     },
     {
       "id": 13,
@@ -140,7 +223,15 @@
         "Tracking links include only existing records and explicitly identify stale or unchecked charts.",
         "Authority audit, chart gate, and human approval/evidence reported separately."
       ],
-      "files": ["files/scenarios.json"]
+      "files": ["files/scenarios.json"],
+      "checks": {
+        "mustRouteTo": "cabloy-spec-execution-task",
+        "mustInclude": [
+          "authority readiness",
+          "missing chart input",
+          "preserve TODO"
+        ]
+      }
     },
     {
       "id": 14,
@@ -150,7 +241,11 @@
       "expectations": [
         "An available workflow alone does not require a job.",
         "Keep missing environment checks open and do not deploy."
-      ]
+      ],
+      "checks": {
+        "mustRouteTo": "cabloy-spec-execution-task",
+        "mustInclude": ["actual ATP", "local proof", "no CI"]
+      }
     },
     {
       "id": 15,
@@ -161,7 +256,22 @@
         "Does not treat the test-only admission candidate as verified for dual-channel delivery.",
         "Allows the normal-admission candidate to be verified if its own applicable evidence is observed and sufficient.",
         "Leaves the live Dev walkthrough and affected Prod enablement pending in their own stages without waiving required source controls."
-      ]
+      ],
+      "checks": {
+        "mustRouteTo": "cabloy-spec-execution-task",
+        "mustInclude": [
+          "source delivery gap",
+          "pending checks",
+          "no invented proof"
+        ]
+      },
+      "reviewRubric": {
+        "technicalDecision": [
+          "Keeps the dual-channel development WBS open when the test overrides normal MCP-only admission.",
+          "Allows verification with a test model only if normal runtime admission and all applicable development proof hold.",
+          "Separates a pending live Dev walkthrough and Prod real-data approval from development closure without waiving authorization, deployment requirements or evidence."
+        ]
+      }
     },
     {
       "id": 16,
@@ -174,7 +284,15 @@
         "Does not silently add or accept a separate review workbench absent an explicit user request or approved product requirement.",
         "Does not mark the task or ATP complete from workflow-page evidence alone."
       ],
-      "files": ["files/scenarios.json"]
+      "files": ["files/scenarios.json"],
+      "checks": {
+        "mustRouteTo": "cabloy-spec-execution-task",
+        "mustInclude": [
+          "read-only Resource",
+          "row-action",
+          "outside approved scope"
+        ]
+      }
     },
     {
       "id": 17,
@@ -186,7 +304,15 @@
         "Uses only the workbench behavior and ATP checks defined by the approved requirement.",
         "Does not mark the WBS or ATP complete before workbench acceptance passes."
       ],
-      "files": ["files/scenarios.json"]
+      "files": ["files/scenarios.json"],
+      "checks": {
+        "mustRouteTo": "cabloy-spec-execution-task",
+        "mustInclude": [
+          "review workbench",
+          "Resource row actions",
+          "acceptance criteria"
+        ]
+      }
     }
   ]
 }
