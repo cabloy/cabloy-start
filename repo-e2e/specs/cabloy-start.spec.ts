@@ -1273,15 +1273,28 @@ test(
     });
 
     const firstPrompt = page.getByTestId('mcp-quick-start-prompt-1');
+    const connectionName = await firstPrompt.getAttribute('data-connection-name');
+    expect(connectionName).toMatch(/^[a-z0-9]+(?:_[a-z0-9]+)+$/);
     await expect(firstPrompt).toContainText('x-vona-tz');
+    await expect(page.getByTestId('mcp-quick-start-troubleshooting-command')).toHaveText(
+      `codex --enable secret_auth_storage mcp login ${connectionName}`,
+    );
     // Windows Chromium reads native clipboard line breaks as CRLF.
     const readClipboard = async () =>
       (await page.evaluate(() => navigator.clipboard.readText())).replaceAll('\r\n', '\n');
-    for (const step of [1, 3]) {
+    for (const step of [1, 3, 4]) {
       const card = page.getByTestId(`mcp-quick-start-card-${step}`);
-      const prompt = await card.getByTestId(`mcp-quick-start-prompt-${step}`).textContent();
-      const copy = card.getByTestId(`mcp-quick-start-copy-prompt-${step}`);
-      await expect(copy).toHaveText('Copy prompt');
+      const prompt = await card
+        .getByTestId(
+          step === 4 ? 'mcp-quick-start-troubleshooting-command' : `mcp-quick-start-prompt-${step}`,
+        )
+        .textContent();
+      const copy = card.getByTestId(
+        step === 4
+          ? 'mcp-quick-start-copy-troubleshooting-command'
+          : `mcp-quick-start-copy-prompt-${step}`,
+      );
+      await expect(copy).toHaveText(step === 4 ? 'Copy command' : 'Copy prompt');
       await copy.click();
       await expect(card.getByRole('status')).toHaveText('Copied');
       await expect.poll(readClipboard).toBe(prompt);

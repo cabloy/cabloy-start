@@ -41,6 +41,8 @@ export class ControllerPageQuickStart extends BeanControllerPageBase {
       firstPrompt += `\n   - Headers: { "x-vona-locale" = ${JSON.stringify(current)}, "x-vona-tz" = ${JSON.stringify(tz)} }`;
     }
     const thirdPrompt = this.scope.locale.McpQuickStartPrompt3(connectionName);
+    const troubleshootingCommand =
+      this.scope.locale.McpQuickStartTroubleshootingCommand(connectionName);
 
     return (
       <ZPage>
@@ -99,6 +101,27 @@ export class ControllerPageQuickStart extends BeanControllerPageBase {
                     mode="text"
                     text={thirdPrompt}
                     label={this.scope.locale.McpQuickStartCopy()}
+                  />
+                </div>
+              </VCardText>
+            </VCard>
+            <VCard data-testid="mcp-quick-start-card-4">
+              <VCardTitle>4. {this.scope.locale.McpQuickStartCard4()}</VCardTitle>
+              <VCardText>
+                <div class="d-flex flex-column align-start ga-4">
+                  <p>{this.scope.locale.McpQuickStartTroubleshooting()}</p>
+                  <pre
+                    data-testid="mcp-quick-start-troubleshooting-command"
+                    class="text-body-2 text-wrap pa-4 bg-surface-variant rounded"
+                    style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', width: '100%' }}
+                  >
+                    <code>{troubleshootingCommand}</code>
+                  </pre>
+                  <ZCopy
+                    data-testid="mcp-quick-start-copy-troubleshooting-command"
+                    mode="text"
+                    text={troubleshootingCommand}
+                    label={this.scope.locale.McpQuickStartCopyCommand()}
                   />
                 </div>
               </VCardText>
